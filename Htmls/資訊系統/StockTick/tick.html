@@ -1,0 +1,1348 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>台股當沖逐檔 Tick 損益計算機 | 專業看盤版</title>
+
+    <!-- Google Fonts: Inter & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        // 台股紅漲綠跌專屬語意色
+                        twRed: {
+                            400: '#f87171',
+                            500: '#ef4444',
+                            600: '#dc2626',
+                        },
+                        twGreen: {
+                            400: '#34d399',
+                            500: '#10b981',
+                            600: '#059669',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+    <style>
+        /* 等寬數字對齊，讓報價與損益表格完全齊整 */
+        .tabular-nums {
+            font-variant-numeric: tabular-nums;
+        }
+
+        /* 深色看盤介面專屬捲軸樣式 */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0f172a;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #334155;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #475569;
+        }
+
+        /* 隱藏 number input 預設上下箭頭，使用自訂按鈕 */
+        input[type=number]::-webkit-inner-spin-button,
+        input[type=number]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        input[type=number] {
+            -moz-appearance: textfield;
+        }
+    </style>
+</head>
+<body class="bg-slate-900 text-slate-100 font-sans antialiased min-h-screen selection:bg-sky-500/30 selection:text-sky-200">
+
+    <!-- 主容器 -->
+    <div class="max-w-[1600px] mx-auto px-3 sm:px-5 lg:px-6 py-4 sm:py-6 space-y-5">
+
+        <!-- 頂部標題列 -->
+        <header class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-800 pb-4">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-red-500/20 to-emerald-500/20 border border-slate-700 flex items-center justify-center shadow-inner">
+                    <!-- 簡易 K 棒 SVG 圖示 -->
+                    <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none">
+                        <path d="M7 4V20" stroke="#ef4444" stroke-width="2" stroke-linecap="round"/>
+                        <rect x="4.5" y="7" width="5" height="8" rx="1" fill="#ef4444"/>
+                        <path d="M17 4V20" stroke="#10b981" stroke-width="2" stroke-linecap="round"/>
+                        <rect x="14.5" y="9" width="5" height="7" rx="1" fill="#10b981"/>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-white flex items-center gap-2">
+                        台股當沖逐檔 Tick 損益計算機
+                        <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-md text-xs font-medium bg-slate-800 text-slate-300 border border-slate-700">
+                            紅漲綠跌
+                        </span>
+                    </h1>
+                    <p class="text-xs sm:text-sm text-slate-400">精準跨級距升降單位演算法・即時稅費成本與損益階梯試算</p>
+                </div>
+            </div>
+
+            <!-- 右上角即時模式指示 -->
+            <div class="flex items-center gap-2 self-start sm:self-center">
+                <span id="headerDirectionBadge" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-red-500/15 text-red-400 border border-red-500/30">
+                    <span class="w-2 h-2 rounded-full bg-red-500 animate-pulse"></span>
+                    做多模式（先買後賣）
+                </span>
+                <span id="headerTaxBadge" class="inline-flex items-center px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-800 text-slate-300 border border-slate-700">
+                    當沖稅 0.15%
+                </span>
+            </div>
+        </header>
+
+        <!-- 參數設定區 (頂部面板) -->
+        <section class="bg-slate-800/80 backdrop-blur border border-slate-700/80 rounded-2xl p-4 sm:p-5 shadow-xl">
+            <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-12 gap-4 sm:gap-5">
+
+                <!-- 1. 交易方向與稅率 (佔 3 欄) -->
+                <div class="xl:col-span-3 space-y-3">
+                    <div>
+                        <label class="block text-xs font-medium text-slate-400 mb-1.5">交易方向</label>
+                        <div class="grid grid-cols-2 gap-2 p-1 bg-slate-900/90 rounded-xl border border-slate-700/70">
+                            <button id="btnLong" type="button" class="py-2 px-3 rounded-lg text-sm font-semibold transition-all duration-150 bg-red-600 text-white shadow-md shadow-red-900/40">
+                                做多 (先買後賣)
+                            </button>
+                            <button id="btnShort" type="button" class="py-2 px-3 rounded-lg text-sm font-semibold transition-all duration-150 text-slate-400 hover:text-slate-200 hover:bg-slate-800">
+                                做空 (先賣後買)
+                            </button>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-medium text-slate-400 mb-1.5">證交稅率</label>
+                        <div class="grid grid-cols-3 gap-1.5">
+                            <button type="button" data-tax="0.0015" class="tax-btn py-1.5 px-2 rounded-lg text-xs font-medium border transition-all bg-sky-500/20 text-sky-300 border-sky-500/50">
+                                當沖 0.15%
+                            </button>
+                            <button type="button" data-tax="0.003" class="tax-btn py-1.5 px-2 rounded-lg text-xs font-medium border transition-all bg-slate-900/70 text-slate-400 border-slate-700 hover:border-slate-500">
+                                現股 0.3%
+                            </button>
+                            <button type="button" data-tax="0.001" class="tax-btn py-1.5 px-2 rounded-lg text-xs font-medium border transition-all bg-slate-900/70 text-slate-400 border-slate-700 hover:border-slate-500">
+                                ETF 0.1%
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2. 進場價格與快速測試 (佔 4 欄) -->
+                <div class="xl:col-span-4 space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <label for="entryPriceInput" class="text-xs font-medium text-slate-400">進場價格 (NT$)</label>
+                        <span id="currentTierHint" class="text-[11px] font-mono text-slate-400">級距: 0.5 元/Tick</span>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <button id="btnTickDown" type="button" title="往下 -1 Tick" class="px-3 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-700 active:scale-95 border border-slate-700 text-emerald-400 font-mono text-sm font-semibold transition-all shrink-0">
+                            -1T
+                        </button>
+                        <div class="relative flex-1">
+                            <input id="entryPriceInput" type="number" step="any" min="0.01" value="100"
+                                class="w-full bg-slate-900 border border-slate-600 focus:border-sky-500 focus:ring-2 focus:ring-sky-500/30 rounded-xl px-3.5 py-2.5 text-center font-mono text-lg font-bold text-white outline-none transition-all tabular-nums"
+                                placeholder="輸入進場價">
+                        </div>
+                        <button id="btnTickUp" type="button" title="往上 +1 Tick" class="px-3 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-700 active:scale-95 border border-slate-700 text-red-400 font-mono text-sm font-semibold transition-all shrink-0">
+                            +1T
+                        </button>
+                    </div>
+
+                    <!-- 非合法 Tick 警示與一鍵校正列 -->
+                    <div id="invalidTickBanner" class="hidden flex items-center justify-between gap-2 px-3 py-1.5 rounded-lg bg-amber-500/15 border border-amber-500/40 text-amber-300 text-xs">
+                        <span id="invalidTickMsg" class="truncate">非台股合法價位</span>
+                        <button id="btnSnapTick" type="button" class="shrink-0 px-2 py-0.5 rounded bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold transition-colors">
+                            校正
+                        </button>
+                    </div>
+
+                    <!-- 跨級距快速測試按鈕 -->
+                    <div class="flex flex-wrap items-center gap-1.5 pt-0.5">
+                        <span class="text-[11px] text-slate-500 mr-0.5">快選:</span>
+                        <button type="button" data-price="9.85" class="preset-price-btn px-2 py-1 rounded-md bg-slate-900/80 hover:bg-slate-700 border border-slate-700/80 text-xs font-mono text-slate-300 transition-colors">9.85</button>
+                        <button type="button" data-price="49.8" class="preset-price-btn px-2 py-1 rounded-md bg-slate-900/80 hover:bg-slate-700 border border-slate-700/80 text-xs font-mono text-slate-300 transition-colors">49.8</button>
+                        <button type="button" data-price="99.5" class="preset-price-btn px-2 py-1 rounded-md bg-slate-900/80 hover:bg-slate-700 border border-slate-700/80 text-xs font-mono text-slate-300 transition-colors">99.5</button>
+                        <button type="button" data-price="152" class="preset-price-btn px-2 py-1 rounded-md bg-slate-900/80 hover:bg-slate-700 border border-slate-700/80 text-xs font-mono text-slate-300 transition-colors">152</button>
+                        <button type="button" data-price="502" class="preset-price-btn px-2 py-1 rounded-md bg-slate-900/80 hover:bg-slate-700 border border-slate-700/80 text-xs font-mono text-slate-300 transition-colors">502</button>
+                        <button type="button" data-price="1005" class="preset-price-btn px-2 py-1 rounded-md bg-slate-900/80 hover:bg-slate-700 border border-slate-700/80 text-xs font-mono text-slate-300 transition-colors">1005</button>
+                    </div>
+                </div>
+
+                <!-- 3. 交易張數與展開檔數 (佔 2 欄) -->
+                <div class="xl:col-span-2 space-y-3">
+                    <div>
+                        <div class="flex items-center justify-between mb-1.5">
+                            <label for="lotsInput" class="text-xs font-medium text-slate-400">交易張數</label>
+                            <span id="sharesDisplay" class="text-[11px] font-mono text-slate-500">1,000 股</span>
+                        </div>
+                        <div class="flex items-center gap-1">
+                            <button id="btnLotsMinus" type="button" class="w-9 h-10 rounded-xl bg-slate-900 hover:bg-slate-700 border border-slate-700 text-slate-300 font-bold transition-colors">-</button>
+                            <input id="lotsInput" type="number" min="1" step="1" value="1"
+                                class="w-full h-10 bg-slate-900 border border-slate-600 focus:border-sky-500 rounded-xl px-2 text-center font-mono text-base font-bold text-white outline-none tabular-nums">
+                            <button id="btnLotsPlus" type="button" class="w-9 h-10 rounded-xl bg-slate-900 hover:bg-slate-700 border border-slate-700 text-slate-300 font-bold transition-colors">+</button>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-medium text-slate-400 mb-1.5">展開檔數範圍</label>
+                        <div class="grid grid-cols-3 gap-1">
+                            <button type="button" data-range="15" class="range-btn py-1.5 rounded-lg text-xs font-mono font-medium border transition-all bg-slate-900/70 text-slate-400 border-slate-700 hover:border-slate-500">±15</button>
+                            <button type="button" data-range="25" class="range-btn py-1.5 rounded-lg text-xs font-mono font-medium border transition-all bg-sky-500/20 text-sky-300 border-sky-500/50">±25</button>
+                            <button type="button" data-range="40" class="range-btn py-1.5 rounded-lg text-xs font-mono font-medium border transition-all bg-slate-900/70 text-slate-400 border-slate-700 hover:border-slate-500">±40</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 4. 手續費折數與最低手續費 (佔 3 欄) -->
+                <div class="xl:col-span-3 space-y-3">
+                    <div>
+                        <div class="flex items-center justify-between mb-1.5">
+                            <label for="discountInput" class="text-xs font-medium text-slate-400">手續費折數 (0.1425%)</label>
+                            <span id="effectiveFeeRate" class="text-[11px] font-mono text-slate-400">實收 0.0399%</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <div class="relative w-24 shrink-0">
+                                <input id="discountInput" type="number" step="0.1" min="0.1" max="10" value="2.8"
+                                    class="w-full h-9 bg-slate-900 border border-slate-600 focus:border-sky-500 rounded-lg pl-2.5 pr-7 font-mono text-sm font-bold text-white outline-none tabular-nums">
+                                <span class="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs text-slate-400">折</span>
+                            </div>
+                            <div class="flex flex-wrap gap-1 flex-1">
+                                <button type="button" data-discount="1.8" class="discount-btn px-1.5 py-1 rounded text-[11px] font-mono border bg-slate-900/70 text-slate-400 border-slate-700 hover:border-slate-500">1.8</button>
+                                <button type="button" data-discount="2.8" class="discount-btn px-1.5 py-1 rounded text-[11px] font-mono border bg-sky-500/20 text-sky-300 border-sky-500/50">2.8</button>
+                                <button type="button" data-discount="3" class="discount-btn px-1.5 py-1 rounded text-[11px] font-mono border bg-slate-900/70 text-slate-400 border-slate-700 hover:border-slate-500">3</button>
+                                <button type="button" data-discount="6" class="discount-btn px-1.5 py-1 rounded text-[11px] font-mono border bg-slate-900/70 text-slate-400 border-slate-700 hover:border-slate-500">6</button>
+                                <button type="button" data-discount="10" class="discount-btn px-1.5 py-1 rounded text-[11px] font-mono border bg-slate-900/70 text-slate-400 border-slate-700 hover:border-slate-500">無折</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label for="minFeeInput" class="block text-xs font-medium text-slate-400 mb-1.5">單筆最低手續費 (NT$)</label>
+                        <div class="flex items-center gap-2">
+                            <div class="relative w-24 shrink-0">
+                                <input id="minFeeInput" type="number" min="0" step="1" value="20"
+                                    class="w-full h-9 bg-slate-900 border border-slate-600 focus:border-sky-500 rounded-lg pl-2.5 pr-7 font-mono text-sm font-bold text-white outline-none tabular-nums">
+                                <span class="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs text-slate-400">元</span>
+                            </div>
+                            <div class="flex gap-1.5 flex-1">
+                                <button type="button" data-minfee="1" class="minfee-btn flex-1 py-1.5 rounded-lg text-xs font-medium border bg-slate-900/70 text-slate-400 border-slate-700 hover:border-slate-500">1 元</button>
+                                <button type="button" data-minfee="20" class="minfee-btn flex-1 py-1.5 rounded-lg text-xs font-medium border bg-sky-500/20 text-sky-300 border-sky-500/50">20 元</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- 即時摘要儀表板 (4 張 KPI 卡片) -->
+        <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+            <!-- KPI 1: 進場成交金額 -->
+            <div class="bg-slate-800/80 border border-slate-700/80 rounded-2xl p-4 shadow-lg flex flex-col justify-between">
+                <div class="flex items-center justify-between text-xs text-slate-400">
+                    <span>進場成交金額</span>
+                    <span class="px-1.5 py-0.5 rounded bg-slate-900 text-slate-400 font-mono text-[11px]" id="kpiEntryMeta">1 張</span>
+                </div>
+                <div class="mt-2 font-mono text-2xl font-bold text-white tabular-nums" id="kpiEntryAmount">NT$ 100,000</div>
+                <div class="mt-1 text-xs text-slate-400 font-mono" id="kpiEntryFormula">100.0 × 1,000 股</div>
+            </div>
+
+            <!-- KPI 2: 當前 Tick 與單跳金額 -->
+            <div class="bg-slate-800/80 border border-slate-700/80 rounded-2xl p-4 shadow-lg flex flex-col justify-between">
+                <div class="flex items-center justify-between text-xs text-slate-400">
+                    <span>當前價位 Tick 與單跳金額</span>
+                    <span class="px-1.5 py-0.5 rounded bg-sky-500/15 text-sky-300 font-mono text-[11px]" id="kpiTickBadge">0.5 元/檔</span>
+                </div>
+                <div class="mt-2 font-mono text-2xl font-bold text-sky-400 tabular-nums" id="kpiTickValue">NT$ 500</div>
+                <div class="mt-1 text-xs text-slate-400 font-mono" id="kpiTickSub">跳動 1 檔純價差 (0.50%)</div>
+            </div>
+
+            <!-- KPI 3: 損益兩平價位 -->
+            <div class="bg-slate-800/80 border border-slate-700/80 rounded-2xl p-4 shadow-lg flex flex-col justify-between">
+                <div class="flex items-center justify-between text-xs text-slate-400">
+                    <span>損益兩平 / 首個獲利價</span>
+                    <span class="px-1.5 py-0.5 rounded bg-red-500/15 text-red-400 font-mono text-[11px] font-semibold" id="kpiBreakevenTicks">+1 Tick</span>
+                </div>
+                <div class="mt-2 font-mono text-2xl font-bold text-red-400 tabular-nums" id="kpiBreakevenPrice">100.5</div>
+                <div class="mt-1 text-xs text-slate-400 font-mono" id="kpiBreakevenNet">該價位淨利: +NT$ 272</div>
+            </div>
+
+            <!-- KPI 4: 進場起跳成本估算 -->
+            <div class="bg-slate-800/80 border border-slate-700/80 rounded-2xl p-4 shadow-lg flex flex-col justify-between">
+                <div class="flex items-center justify-between text-xs text-slate-400">
+                    <span>進場起跳成本估算 (平盤進出)</span>
+                    <span class="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-400 font-mono text-[11px]" id="kpiCostPct">0.23%</span>
+                </div>
+                <div class="mt-2 font-mono text-2xl font-bold text-emerald-400 tabular-nums" id="kpiRoundTripCost">-NT$ 228</div>
+                <div class="mt-1 text-xs text-slate-400 font-mono" id="kpiCostBreakdown">手續費 78 + 稅 150</div>
+            </div>
+        </section>
+
+        <!-- 主要工作區：左側逐檔階梯表 + 右側明細與圖表 -->
+        <main class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+            <!-- 左側：逐檔價位 Tick 損益階梯表 (佔 7 欄) -->
+            <section class="lg:col-span-7 xl:col-span-8 bg-slate-800/80 border border-slate-700/80 rounded-2xl shadow-xl overflow-hidden flex flex-col">
+                <!-- 階梯表標頭工具列 -->
+                <div class="px-4 py-3 border-b border-slate-700/80 flex flex-wrap items-center justify-between gap-2 bg-slate-800">
+                    <div class="flex items-center gap-2">
+                        <h2 class="text-sm sm:text-base font-bold text-white">逐檔價位 Tick 損益階梯表</h2>
+                        <span class="text-xs text-slate-400 hidden sm:inline">(點擊任一價位列查看完整帳單)</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button id="btnScrollToEntry" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 border border-sky-500/40 text-xs font-medium transition-colors">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+                            </svg>
+                            捲動置中至進場價
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 可捲動表格容器 -->
+                <div id="ladderScrollContainer" class="overflow-x-auto overflow-y-auto max-h-[680px] relative">
+                    <table class="w-full text-right border-collapse whitespace-nowrap">
+                        <thead class="sticky top-0 z-20 bg-slate-900/95 backdrop-blur text-[11px] uppercase tracking-wider text-slate-400 border-b border-slate-700">
+                            <tr>
+                                <th class="py-2.5 px-2.5 text-center">檔數</th>
+                                <th class="py-2.5 px-3 text-right">出場價位</th>
+                                <th class="py-2.5 px-2.5 text-right">漲跌幅</th>
+                                <th class="py-2.5 px-2 text-right hidden sm:table-cell">Tick</th>
+                                <th class="py-2.5 px-2.5 text-right hidden md:table-cell">純價差</th>
+                                <th class="py-2.5 px-2.5 text-right hidden sm:table-cell">總成本</th>
+                                <th class="py-2.5 px-3 text-right">淨損益 (NT$)</th>
+                                <th class="py-2.5 px-2.5 text-right">報酬率</th>
+                                <th class="py-2.5 px-3 text-left w-24 sm:w-32 hidden sm:table-cell">損益視覺條</th>
+                            </tr>
+                        </thead>
+                        <tbody id="ladderBody" class="divide-y divide-slate-800/80 font-mono text-xs sm:text-sm tabular-nums">
+                            <!-- 由 JavaScript 動態渲染 -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- 階梯表底部說明列 -->
+                <div class="px-4 py-2.5 bg-slate-900/60 border-t border-slate-700/80 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400">
+                    <div class="flex items-center gap-3">
+                        <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-red-500"></span> 獲利 (紅)</span>
+                        <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-emerald-500"></span> 虧損 (綠)</span>
+                        <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-sky-500"></span> 進場基準</span>
+                    </div>
+                    <span>價格由高至低排列・符合台股五檔報價習慣</span>
+                </div>
+            </section>
+
+            <!-- 右側：明細拆解、圖表與速查表 (佔 5 欄) -->
+            <aside class="lg:col-span-5 xl:col-span-4 space-y-5">
+
+                <!-- 1. 單筆模擬交易明細卡 -->
+                <div class="bg-slate-800/80 border border-slate-700/80 rounded-2xl p-4 sm:p-5 shadow-xl">
+                    <div class="flex items-center justify-between border-b border-slate-700/80 pb-3 mb-3.5">
+                        <div>
+                            <h3 class="text-sm sm:text-base font-bold text-white">單筆模擬交易帳單明細</h3>
+                            <p class="text-xs text-slate-400 mt-0.5" id="detailSubtitle">已選取階梯表中的模擬出場價</p>
+                        </div>
+                        <span id="detailTickBadge" class="px-2.5 py-1 rounded-lg font-mono text-xs font-bold bg-slate-900 text-sky-300 border border-slate-700">
+                            +1T
+                        </span>
+                    </div>
+
+                    <!-- 進出場價對照 -->
+                    <div class="grid grid-cols-2 gap-2.5 mb-4">
+                        <div class="bg-slate-900/80 rounded-xl p-2.5 border border-slate-700/60">
+                            <div class="text-[11px] text-slate-400" id="detailEntryLabel">進場買進價</div>
+                            <div class="font-mono text-lg font-bold text-white tabular-nums mt-0.5" id="detailEntryPrice">100.0</div>
+                        </div>
+                        <div class="bg-slate-900/80 rounded-xl p-2.5 border border-slate-700/60">
+                            <div class="text-[11px] text-slate-400" id="detailExitLabel">模擬賣出價</div>
+                            <div class="font-mono text-lg font-bold text-sky-400 tabular-nums mt-0.5" id="detailExitPrice">100.5</div>
+                        </div>
+                    </div>
+
+                    <!-- 費用逐項拆解 -->
+                    <div class="space-y-2 text-xs sm:text-sm font-mono tabular-nums">
+                        <div class="flex justify-between text-slate-300">
+                            <span class="font-sans text-slate-400">買進成交金額</span>
+                            <span id="detailBuyAmount">NT$ 100,000</span>
+                        </div>
+                        <div class="flex justify-between text-slate-300">
+                            <span class="font-sans text-slate-400">賣出成交金額</span>
+                            <span id="detailSellAmount">NT$ 100,500</span>
+                        </div>
+                        <div class="border-t border-slate-700/60 my-2"></div>
+                        <div class="flex justify-between text-slate-300">
+                            <span class="font-sans text-slate-400">買進手續費</span>
+                            <span class="text-slate-300" id="detailBuyFee">-NT$ 39</span>
+                        </div>
+                        <div class="flex justify-between text-slate-300">
+                            <span class="font-sans text-slate-400">賣出手續費</span>
+                            <span class="text-slate-300" id="detailSellFee">-NT$ 40</span>
+                        </div>
+                        <div class="flex justify-between text-slate-300">
+                            <span class="font-sans text-slate-400" id="detailTaxLabel">證交稅 (賣出 0.15%)</span>
+                            <span class="text-slate-300" id="detailTax">-NT$ 150</span>
+                        </div>
+                        <div class="flex justify-between text-slate-300 pt-1">
+                            <span class="font-sans text-slate-400">純價差 (未扣稅費)</span>
+                            <span id="detailGrossPnL">+NT$ 500</span>
+                        </div>
+                        <div class="flex justify-between text-slate-300">
+                            <span class="font-sans text-slate-400">總交易成本合計</span>
+                            <span class="text-amber-400" id="detailTotalCost">-NT$ 229</span>
+                        </div>
+                    </div>
+
+                    <!-- 最終淨損益大字區 -->
+                    <div id="detailResultBox" class="mt-4 p-3.5 rounded-xl bg-red-500/10 border border-red-500/30 flex items-center justify-between">
+                        <div>
+                            <div class="text-xs text-slate-300">預估淨損益 (NT$)</div>
+                            <div id="detailNetPnL" class="font-mono text-2xl font-bold text-red-400 tabular-nums mt-0.5">+271</div>
+                        </div>
+                        <div class="text-right">
+                            <div class="text-xs text-slate-300">報酬率 (ROI)</div>
+                            <div id="detailRoi" class="font-mono text-lg font-bold text-red-400 tabular-nums mt-0.5">+0.27%</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2. Chart.js 損益分佈圖 -->
+                <div class="bg-slate-800/80 border border-slate-700/80 rounded-2xl p-4 sm:p-5 shadow-xl">
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="text-sm sm:text-base font-bold text-white">價位損益分佈圖</h3>
+                        <span class="text-[11px] text-slate-400">紅: 獲利 / 綠: 虧損</span>
+                    </div>
+                    <div class="relative w-full h-56 sm:h-60">
+                        <canvas id="pnlChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- 3. 台股六大價位升降單位速查表 -->
+                <div class="bg-slate-800/80 border border-slate-700/80 rounded-2xl p-4 sm:p-5 shadow-xl">
+                    <h3 class="text-sm sm:text-base font-bold text-white mb-3">台股升降單位 (Tick) 速查表</h3>
+                    <div class="overflow-hidden rounded-xl border border-slate-700/70">
+                        <table class="w-full text-xs font-mono">
+                            <thead class="bg-slate-900/90 text-slate-400 font-sans">
+                                <tr>
+                                    <th class="py-2 px-3 text-left">股價區間 (NT$)</th>
+                                    <th class="py-2 px-3 text-right">每檔升降單位</th>
+                                    <th class="py-2 px-3 text-right">1 張單跳價差</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-700/60 bg-slate-900/40 text-slate-300 tabular-nums">
+                                <tr class="hover:bg-slate-800/60">
+                                    <td class="py-1.5 px-3 font-sans">未滿 10 元</td>
+                                    <td class="py-1.5 px-3 text-right text-sky-300">0.01 元</td>
+                                    <td class="py-1.5 px-3 text-right">10 元</td>
+                                </tr>
+                                <tr class="hover:bg-slate-800/60">
+                                    <td class="py-1.5 px-3 font-sans">10 ~ 未滿 50 元</td>
+                                    <td class="py-1.5 px-3 text-right text-sky-300">0.05 元</td>
+                                    <td class="py-1.5 px-3 text-right">50 元</td>
+                                </tr>
+                                <tr class="hover:bg-slate-800/60">
+                                    <td class="py-1.5 px-3 font-sans">50 ~ 未滿 100 元</td>
+                                    <td class="py-1.5 px-3 text-right text-sky-300">0.10 元</td>
+                                    <td class="py-1.5 px-3 text-right">100 元</td>
+                                </tr>
+                                <tr class="hover:bg-slate-800/60">
+                                    <td class="py-1.5 px-3 font-sans">100 ~ 未滿 500 元</td>
+                                    <td class="py-1.5 px-3 text-right text-sky-300">0.50 元</td>
+                                    <td class="py-1.5 px-3 text-right">500 元</td>
+                                </tr>
+                                <tr class="hover:bg-slate-800/60">
+                                    <td class="py-1.5 px-3 font-sans">500 ~ 未滿 1,000 元</td>
+                                    <td class="py-1.5 px-3 text-right text-sky-300">1.00 元</td>
+                                    <td class="py-1.5 px-3 text-right">1,000 元</td>
+                                </tr>
+                                <tr class="hover:bg-slate-800/60">
+                                    <td class="py-1.5 px-3 font-sans">1,000 元(含)以上</td>
+                                    <td class="py-1.5 px-3 text-right text-sky-300">5.00 元</td>
+                                    <td class="py-1.5 px-3 text-right">5,000 元</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </aside>
+        </main>
+    </div>
+
+    <script>
+        /**
+         * ============================================================================
+         * 台股當沖逐檔 Tick 損益計算機 - 核心引擎
+         * 所有價位運算皆轉換為「分」(price * 100 整數) 進行，徹底杜絕浮點數誤差
+         * ============================================================================
+         */
+
+        const BASE_FEE_RATE = 0.001425; // 台股法定公定手續費率 0.1425%
+
+        // 應用程式全域狀態
+        const state = {
+            direction: 'long',      // 'long' (做多) | 'short' (做空)
+            taxRate: 0.0015,        // 0.0015 (當沖) | 0.003 (現股) | 0.001 (ETF)
+            entryPrice: 100.0,      // 使用者輸入之進場價
+            lots: 1,                // 交易張數 (1 張 = 1,000 股)
+            discount: 2.8,          // 手續費折數 (2.8 折 = 0.28)
+            minFee: 20,             // 單筆最低手續費 (元)
+            range: 25,              // 展開檔數 (±15, ±25, ±40)
+            selectedPriceCents: null // 目前在階梯表點選的價位 (單位：分)
+        };
+
+        let pnlChartInstance = null;
+
+        // ============================================================================
+        // 1. 台股精確 Tick 跨級距演算法 (以整數「分」運算)
+        // ============================================================================
+
+        /**
+         * 將元轉為整數分 (四捨五入至小數點後兩位)
+         */
+        function toCents(price) {
+            return Math.round(Number(price) * 100);
+        }
+
+        /**
+         * 將整數分轉回元
+         */
+        function fromCents(cents) {
+            return cents / 100;
+        }
+
+        /**
+         * 取得某價位「往上跳」與該價位所屬級距的 Tick 大小 (單位：分)
+         * 規則：
+         *  < 10元       : 0.01 (1分)
+         *  10 ~ < 50元  : 0.05 (5分)
+         *  50 ~ < 100元 : 0.10 (10分)
+         *  100 ~ < 500元: 0.50 (50分)
+         *  500 ~ < 1000 : 1.00 (100分)
+         *  >= 1000元    : 5.00 (500分)
+         */
+        function getTickUpCents(priceCents) {
+            if (priceCents < 1000) return 1;
+            if (priceCents < 5000) return 5;
+            if (priceCents < 10000) return 10;
+            if (priceCents < 50000) return 50;
+            if (priceCents < 100000) return 100;
+            return 500;
+        }
+
+        /**
+         * 取得某價位「往下跳」的 Tick 大小 (單位：分)
+         * 關鍵：剛好在級距邊界 (10, 50, 100, 500, 1000) 時，往下要採用低一級的 Tick！
+         * 例如：100.0 -> 99.9 (-0.1), 50.0 -> 49.95 (-0.05), 10.0 -> 9.99 (-0.01)
+         */
+        function getTickDownCents(priceCents) {
+            if (priceCents <= 1000) return 1;
+            if (priceCents <= 5000) return 5;
+            if (priceCents <= 10000) return 10;
+            if (priceCents <= 50000) return 50;
+            if (priceCents <= 100000) return 100;
+            return 500;
+        }
+
+        /**
+         * 往上跳 1 個 Tick (單位：分)
+         */
+        function stepUpCents(priceCents) {
+            return priceCents + getTickUpCents(priceCents);
+        }
+
+        /**
+         * 往下跳 1 個 Tick (單位：分)，最低停在 0.01 元 (1分)
+         */
+        function stepDownCents(priceCents) {
+            const next = priceCents - getTickDownCents(priceCents);
+            return Math.max(1, next);
+        }
+
+        /**
+         * 檢查價位是否為台股合法 Tick
+         */
+        function isValidTickCents(priceCents) {
+            if (!Number.isFinite(priceCents) || priceCents < 1) return false;
+            const step = getTickUpCents(priceCents);
+            return priceCents % step === 0;
+        }
+
+        /**
+         * 自動對齊至最接近的台股合法 Tick (單位：分)
+         */
+        function snapToValidTickCents(priceCents) {
+            if (!Number.isFinite(priceCents) || priceCents < 1) return 1;
+            const step = getTickUpCents(priceCents);
+            const snapped = Math.round(priceCents / step) * step;
+            return Math.max(1, snapped);
+        }
+
+        /**
+         * 依台股慣例格式化價位小數位數
+         * < 50 元顯示 2 位小數；50 ~ < 500 元顯示 1 位小數；>= 500 元顯示整數
+         * 若為非合法價位(如自訂均價)，則保留至小數第 2 位以防截斷
+         */
+        function formatPrice(price) {
+            const cents = toCents(price);
+            if (!isValidTickCents(cents)) {
+                return (cents / 100).toFixed(2);
+            }
+            if (cents < 5000) return (cents / 100).toFixed(2);
+            if (cents < 50000) return (cents / 100).toFixed(1);
+            return (cents / 100).toFixed(0);
+        }
+
+        /**
+         * 格式化金額 (加上千分位與正負號選項)
+         */
+        function formatCurrency(val, showSign = false) {
+            const absStr = Math.abs(Math.round(val)).toLocaleString('zh-TW');
+            if (val > 0) return showSign ? `+${absStr}` : absStr;
+            if (val < 0) return `-${absStr}`;
+            return '0';
+        }
+
+        // ============================================================================
+        // 2. 台股精確費用與損益計算引擎
+        // ============================================================================
+
+        /**
+         * 計算給定進場價與出場價的完整交易損益明細
+         */
+        function calculateTrade(entryPrice, targetPrice) {
+            const shares = state.lots * 1000;
+            const isLong = state.direction === 'long';
+
+            // 做多：進場=買、出場=賣；做空：進場=賣、回補=買
+            const buyPrice = isLong ? entryPrice : targetPrice;
+            const sellPrice = isLong ? targetPrice : entryPrice;
+
+            const buyAmount = Math.round(buyPrice * shares);
+            const sellAmount = Math.round(sellPrice * shares);
+            const entryAmount = Math.round(entryPrice * shares);
+
+            const discountMultiplier = state.discount / 10;
+
+            // 精確公式：無條件捨去後與最低手續費取大值
+            const buyFee = Math.max(state.minFee, Math.floor(buyAmount * BASE_FEE_RATE * discountMultiplier));
+            const sellFee = Math.max(state.minFee, Math.floor(sellAmount * BASE_FEE_RATE * discountMultiplier));
+
+            // 證交稅僅於賣出時課徵 (無條件捨去)
+            const tax = Math.floor(sellAmount * state.taxRate);
+
+            // 純價差：無論做多或做空皆為 (賣出金額 - 買進金額)
+            const grossPnL = sellAmount - buyAmount;
+            const totalCost = buyFee + sellFee + tax;
+            const netPnL = grossPnL - totalCost;
+
+            const roi = entryAmount > 0 ? (netPnL / entryAmount) * 100 : 0;
+            const priceChangePct = entryPrice > 0 ? ((targetPrice - entryPrice) / entryPrice) * 100 : 0;
+
+            return {
+                entryPrice,
+                targetPrice,
+                buyPrice,
+                sellPrice,
+                buyAmount,
+                sellAmount,
+                entryAmount,
+                buyFee,
+                sellFee,
+                tax,
+                grossPnL,
+                totalCost,
+                netPnL,
+                roi,
+                priceChangePct
+            };
+        }
+
+        /**
+         * 尋找「損益兩平 / 首個不賠錢價位」(往獲利方向搜尋最多 300 檔)
+         */
+        function findBreakeven(entryPrice, baseCents) {
+            const isLong = state.direction === 'long';
+            let currCents = baseCents;
+
+            // 先檢查進場價本身是否已 >= 0 (通常不會，除非免手續費免稅)
+            const baseCalc = calculateTrade(entryPrice, fromCents(currCents));
+            if (baseCalc.netPnL >= 0) {
+                return { priceCents: currCents, ticksFromEntry: 0, calc: baseCalc };
+            }
+
+            for (let i = 1; i <= 300; i++) {
+                const nextCents = isLong ? stepUpCents(currCents) : stepDownCents(currCents);
+                if (nextCents === currCents) break; // 已觸及 0.01 元底限
+                currCents = nextCents;
+
+                const calc = calculateTrade(entryPrice, fromCents(currCents));
+                if (calc.netPnL >= 0) {
+                    return {
+                        priceCents: currCents,
+                        ticksFromEntry: isLong ? i : -i,
+                        calc
+                    };
+                }
+            }
+            return null;
+        }
+
+        // ============================================================================
+        // 3. UI 渲染與互動邏輯
+        // ============================================================================
+
+        const els = {
+            btnLong: document.getElementById('btnLong'),
+            btnShort: document.getElementById('btnShort'),
+            headerDirectionBadge: document.getElementById('headerDirectionBadge'),
+            headerTaxBadge: document.getElementById('headerTaxBadge'),
+            entryPriceInput: document.getElementById('entryPriceInput'),
+            btnTickDown: document.getElementById('btnTickDown'),
+            btnTickUp: document.getElementById('btnTickUp'),
+            currentTierHint: document.getElementById('currentTierHint'),
+            invalidTickBanner: document.getElementById('invalidTickBanner'),
+            invalidTickMsg: document.getElementById('invalidTickMsg'),
+            btnSnapTick: document.getElementById('btnSnapTick'),
+            lotsInput: document.getElementById('lotsInput'),
+            btnLotsMinus: document.getElementById('btnLotsMinus'),
+            btnLotsPlus: document.getElementById('btnLotsPlus'),
+            sharesDisplay: document.getElementById('sharesDisplay'),
+            discountInput: document.getElementById('discountInput'),
+            effectiveFeeRate: document.getElementById('effectiveFeeRate'),
+            minFeeInput: document.getElementById('minFeeInput'),
+
+            // KPI
+            kpiEntryMeta: document.getElementById('kpiEntryMeta'),
+            kpiEntryAmount: document.getElementById('kpiEntryAmount'),
+            kpiEntryFormula: document.getElementById('kpiEntryFormula'),
+            kpiTickBadge: document.getElementById('kpiTickBadge'),
+            kpiTickValue: document.getElementById('kpiTickValue'),
+            kpiTickSub: document.getElementById('kpiTickSub'),
+            kpiBreakevenTicks: document.getElementById('kpiBreakevenTicks'),
+            kpiBreakevenPrice: document.getElementById('kpiBreakevenPrice'),
+            kpiBreakevenNet: document.getElementById('kpiBreakevenNet'),
+            kpiCostPct: document.getElementById('kpiCostPct'),
+            kpiRoundTripCost: document.getElementById('kpiRoundTripCost'),
+            kpiCostBreakdown: document.getElementById('kpiCostBreakdown'),
+
+            // Ladder
+            ladderScrollContainer: document.getElementById('ladderScrollContainer'),
+            ladderBody: document.getElementById('ladderBody'),
+            btnScrollToEntry: document.getElementById('btnScrollToEntry'),
+
+            // Detail Card
+            detailSubtitle: document.getElementById('detailSubtitle'),
+            detailTickBadge: document.getElementById('detailTickBadge'),
+            detailEntryLabel: document.getElementById('detailEntryLabel'),
+            detailExitLabel: document.getElementById('detailExitLabel'),
+            detailEntryPrice: document.getElementById('detailEntryPrice'),
+            detailExitPrice: document.getElementById('detailExitPrice'),
+            detailBuyAmount: document.getElementById('detailBuyAmount'),
+            detailSellAmount: document.getElementById('detailSellAmount'),
+            detailBuyFee: document.getElementById('detailBuyFee'),
+            detailSellFee: document.getElementById('detailSellFee'),
+            detailTaxLabel: document.getElementById('detailTaxLabel'),
+            detailTax: document.getElementById('detailTax'),
+            detailGrossPnL: document.getElementById('detailGrossPnL'),
+            detailTotalCost: document.getElementById('detailTotalCost'),
+            detailResultBox: document.getElementById('detailResultBox'),
+            detailNetPnL: document.getElementById('detailNetPnL'),
+            detailRoi: document.getElementById('detailRoi'),
+        };
+
+        /**
+         * 生成階梯表資料陣列 (由高價到低價排序)
+         */
+        function generateLadderData(entryPrice, baseCents) {
+            const upRows = [];
+            let currUp = baseCents;
+            for (let i = 1; i <= state.range; i++) {
+                currUp = stepUpCents(currUp);
+                upRows.push({
+                    tickDiff: i,
+                    priceCents: currUp,
+                    price: fromCents(currUp),
+                    tickSize: fromCents(getTickUpCents(currUp)),
+                    calc: calculateTrade(entryPrice, fromCents(currUp))
+                });
+            }
+
+            const centerRow = {
+                tickDiff: 0,
+                priceCents: baseCents,
+                price: fromCents(baseCents),
+                tickSize: fromCents(getTickUpCents(baseCents)),
+                calc: calculateTrade(entryPrice, fromCents(baseCents)),
+                isEntry: true
+            };
+
+            const downRows = [];
+            let currDown = baseCents;
+            for (let i = 1; i <= state.range; i++) {
+                const nextDown = stepDownCents(currDown);
+                if (nextDown === currDown) break; // 防止重複 0.01
+                currDown = nextDown;
+                downRows.push({
+                    tickDiff: -i,
+                    priceCents: currDown,
+                    price: fromCents(currDown),
+                    tickSize: fromCents(getTickUpCents(currDown)),
+                    calc: calculateTrade(entryPrice, fromCents(currDown))
+                });
+            }
+
+            // 由高價到低價排列 (upRows 反轉 + 進場列 + downRows)
+            return [...upRows.reverse(), centerRow, ...downRows];
+        }
+
+        /**
+         * 主渲染函式：所有參數變動皆呼叫此處即時聯動
+         */
+        function renderAll(shouldCenterScroll = false) {
+            try {
+                // 確保數值安全
+                const rawPrice = parseFloat(els.entryPriceInput.value);
+                if (!Number.isFinite(rawPrice) || rawPrice <= 0) return;
+
+                state.entryPrice = rawPrice;
+                const rawCents = toCents(rawPrice);
+                const validTick = isValidTickCents(rawCents);
+                const snappedCents = snapToValidTickCents(rawCents);
+
+                // 1. 處理非合法 Tick 提示
+                if (!validTick) {
+                    const snappedPriceStr = formatPrice(fromCents(snappedCents));
+                    els.invalidTickMsg.textContent = `${rawPrice} 非合法 Tick 價位`;
+                    els.btnSnapTick.textContent = `對齊至 ${snappedPriceStr}`;
+                    els.btnSnapTick.dataset.snap = fromCents(snappedCents);
+                    els.invalidTickBanner.classList.remove('hidden');
+                } else {
+                    els.invalidTickBanner.classList.add('hidden');
+                }
+
+                // 2. 更新輸入區輔助資訊
+                const upTickSize = fromCents(getTickUpCents(snappedCents));
+                const downTickSize = fromCents(getTickDownCents(snappedCents));
+                if (upTickSize !== downTickSize) {
+                    els.currentTierHint.textContent = `跨級距邊界: 上 +${upTickSize} / 下 -${downTickSize}`;
+                } else {
+                    els.currentTierHint.textContent = `級距: ${upTickSize} 元/Tick`;
+                }
+
+                const shares = state.lots * 1000;
+                els.sharesDisplay.textContent = `${shares.toLocaleString('zh-TW')} 股`;
+                els.effectiveFeeRate.textContent = `實收 ${(BASE_FEE_RATE * (state.discount / 10) * 100).toFixed(4)}%`;
+
+                // 3. 計算關鍵指標 (KPI)
+                const entryCalc = calculateTrade(state.entryPrice, state.entryPrice);
+                const breakeven = findBreakeven(state.entryPrice, snappedCents);
+
+                // KPI 1: 進場成交金額
+                els.kpiEntryMeta.textContent = `${state.lots} 張`;
+                els.kpiEntryAmount.textContent = `NT$ ${formatCurrency(entryCalc.entryAmount)}`;
+                els.kpiEntryFormula.textContent = `${formatPrice(state.entryPrice)} × ${shares.toLocaleString('zh-TW')} 股`;
+
+                // KPI 2: 當前 Tick 與單跳金額 (依做多/做空方向顯示獲利方向的下一跳)
+                const activeTickSize = state.direction === 'long' ? upTickSize : downTickSize;
+                const singleTickAmount = Math.round(activeTickSize * shares);
+                const singleTickPct = (activeTickSize / state.entryPrice) * 100;
+                els.kpiTickBadge.textContent = `${activeTickSize} 元/檔`;
+                els.kpiTickValue.textContent = `NT$ ${formatCurrency(singleTickAmount)}`;
+                els.kpiTickSub.textContent = `單跳純價差 (${singleTickPct.toFixed(2)}%)`;
+
+                // KPI 3: 損益兩平價位
+                if (breakeven) {
+                    const tSign = breakeven.ticksFromEntry > 0 ? `+${breakeven.ticksFromEntry}` : `${breakeven.ticksFromEntry}`;
+                    els.kpiBreakevenTicks.textContent = `${tSign} Tick`;
+                    els.kpiBreakevenPrice.textContent = formatPrice(fromCents(breakeven.priceCents));
+                    els.kpiBreakevenNet.textContent = `該價位淨利: +NT$ ${formatCurrency(breakeven.calc.netPnL)}`;
+                } else {
+                    els.kpiBreakevenTicks.textContent = '超出範圍';
+                    els.kpiBreakevenPrice.textContent = '--';
+                    els.kpiBreakevenNet.textContent = '無法於目前價位回本';
+                }
+
+                // KPI 4: 進場起跳成本估算
+                const costPct = entryCalc.entryAmount > 0 ? (entryCalc.totalCost / entryCalc.entryAmount) * 100 : 0;
+                els.kpiCostPct.textContent = `${costPct.toFixed(2)}%`;
+                els.kpiRoundTripCost.textContent = `-NT$ ${formatCurrency(entryCalc.totalCost)}`;
+                els.kpiCostBreakdown.textContent = `手續費 ${formatCurrency(entryCalc.buyFee + entryCalc.sellFee)} + 稅 ${formatCurrency(entryCalc.tax)}`;
+
+                // 4. 生成階梯表資料
+                const rows = generateLadderData(state.entryPrice, snappedCents);
+
+                // 決定目前選中列 (若尚未選取或超出新範圍，預設選中「損益兩平價」或進場價)
+                const existsInRows = rows.some(r => r.priceCents === state.selectedPriceCents);
+                if (!existsInRows) {
+                    if (breakeven && rows.some(r => r.priceCents === breakeven.priceCents)) {
+                        state.selectedPriceCents = breakeven.priceCents;
+                    } else {
+                        state.selectedPriceCents = snappedCents;
+                    }
+                }
+
+                // 計算最大絕對損益，用於視覺進度條比例
+                const maxAbsPnL = Math.max(1, ...rows.map(r => Math.abs(r.calc.netPnL)));
+
+                // 5. 渲染階梯表 DOM
+                renderLadderTable(rows, breakeven ? breakeven.priceCents : null, maxAbsPnL);
+
+                // 6. 渲染右側明細卡
+                const selectedRow = rows.find(r => r.priceCents === state.selectedPriceCents) || rows.find(r => r.isEntry);
+                if (selectedRow) {
+                    renderDetailCard(selectedRow);
+                }
+
+                // 7. 更新 Chart.js 圖表
+                renderChart(rows);
+
+                // 8. 若需要，捲動置中至進場價
+                if (shouldCenterScroll) {
+                    requestAnimationFrame(() => scrollToEntryRow(false));
+                }
+            } catch (err) {
+                console.error('計算與渲染過程發生錯誤:', err);
+            }
+        }
+
+        /**
+         * 渲染逐檔價位階梯表
+         */
+        function renderLadderTable(rows, breakevenCents, maxAbsPnL) {
+            const frag = document.createDocumentFragment();
+
+            rows.forEach(row => {
+                const tr = document.createElement('tr');
+                const isSelected = row.priceCents === state.selectedPriceCents;
+                const isBreakeven = row.priceCents === breakevenCents;
+                const netPnL = row.calc.netPnL;
+
+                // 決定底色與邊框樣式
+                let rowClasses = 'cursor-pointer transition-colors duration-75 ';
+                if (row.isEntry) {
+                    rowClasses += 'bg-sky-500/15 hover:bg-sky-500/25 border-y-2 border-sky-400/80 ';
+                    tr.id = 'entryPriceRow';
+                } else if (isSelected) {
+                    rowClasses += 'bg-slate-700/80 ring-1 ring-inset ring-sky-400/70 ';
+                } else {
+                    rowClasses += 'hover:bg-slate-700/50 ';
+                }
+                tr.className = rowClasses;
+
+                // 紅漲綠跌色彩邏輯
+                const pnlColor = netPnL > 0 ? 'text-red-400' : (netPnL < 0 ? 'text-emerald-400' : 'text-slate-300');
+                const pctColor = row.calc.priceChangePct > 0 ? 'text-red-400' : (row.calc.priceChangePct < 0 ? 'text-emerald-400' : 'text-slate-400');
+                const grossColor = row.calc.grossPnL > 0 ? 'text-red-400/90' : (row.calc.grossPnL < 0 ? 'text-emerald-400/90' : 'text-slate-400');
+
+                // 檔數標籤
+                const tickLabel = row.tickDiff > 0 ? `+${row.tickDiff}T` : (row.tickDiff < 0 ? `${row.tickDiff}T` : '0T');
+                const tickBadgeColor = row.tickDiff > 0 ? 'text-red-400' : (row.tickDiff < 0 ? 'text-emerald-400' : 'text-sky-300 font-bold');
+
+                // 徽章：進場基準 / 獲利起點
+                let badgesHtml = '';
+                if (row.isEntry) {
+                    badgesHtml += `<span class="ml-1.5 inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-sans font-semibold bg-sky-500 text-slate-950">進場</span>`;
+                }
+                if (isBreakeven) {
+                    badgesHtml += `<span class="ml-1.5 inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-sans font-semibold bg-red-500/20 text-red-300 border border-red-500/50">獲利起點</span>`;
+                }
+
+                // 視覺化損益條寬度 (%)
+                const barWidth = Math.min(100, Math.round((Math.abs(netPnL) / maxAbsPnL) * 100));
+                const barColor = netPnL > 0 ? 'bg-red-500' : (netPnL < 0 ? 'bg-emerald-500' : 'bg-slate-500');
+
+                tr.innerHTML = `
+                    <td class="py-2 px-2.5 text-center ${tickBadgeColor}">${tickLabel}</td>
+                    <td class="py-2 px-3 text-right font-bold ${row.isEntry ? 'text-sky-300' : 'text-white'}">
+                        <div class="inline-flex items-center justify-end">
+                            <span>${formatPrice(row.price)}</span>
+                            ${badgesHtml}
+                        </div>
+                    </td>
+                    <td class="py-2 px-2.5 text-right ${pctColor}">
+                        ${row.calc.priceChangePct > 0 ? '+' : ''}${row.calc.priceChangePct.toFixed(2)}%
+                    </td>
+                    <td class="py-2 px-2 text-right text-slate-500 hidden sm:table-cell">${row.tickSize}</td>
+                    <td class="py-2 px-2.5 text-right ${grossColor} hidden md:table-cell">${formatCurrency(row.calc.grossPnL, true)}</td>
+                    <td class="py-2 px-2.5 text-right text-slate-400 hidden sm:table-cell">-${formatCurrency(row.calc.totalCost)}</td>
+                    <td class="py-2 px-3 text-right font-bold ${pnlColor}">${formatCurrency(netPnL, true)}</td>
+                    <td class="py-2 px-2.5 text-right font-semibold ${pnlColor}">
+                        ${row.calc.roi > 0 ? '+' : ''}${row.calc.roi.toFixed(2)}%
+                    </td>
+                    <td class="py-2 px-3 hidden sm:table-cell">
+                        <div class="w-full h-2.5 bg-slate-900/90 rounded-full overflow-hidden border border-slate-700/50">
+                            <div class="h-full ${barColor} rounded-full transition-all duration-150" style="width: ${barWidth}%"></div>
+                        </div>
+                    </td>
+                `;
+
+                // 點擊事件：選取該列並更新右側明細
+                tr.addEventListener('click', () => {
+                    state.selectedPriceCents = row.priceCents;
+                    renderLadderTable(rows, breakevenCents, maxAbsPnL);
+                    renderDetailCard(row);
+                });
+
+                frag.appendChild(tr);
+            });
+
+            els.ladderBody.innerHTML = '';
+            els.ladderBody.appendChild(frag);
+        }
+
+        /**
+         * 渲染右側單筆模擬交易明細卡
+         */
+        function renderDetailCard(row) {
+            const c = row.calc;
+            const isLong = state.direction === 'long';
+            const tickStr = row.tickDiff > 0 ? `+${row.tickDiff}T` : (row.tickDiff < 0 ? `${row.tickDiff}T` : '0T (平盤)');
+
+            els.detailTickBadge.textContent = tickStr;
+            els.detailEntryLabel.textContent = isLong ? '進場買進價 (做多)' : '進場賣出價 (做空)';
+            els.detailExitLabel.textContent = isLong ? '模擬賣出價' : '模擬回補價';
+            els.detailEntryPrice.textContent = formatPrice(c.entryPrice);
+            els.detailExitPrice.textContent = formatPrice(c.targetPrice);
+
+            els.detailBuyAmount.textContent = `NT$ ${formatCurrency(c.buyAmount)}`;
+            els.detailSellAmount.textContent = `NT$ ${formatCurrency(c.sellAmount)}`;
+            els.detailBuyFee.textContent = `-NT$ ${formatCurrency(c.buyFee)}`;
+            els.detailSellFee.textContent = `-NT$ ${formatCurrency(c.sellFee)}`;
+
+            const taxPctLabel = (state.taxRate * 100).toFixed(2).replace(/\.00$/, '');
+            els.detailTaxLabel.textContent = `證交稅 (${isLong ? '出場' : '進場'}賣出 ${taxPctLabel}%)`;
+            els.detailTax.textContent = `-NT$ ${formatCurrency(c.tax)}`;
+
+            els.detailGrossPnL.textContent = `${c.grossPnL >= 0 ? '+' : ''}NT$ ${formatCurrency(c.grossPnL)}`;
+            els.detailGrossPnL.className = c.grossPnL > 0 ? 'text-red-400' : (c.grossPnL < 0 ? 'text-emerald-400' : 'text-slate-300');
+
+            els.detailTotalCost.textContent = `-NT$ ${formatCurrency(c.totalCost)}`;
+
+            // 最終淨損益色彩樣式
+            els.detailNetPnL.textContent = formatCurrency(c.netPnL, true);
+            els.detailRoi.textContent = `${c.roi > 0 ? '+' : ''}${c.roi.toFixed(2)}%`;
+
+            if (c.netPnL > 0) {
+                els.detailResultBox.className = 'mt-4 p-3.5 rounded-xl bg-red-500/15 border border-red-500/40 flex items-center justify-between';
+                els.detailNetPnL.className = 'font-mono text-2xl font-bold text-red-400 tabular-nums mt-0.5';
+                els.detailRoi.className = 'font-mono text-lg font-bold text-red-400 tabular-nums mt-0.5';
+            } else if (c.netPnL < 0) {
+                els.detailResultBox.className = 'mt-4 p-3.5 rounded-xl bg-emerald-500/15 border border-emerald-500/40 flex items-center justify-between';
+                els.detailNetPnL.className = 'font-mono text-2xl font-bold text-emerald-400 tabular-nums mt-0.5';
+                els.detailRoi.className = 'font-mono text-lg font-bold text-emerald-400 tabular-nums mt-0.5';
+            } else {
+                els.detailResultBox.className = 'mt-4 p-3.5 rounded-xl bg-slate-700/40 border border-slate-600 flex items-center justify-between';
+                els.detailNetPnL.className = 'font-mono text-2xl font-bold text-slate-200 tabular-nums mt-0.5';
+                els.detailRoi.className = 'font-mono text-lg font-bold text-slate-200 tabular-nums mt-0.5';
+            }
+        }
+
+        /**
+         * 渲染或更新 Chart.js 損益分佈柱狀圖 (X 軸由低價至高價)
+         */
+        function renderChart(rows) {
+            const ctx = document.getElementById('pnlChart').getContext('2d');
+            // 反轉陣列讓圖表 X 軸從左(低價)到右(高價)排列
+            const chartRows = [...rows].reverse();
+
+            const labels = chartRows.map(r => formatPrice(r.price));
+            const dataValues = chartRows.map(r => r.calc.netPnL);
+            const bgColors = chartRows.map(r => {
+                if (r.isEntry) return 'rgba(56, 189, 248, 0.85)'; // 進場價用天藍色標記
+                return r.calc.netPnL >= 0 ? 'rgba(239, 68, 68, 0.8)' : 'rgba(16, 185, 129, 0.8)';
+            });
+            const borderColors = chartRows.map(r => {
+                if (r.isEntry) return '#38bdf8';
+                return r.calc.netPnL >= 0 ? '#f87171' : '#34d399';
+            });
+
+            if (pnlChartInstance) {
+                pnlChartInstance.data.labels = labels;
+                pnlChartInstance.data.datasets[0].data = dataValues;
+                pnlChartInstance.data.datasets[0].backgroundColor = bgColors;
+                pnlChartInstance.data.datasets[0].borderColor = borderColors;
+                pnlChartInstance.update('none');
+                return;
+            }
+
+            pnlChartInstance = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels,
+                    datasets: [{
+                        label: '預估淨損益 (NT$)',
+                        data: dataValues,
+                        backgroundColor: bgColors,
+                        borderColor: borderColors,
+                        borderWidth: 1,
+                        borderRadius: 3
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: {
+                        mode: 'index',
+                        intersect: false
+                    },
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            backgroundColor: 'rgba(15, 23, 42, 0.95)',
+                            titleColor: '#f8fafc',
+                            bodyColor: '#e2e8f0',
+                            borderColor: '#334155',
+                            borderWidth: 1,
+                            padding: 10,
+                            callbacks: {
+                                title: (items) => `價位: ${items[0].label} 元`,
+                                label: (item) => {
+                                    const v = item.raw;
+                                    const sign = v > 0 ? '+' : '';
+                                    return `淨損益: ${sign}NT$ ${v.toLocaleString('zh-TW')}`;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            ticks: {
+                                color: '#94a3b8',
+                                font: { family: 'JetBrains Mono', size: 10 },
+                                maxTicksLimit: 8
+                            },
+                            grid: { display: false }
+                        },
+                        y: {
+                            ticks: {
+                                color: '#94a3b8',
+                                font: { family: 'JetBrains Mono', size: 10 },
+                                callback: (v) => v.toLocaleString('zh-TW')
+                            },
+                            grid: {
+                                color: (ctx) => ctx.tick.value === 0 ? 'rgba(148, 163, 184, 0.5)' : 'rgba(51, 65, 85, 0.4)',
+                                lineWidth: (ctx) => ctx.tick.value === 0 ? 1.5 : 1
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        /**
+         * 將階梯表捲動置中至進場價列
+         */
+        function scrollToEntryRow(smooth = true) {
+            const container = els.ladderScrollContainer;
+            const entryRow = document.getElementById('entryPriceRow');
+            if (!container || !entryRow) return;
+
+            const containerHeight = container.clientHeight;
+            const rowTop = entryRow.offsetTop;
+            const rowHeight = entryRow.clientHeight;
+            const targetScrollTop = rowTop - (containerHeight / 2) + (rowHeight / 2);
+
+            container.scrollTo({
+                top: Math.max(0, targetScrollTop),
+                behavior: smooth ? 'smooth' : 'auto'
+            });
+        }
+
+        // ============================================================================
+        // 4. 事件監聽綁定
+        // ============================================================================
+
+        function updateDirectionUI() {
+            if (state.direction === 'long') {
+                els.btnLong.className = 'py-2 px-3 rounded-lg text-sm font-semibold transition-all duration-150 bg-red-600 text-white shadow-md shadow-red-900/40';
+                els.btnShort.className = 'py-2 px-3 rounded-lg text-sm font-semibold transition-all duration-150 text-slate-400 hover:text-slate-200 hover:bg-slate-800';
+                els.headerDirectionBadge.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-red-500/15 text-red-400 border border-red-500/30';
+                els.headerDirectionBadge.innerHTML = '<span class="w-2 h-2 rounded-full bg-red-500 animate-pulse"></span> 做多模式（先買後賣）';
+            } else {
+                els.btnShort.className = 'py-2 px-3 rounded-lg text-sm font-semibold transition-all duration-150 bg-emerald-600 text-white shadow-md shadow-emerald-900/40';
+                els.btnLong.className = 'py-2 px-3 rounded-lg text-sm font-semibold transition-all duration-150 text-slate-400 hover:text-slate-200 hover:bg-slate-800';
+                els.headerDirectionBadge.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30';
+                els.headerDirectionBadge.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span> 做空模式（先賣後買）';
+            }
+        }
+
+        function setActiveButtonGroup(selector, activeEl) {
+            document.querySelectorAll(selector).forEach(btn => {
+                btn.classList.remove('bg-sky-500/20', 'text-sky-300', 'border-sky-500/50');
+                btn.classList.add('bg-slate-900/70', 'text-slate-400', 'border-slate-700');
+            });
+            if (activeEl) {
+                activeEl.classList.remove('bg-slate-900/70', 'text-slate-400', 'border-slate-700');
+                activeEl.classList.add('bg-sky-500/20', 'text-sky-300', 'border-sky-500/50');
+            }
+        }
+
+        function bindEvents() {
+            // 交易方向
+            els.btnLong.addEventListener('click', () => {
+                state.direction = 'long';
+                state.selectedPriceCents = null;
+                updateDirectionUI();
+                renderAll(false);
+            });
+            els.btnShort.addEventListener('click', () => {
+                state.direction = 'short';
+                state.selectedPriceCents = null;
+                updateDirectionUI();
+                renderAll(false);
+            });
+
+            // 稅率切換
+            document.querySelectorAll('.tax-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    state.taxRate = parseFloat(btn.dataset.tax);
+                    setActiveButtonGroup('.tax-btn', btn);
+                    const taxNames = { '0.0015': '當沖稅 0.15%', '0.003': '現股稅 0.3%', '0.001': 'ETF 稅 0.1%' };
+                    els.headerTaxBadge.textContent = taxNames[btn.dataset.tax] || `稅率 ${state.taxRate * 100}%`;
+                    renderAll(false);
+                });
+            });
+
+            // 進場價格輸入
+            els.entryPriceInput.addEventListener('input', () => {
+                state.selectedPriceCents = null;
+                renderAll(false);
+            });
+
+            // -1 Tick / +1 Tick 微調
+            els.btnTickDown.addEventListener('click', () => {
+                const currCents = snapToValidTickCents(toCents(els.entryPriceInput.value || 100));
+                const nextCents = stepDownCents(currCents);
+                els.entryPriceInput.value = formatPrice(fromCents(nextCents));
+                state.selectedPriceCents = null;
+                renderAll(false);
+            });
+            els.btnTickUp.addEventListener('click', () => {
+                const currCents = snapToValidTickCents(toCents(els.entryPriceInput.value || 100));
+                const nextCents = stepUpCents(currCents);
+                els.entryPriceInput.value = formatPrice(fromCents(nextCents));
+                state.selectedPriceCents = null;
+                renderAll(false);
+            });
+
+            // 一鍵對齊合法 Tick
+            els.btnSnapTick.addEventListener('click', () => {
+                const snapped = parseFloat(els.btnSnapTick.dataset.snap);
+                if (Number.isFinite(snapped)) {
+                    els.entryPriceInput.value = formatPrice(snapped);
+                    state.selectedPriceCents = null;
+                    renderAll(true);
+                }
+            });
+
+            // 常用價位快速測試按鈕
+            document.querySelectorAll('.preset-price-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    els.entryPriceInput.value = btn.dataset.price;
+                    state.selectedPriceCents = null;
+                    renderAll(true);
+                });
+            });
+
+            // 張數控制
+            els.lotsInput.addEventListener('input', () => {
+                const val = parseInt(els.lotsInput.value, 10);
+                if (Number.isFinite(val) && val >= 1) {
+                    state.lots = val;
+                    renderAll(false);
+                }
+            });
+            els.btnLotsMinus.addEventListener('click', () => {
+                state.lots = Math.max(1, state.lots - 1);
+                els.lotsInput.value = state.lots;
+                renderAll(false);
+            });
+            els.btnLotsPlus.addEventListener('click', () => {
+                state.lots += 1;
+                els.lotsInput.value = state.lots;
+                renderAll(false);
+            });
+
+            // 展開檔數範圍
+            document.querySelectorAll('.range-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    state.range = parseInt(btn.dataset.range, 10);
+                    setActiveButtonGroup('.range-btn', btn);
+                    renderAll(true);
+                });
+            });
+
+            // 手續費折數
+            els.discountInput.addEventListener('input', () => {
+                const val = parseFloat(els.discountInput.value);
+                if (Number.isFinite(val) && val >= 0) {
+                    state.discount = val;
+                    const matchBtn = Array.from(document.querySelectorAll('.discount-btn')).find(b => parseFloat(b.dataset.discount) === val);
+                    setActiveButtonGroup('.discount-btn', matchBtn || null);
+                    renderAll(false);
+                }
+            });
+            document.querySelectorAll('.discount-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    state.discount = parseFloat(btn.dataset.discount);
+                    els.discountInput.value = state.discount;
+                    setActiveButtonGroup('.discount-btn', btn);
+                    renderAll(false);
+                });
+            });
+
+            // 最低手續費
+            els.minFeeInput.addEventListener('input', () => {
+                const val = parseInt(els.minFeeInput.value, 10);
+                if (Number.isFinite(val) && val >= 0) {
+                    state.minFee = val;
+                    const matchBtn = Array.from(document.querySelectorAll('.minfee-btn')).find(b => parseInt(b.dataset.minfee, 10) === val);
+                    setActiveButtonGroup('.minfee-btn', matchBtn || null);
+                    renderAll(false);
+                }
+            });
+            document.querySelectorAll('.minfee-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    state.minFee = parseInt(btn.dataset.minfee, 10);
+                    els.minFeeInput.value = state.minFee;
+                    setActiveButtonGroup('.minfee-btn', btn);
+                    renderAll(false);
+                });
+            });
+
+            // 捲動置中至進場價
+            els.btnScrollToEntry.addEventListener('click', () => scrollToEntryRow(true));
+        }
+
+        // 初始化啟動
+        window.addEventListener('DOMContentLoaded', () => {
+            bindEvents();
+            updateDirectionUI();
+            renderAll(true);
+        });
+    </script>
+</body>
+</html>
