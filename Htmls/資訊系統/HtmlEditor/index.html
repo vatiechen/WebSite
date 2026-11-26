@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HTML 文件儲存編輯器</title>
+<style>
+  :root{
+    --bg:#0f1115; --panel:#161a22; --panel2:#1c222c; --line:#2a3140;
+    --fg:#e6e9ef; --dim:#9aa4b2; --acc:#4da3ff; --acc2:#7ee787;
+    --warn:#ffb454; --err:#ff6b6b; --mono:'SF Mono',Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    background:var(--bg); color:var(--fg); font:14px/1.6 -apple-system,BlinkMacSystemFont,"PingFang TC","Helvetica Neue",sans-serif;
+    display:flex; flex-direction:column; overflow:hidden;
+  }
+  header{
+    display:flex; align-items:center; gap:10px; padding:10px 14px;
+    background:var(--panel); border-bottom:1px solid var(--line); flex-wrap:wrap;
+  }
+  header h1{font-size:15px;font-weight:600;letter-spacing:.3px}
+  .badge{font-size:11px;color:var(--dim);background:var(--panel2);padding:2px 8px;border-radius:20px;border:1px solid var(--line)}
+  .spacer{flex:1}
+  button,select,input[type=text]{
+    background:var(--panel2); color:var(--fg); border:1px solid var(--line);
+    padding:6px 12px; border-radius:7px; font-size:13px; cursor:pointer;
+    font-family:inherit; transition:.15s;
+  }
+  button:hover,select:hover{border-color:var(--acc); color:#fff}
+  button:active{transform:translateY(1px)}
+  button.primary{background:var(--acc);color:#08131f;border-color:var(--acc);font-weight:600}
+  button.primary:hover{background:#66b4ff}
+  button.ghost{background:transparent}
+  input[type=text]{
+    cursor:text; min-width:180px; font-family:var(--mono); font-size:12.5px;
+  }
+  input[type=text]:focus,select:focus{outline:1px solid var(--acc);border-color:var(--acc)}
+  .main{flex:1; display:flex; min-height:0}
+  .pane{display:flex; flex-direction:column; min-width:0; flex:1}
+  .pane + .pane{border-left:1px solid var(--line)}
+  .pane-head{
+    display:flex;align-items:center;gap:8px;padding:7px 12px;
+    background:var(--panel); border-bottom:1px solid var(--line); font-size:12px;
+    color:var(--dim); flex-wrap:wrap;
+  }
+  .pane-head .tag{color:var(--acc);font-weight:600;letter-spacing:.5px}
+  .editor-wrap{flex:1; position:relative; display:flex; min-height:0; background:#0b0d11}
+  #gutter{
+    padding:10px 8px 10px 12px; text-align:right; color:#4a5262;
+    font:12.5px/1.65 var(--mono); user-select:none; overflow:hidden;
+    white-space:pre; background:#0b0d11; border-right:1px solid #171b22; min-width:46px;
+  }
+  .editor-layer{position:relative; flex:1; min-width:0; min-height:0; overflow:hidden}
+  #highlight,#editor{
+    margin:0; padding:10px 14px; border:0;
+    font:12.5px/1.65 var(--mono); letter-spacing:0; tab-size:2;
+    white-space:pre; box-sizing:border-box;
+  }
+  #highlight{
+    position:absolute; top:0; left:0; width:100%; height:100%;
+    pointer-events:none; overflow:hidden; color:var(--fg); z-index:1;
+    overflow-wrap:normal; word-wrap:normal;
+  }
+  #editor{
+    position:relative; z-index:2; width:100%; height:100%;
+    background:transparent; color:transparent; -webkit-text-fill-color:transparent;
+    caret-color:var(--fg); outline:0; resize:none; overflow:auto;
+  }
+  #editor::selection{background:rgba(77,163,255,.32); color:transparent; -webkit-text-fill-color:transparent}
+  #editor::placeholder{color:#4a5262; -webkit-text-fill-color:#4a5262}
+  .editor-layer.plain #highlight{display:none}
+  .editor-layer.plain #editor{color:var(--fg); -webkit-text-fill-color:var(--fg)}
+  /* IDE 語法上色配色 */
+  .hl-com{color:#6a737d; font-style:italic}
+  .hl-doc{color:#c792ea}
+  .hl-punc{color:#7c8696}
+  .hl-tag{color:#ff7b72}
+  .hl-attr{color:#ffa657}
+  .hl-str{color:#7ee787}
+  .hl-ent{color:#d2a8ff}
+  .hl-kw{color:#c792ea}
+  .hl-num{color:#79c0ff}
+  .hl-sel{color:#f2cc60}
+  .hl-fn{color:#79c0ff}
+  #preview{flex:1; background:#fff; border:0; width:100%}
+  .status{
+    display:flex;align-items:center;gap:14px;padding:6px 14px;font-size:12px;
+    background:var(--panel);border-top:1px solid var(--line);color:var(--dim);flex-wrap:wrap;
+  }
+  .status b{color:var(--fg);font-weight:600}
+  .dot{width:8px;height:8px;border-radius:50%;background:var(--acc2);display:inline-block;margin-right:5px}
+  .dot.busy{background:var(--warn);animation:pulse 1s infinite}
+  .dot.err{background:var(--err)}
+  @keyframes pulse{50%{opacity:.35}}
+  #toast{
+    position:fixed;bottom:48px;left:50%;transform:translateX(-50%) translateY(20px);
+    background:#000;border:1px solid var(--acc);color:#fff;padding:10px 20px;border-radius:8px;
+    opacity:0;pointer-events:none;transition:.25s;z-index:99;font-size:13px;
+    box-shadow:0 8px 28px rgba(0,0,0,.5);
+  }
+  #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  #toast.err{border-color:var(--err)}
+  .sep{width:1px;height:22px;background:var(--line)}
+  .split-h{width:6px;cursor:col-resize;background:var(--bg);flex:0 0 6px}
+  .split-h:hover{background:var(--acc)}
+  .hide{display:none!important}
+  .chk{display:flex;align-items:center;gap:5px;cursor:pointer;font-size:12px;color:var(--dim);user-select:none}
+  .chk input{accent-color:var(--acc);cursor:pointer}
+  .wrap-mode{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;z-index:100}
+  .wrap-mode.on{display:flex}
+  .modal{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:22px;width:min(420px,92vw)}
+  .modal h2{font-size:15px;margin-bottom:12px}
+  .modal p{color:var(--dim);font-size:13px;margin-bottom:16px}
+  .modal .row{display:flex;gap:8px;justify-content:flex-end}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>📄 HTML 文件儲存編輯器</h1>
+  <span class="badge">單檔離線 · 無需安裝</span>
+  <div class="spacer"></div>
+  <input type="text" id="filename" placeholder="檔名.html" value="未命名.html" spellcheck="false">
+  <button class="primary" id="btnSave">💾 儲存下載</button>
+  <button id="btnOpen">📂 開啟檔案</button>
+  <button id="btnNew">🆕 新增</button>
+  <div class="sep"></div>
+  <button id="btnFormat" title="美化排版 (Alt+Shift+F)">✨ 美化</button>
+  <button id="btnMinify" title="壓縮成單行">📦 壓縮</button>
+  <button id="btnCopy" title="複製全部原始碼">📋 複製</button>
+  <input type="file" id="fileInput" accept=".html,.htm,.txt" hidden>
+</header>
+
+<div class="main" id="main">
+  <!-- 編輯區 -->
+  <div class="pane" id="paneEdit">
+    <div class="pane-head">
+      <span class="tag">HTML 原始碼</span>
+      <span id="cursorPos">—</span>
+      <div class="spacer"></div>
+      <label class="chk"><input type="checkbox" id="chkAuto" checked>自動預覽</label>
+      <label class="chk"><input type="checkbox" id="chkWrap">自動換行</label>
+      <label class="chk"><input type="checkbox" id="chkColor" checked>語法上色</label>
+      <button id="btnTogglePrev" class="ghost" title="顯示/隱藏預覽">👁️ 隱藏預覽</button>
+    </div>
+    <div class="editor-wrap">
+      <div id="gutter"></div>
+      <div class="editor-layer" id="editorLayer">
+        <pre id="highlight" aria-hidden="true"></pre>
+        <textarea id="editor" spellcheck="false" wrap="off" placeholder="在此貼上 AI 平台產生的 HTML 程式碼…"></textarea>
+      </div>
+    </div>
+  </div>
+
+  <div class="split-h" id="splitter"></div>
+
+  <!-- 預覽區 -->
+  <div class="pane" id="panePrev">
+    <div class="pane-head">
+      <span class="tag">即時預覽</span>
+      <div class="spacer"></div>
+      <button id="btnReload" class="ghost" title="重新載入預覽">🔄 重載</button>
+      <button id="btnPopout" class="ghost" title="在新分頁開啟">↗️ 新分頁</button>
+    </div>
+    <iframe id="preview" sandbox="allow-scripts allow-forms allow-modals allow-popups allow-same-origin"></iframe>
+  </div>
+</div>
+
+<div class="status">
+  <span><span class="dot" id="dot"></span><span id="statusMsg">就緒</span></span>
+  <span>行數 <b id="stLines">0</b></span>
+  <span>字元 <b id="stChars">0</b></span>
+  <span>大小 <b id="stSize">0 B</b></span>
+  <div class="spacer"></div>
+  <span>草稿：<b id="stDraft">已自動儲存</b></span>
+  <button class="ghost" id="btnClearDraft" style="padding:2px 8px;font-size:11px">清除草稿</button>
+</div>
+
+<div id="toast"></div>
+
+<div class="wrap-mode" id="confirmModal">
+  <div class="modal">
+    <h2>⚠️ 確認</h2>
+    <p id="confirmText"></p>
+    <div class="row">
+      <button id="btnCancel">取消</button>
+      <button class="primary" id="btnOk">確定</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const editor=$('editor'), gutter=$('gutter'), highlight=$('highlight'), editorLayer=$('editorLayer'), preview=$('preview'), statusMsg=$('statusMsg'), dot=$('dot');
+  const DRAFT_KEY='html_editor_draft_v1';
+  let dirty=false, previewTimer=null, savedEditFlex='';
+
+  /* ---------- 工具 ---------- */
+  function toast(msg, isErr){
+    const t=$('toast'); t.textContent=msg; t.className='show'+(isErr?' err':'');
+    clearTimeout(t._t); t._t=setTimeout(()=>t.className='',2200);
+  }
+  function setStatus(msg, state){ statusMsg.textContent=msg; dot.className='dot'+(state?' '+state:''); }
+  function fmtSize(n){
+    if(n<1024) return n+' B';
+    if(n<1048576) return (n/1024).toFixed(1)+' KB';
+    return (n/1048576).toFixed(2)+' MB';
+  }
+  function confirmBox(text){
+    return new Promise(res=>{
+      $('confirmText').textContent=text;
+      $('confirmModal').classList.add('on');
+      $('btnOk').onclick=()=>{$('confirmModal').classList.remove('on');res(true);};
+      $('btnCancel').onclick=()=>{$('confirmModal').classList.remove('on');res(false);};
+    });
+  }
+
+  /* ---------- 狀態列與行號 ---------- */
+  const mirror=document.createElement('div');
+  mirror.style.cssText='position:fixed;top:-9999px;left:-9999px;visibility:hidden;pointer-events:none;box-sizing:border-box;white-space:pre-wrap;overflow-wrap:break-word;word-wrap:break-word;tab-size:2;';
+  document.body.appendChild(mirror);
+
+  function updateGutter(){
+    const lines=editor.value.split('\n');
+    let txt='';
+    if(!$('chkWrap').checked){
+      const g=[]; for(let i=1;i<=lines.length;i++) g.push(i);
+      txt=g.join('\n');
+    } else {
+      const cs=getComputedStyle(editor);
+      const lineH=parseFloat(cs.lineHeight)||20.625;
+      const contentW=editor.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+      if(contentW<=0){
+        const g=[]; for(let i=1;i<=lines.length;i++) g.push(i);
+        txt=g.join('\n');
+      } else {
+        mirror.style.font=cs.font;
+        mirror.style.letterSpacing=cs.letterSpacing;
+        mirror.style.width=contentW+'px';
+        const g=[];
+        for(let i=0;i<lines.length;i++){
+          mirror.textContent=lines[i]||' ';
+          const rows=Math.max(1, Math.round(mirror.offsetHeight/lineH));
+          g.push(String(i+1)+'\n'.repeat(rows-1));
+        }
+        txt=g.join('\n');
+      }
+    }
+    if(gutter.textContent!==txt){ gutter.textContent=txt; }
+    gutter.scrollTop=editor.scrollTop;
+  }
+  /* ---------- 語法上色（HTML / CSS / JS） ---------- */
+  function escHtml(s){
+    return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  }
+  function span(cls, txt){ return '<span class="'+cls+'">'+escHtml(txt)+'</span>'; }
+
+  function highlightCss(code){
+    let out='', i=0, n=code.length, inBlock=false;
+    while(i<n){
+      const ch=code[i], next=code[i+1];
+      if(ch==='/'&&next==='*'){
+        const e=code.indexOf('*/',i+2);
+        const end=e<0?n:e+2;
+        out+=span('hl-com',code.slice(i,end)); i=end; continue;
+      }
+      if(ch==='"'||ch==="'"){
+        const q=ch; let j=i+1;
+        while(j<n){ if(code[j]==='\\'&&j+1<n){j+=2;continue;} if(code[j]===q){j++;break;} j++; }
+        out+=span('hl-str',code.slice(i,j)); i=j; continue;
+      }
+      if(ch==='{'){ inBlock=true; out+=span('hl-punc',ch); i++; continue; }
+      if(ch==='}'){ inBlock=false; out+=span('hl-punc',ch); i++; continue; }
+      if(ch==='@'){
+        let j=i+1; while(j<n&&/[a-zA-Z0-9_-]/.test(code[j])) j++;
+        out+=span('hl-kw',code.slice(i,j)); i=j; continue;
+      }
+      if(!inBlock){
+        let j=i;
+        while(j<n&&code[j]!=='{'&&code[j]!=='}'&&code[j]!=='@'&&!(code[j]==='/'&&code[j+1]==='*')) j++;
+        out+=span('hl-sel',code.slice(i,j)); i=j; continue;
+      } else {
+        // 屬性名（冒號前）
+        const propM=code.slice(i).match(/^([ \t]*)([a-zA-Z_-][a-zA-Z0-9_-]*)([ \t]*:)/);
+        if(propM){
+          out+=escHtml(propM[1])+span('hl-attr',propM[2])+span('hl-punc',propM[3]);
+          i+=propM[0].length; continue;
+        }
+        // 色碼或數值
+        const numM=code.slice(i).match(/^(#[0-9a-fA-F]{3,8}\b|-?\d*\.?\d+(?:px|em|rem|%|vh|vw|vmin|vmax|s|ms|deg|fr|ch)?\b)/);
+        if(numM){
+          out+=span('hl-num',numM[0]); i+=numM[0].length; continue;
+        }
+        if(ch===':'||ch===';'||ch==='('||ch===')'||ch===','){
+          out+=span('hl-punc',ch); i++; continue;
+        }
+        out+=escHtml(ch); i++;
+      }
+    }
+    return out;
+  }
+
+  const JS_KW=new Set(['break','case','catch','class','const','continue','debugger','default','delete','do','else','export','extends','false','finally','for','from','function','if','import','in','instanceof','let','new','null','of','return','static','super','switch','this','throw','true','try','typeof','undefined','var','void','while','with','yield','async','await']);
+  function highlightJs(code){
+    let out='', i=0, n=code.length;
+    while(i<n){
+      const ch=code[i], next=code[i+1];
+      if(ch==='/'&&next==='/'){
+        let j=i+2; while(j<n&&code[j]!=='\n') j++;
+        out+=span('hl-com',code.slice(i,j)); i=j; continue;
+      }
+      if(ch==='/'&&next==='*'){
+        const e=code.indexOf('*/',i+2);
+        const end=e<0?n:e+2;
+        out+=span('hl-com',code.slice(i,end)); i=end; continue;
+      }
+      if(ch==='"'||ch==="'"||ch==='`'){
+        const q=ch; let j=i+1;
+        while(j<n){ if(code[j]==='\\'&&j+1<n){j+=2;continue;} if(code[j]===q){j++;break;} j++; }
+        out+=span('hl-str',code.slice(i,j)); i=j; continue;
+      }
+      if(/[0-9]/.test(ch)&&(i===0||!/[a-zA-Z0-9_$]/.test(code[i-1]))){
+        let j=i+1; while(j<n&&/[0-9a-fA-FxX._]/.test(code[j])) j++;
+        out+=span('hl-num',code.slice(i,j)); i=j; continue;
+      }
+      if(/[a-zA-Z_$]/.test(ch)){
+        let j=i+1; while(j<n&&/[a-zA-Z0-9_$]/.test(code[j])) j++;
+        const word=code.slice(i,j);
+        if(JS_KW.has(word)) out+=span('hl-kw',word);
+        else if(code[j]==='(') out+=span('hl-fn',word);
+        else out+=escHtml(word);
+        i=j; continue;
+      }
+      out+=escHtml(ch); i++;
+    }
+    return out;
+  }
+
+  function highlightTag(tag){
+    const m=tag.match(/^(<\/?)([a-zA-Z0-9:-]+)([\s\S]*?)(\/?>)$/);
+    if(!m) return span('hl-punc',tag);
+    let attrs=m[3], out=span('hl-punc',m[1])+span('hl-tag',m[2]), i=0, n=attrs.length;
+    while(i<n){
+      const ch=attrs[i];
+      if(/\s/.test(ch)){
+        let j=i+1; while(j<n&&/\s/.test(attrs[j])) j++;
+        out+=escHtml(attrs.slice(i,j)); i=j; continue;
+      }
+      if(ch==='='){ out+=span('hl-punc','='); i++; continue; }
+      if(ch==='"'||ch==="'"){
+        const q=ch; let j=i+1; while(j<n&&attrs[j]!==q) j++;
+        if(j<n) j++;
+        out+=span('hl-str',attrs.slice(i,j)); i=j; continue;
+      }
+      let j=i; while(j<n&&!/[\s="']/.test(attrs[j])) j++;
+      out+=span('hl-attr',attrs.slice(i,j)); i=j;
+    }
+    return out+span('hl-punc',m[4]);
+  }
+
+  function highlightHtml(src){
+    if(src.length>200000) return escHtml(src);
+    const out=[]; let i=0, n=src.length;
+    while(i<n){
+      const lt=src.indexOf('<',i);
+      if(lt<0){
+        out.push(escHtml(src.slice(i)).replace(/&amp;(#?\w+);/g,'<span class="hl-ent">&amp;$1;</span>'));
+        break;
+      }
+      if(lt>i){
+        out.push(escHtml(src.slice(i,lt)).replace(/&amp;(#?\w+);/g,'<span class="hl-ent">&amp;$1;</span>'));
+        i=lt;
+      }
+      if(src.startsWith('<!--',i)){
+        const e=src.indexOf('-->',i+4);
+        const end=e<0?n:e+3;
+        out.push(span('hl-com',src.slice(i,end))); i=end; continue;
+      }
+      if(src.startsWith('<!',i)){
+        const e=src.indexOf('>',i+2);
+        const end=e<0?n:e+1;
+        out.push(span('hl-doc',src.slice(i,end))); i=end; continue;
+      }
+      // 尋找標籤結尾（忽略屬性字串中的 >）
+      let e=i+1, q='';
+      while(e<n){
+        const c=src[e];
+        if(q){ if(c===q) q=''; }
+        else if(c==='"'||c==="'"){ q=c; }
+        else if(c==='>'){ break; }
+        e++;
+      }
+      if(e>=n){ out.push(escHtml(src.slice(i))); break; }
+      const tag=src.slice(i,e+1);
+      out.push(highlightTag(tag));
+      i=e+1;
+      const tm=tag.match(/^<\s*(script|style)\b/i);
+      if(tm && !/\/>$/.test(tag)){
+        const tname=tm[1].toLowerCase();
+        const closeRe=new RegExp('<\\/\\s*'+tname+'\\s*>','i');
+        const rest=src.slice(i);
+        const cm=rest.match(closeRe);
+        const body=cm?rest.slice(0,cm.index):rest;
+        out.push(tname==='style'?highlightCss(body):highlightJs(body));
+        i+=body.length;
+      }
+    }
+    return out.join('');
+  }
+
+  function syncHighlightSize(){
+    highlight.style.width=editor.clientWidth+'px';
+    highlight.style.height=editor.clientHeight+'px';
+  }
+  function updateHighlight(){
+    if(!$('chkColor').checked) return;
+    const v=editor.value;
+    highlight.innerHTML=highlightHtml(v)+(v.endsWith('\n')?' ':'');
+    syncHighlightSize();
+    highlight.scrollTop=editor.scrollTop;
+    highlight.scrollLeft=editor.scrollLeft;
+  }
+
+  function updateStats(){
+    const v=editor.value, lines=v.split('\n').length;
+    $('stLines').textContent=lines;
+    $('stChars').textContent=v.length;
+    $('stSize').textContent=fmtSize(new Blob([v]).size);
+    updateGutter();
+    updateHighlight();
+  }
+  if(window.ResizeObserver){
+    new ResizeObserver(()=>{
+      syncHighlightSize();
+      if($('chkWrap').checked) updateGutter();
+    }).observe(editor);
+  }
+  function updateCursor(){
+    const pos=editor.selectionStart, before=editor.value.slice(0,pos);
+    const ln=before.split('\n').length, col=pos-before.lastIndexOf('\n');
+    $('cursorPos').textContent='行 '+ln+', 欄 '+col;
+  }
+
+  /* ---------- 預覽 ---------- */
+  function renderPreview(){
+    const html=editor.value;
+    if(!html.trim()){
+      preview.srcdoc='<!doctype html><meta charset="utf-8"><body style="font-family:system-ui;color:#888;display:grid;place-items:center;height:100vh;margin:0;background:#fff">貼上 HTML 後即可預覽</body>';
+      return;
+    }
+    try{
+      preview.srcdoc=html;
+      setStatus('預覽已更新','busy');
+      setTimeout(()=>setStatus('就緒'),400);
+    }catch(e){
+      setStatus('預覽失敗：'+e.message,'err');
+    }
+  }
+  function schedulePreview(){
+    if(!$('chkAuto').checked) return;
+    clearTimeout(previewTimer);
+    previewTimer=setTimeout(renderPreview,400);
+  }
+
+  /* ---------- 草稿 ---------- */
+  function saveDraft(){
+    try{
+      localStorage.setItem(DRAFT_KEY, JSON.stringify({
+        html:editor.value, file:$('filename').value, ts:Date.now()
+      }));
+      $('stDraft').textContent='已自動儲存 '+new Date().toLocaleTimeString('zh-TW',{hour:'2-digit',minute:'2-digit'});
+    }catch(e){ $('stDraft').textContent='草稿儲存失敗'; }
+  }
+  function loadDraft(){
+    try{
+      const raw=localStorage.getItem(DRAFT_KEY); if(!raw) return false;
+      const d=JSON.parse(raw);
+      if(d.html){ editor.value=d.html; if(d.file) $('filename').value=d.file; return true; }
+    }catch(e){}
+    return false;
+  }
+
+  /* ---------- 編輯事件 ---------- */
+  editor.addEventListener('input',()=>{
+    dirty=true; updateStats(); schedulePreview(); saveDraft();
+  });
+  editor.addEventListener('scroll',()=>{
+    gutter.scrollTop=editor.scrollTop;
+    highlight.scrollTop=editor.scrollTop;
+    highlight.scrollLeft=editor.scrollLeft;
+  });
+  editor.addEventListener('click',updateCursor);
+  editor.addEventListener('keyup',updateCursor);
+  editor.addEventListener('keydown',e=>{
+    if(e.key==='Tab'){
+      e.preventDefault();
+      const s=editor.selectionStart, t=editor.selectionEnd;
+      editor.value=editor.value.slice(0,s)+'  '+editor.value.slice(t);
+      editor.selectionStart=editor.selectionEnd=s+2;
+      dirty=true; updateStats(); schedulePreview();
+    }
+  });
+
+  /* ---------- 儲存 / 開啟 ---------- */
+  $('btnSave').onclick=()=>{
+    const html=editor.value;
+    if(!html.trim()){ toast('內容是空的，無法儲存',true); return; }
+    let name=$('filename').value.trim()||'未命名.html';
+    if(!/\.(html?|txt)$/i.test(name)) name+='.html';
+    // 確保含完整 HTML 骨架
+    let out=html;
+    if(!/<html/i.test(out)){
+      out='<!DOCTYPE html>\n<html lang="zh-Hant">\n<head>\n<meta charset="UTF-8">\n<meta name="viewport" content="width=device-width,initial-scale=1">\n<title>'+
+           (name.replace(/\.(html?)$/i,''))+'</title>\n</head>\n<body>\n'+out+'\n</body>\n</html>';
+    }
+    const blob=new Blob([out],{type:'text/html;charset=utf-8'});
+    const url=URL.createObjectURL(blob);
+    const a=document.createElement('a');
+    a.href=url; a.download=name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),4000);
+    dirty=false;
+    toast('已儲存：'+name);
+    $('filename').value=name;
+  };
+
+  $('btnOpen').onclick=()=>$('fileInput').click();
+  $('fileInput').onchange=e=>{
+    const f=e.target.files[0]; if(!f) return;
+    const r=new FileReader();
+    r.onload=()=>{
+      editor.value=r.result;
+      $('filename').value=f.name;
+      dirty=false; updateStats(); renderPreview(); saveDraft();
+      toast('已開啟：'+f.name);
+    };
+    r.readAsText(f,'utf-8');
+    e.target.value='';
+  };
+
+  $('btnNew').onclick=async()=>{
+    if(dirty && editor.value.trim()){
+      const ok=await confirmBox('目前有尚未下載的內容，確定要清空建立新檔案嗎？（草稿仍會保留在瀏覽器）');
+      if(!ok) return;
+    }
+    editor.value='<!DOCTYPE html>\n<html lang="zh-Hant">\n<head>\n<meta charset="UTF-8">\n<meta name="viewport" content="width=device-width,initial-scale=1">\n<title>新文件</title>\n<style>\n  body{font-family:system-ui;padding:40px;max-width:900px;margin:auto;line-height:1.8}\n</style>\n</head>\n<body>\n\n</body>\n</html>';
+    $('filename').value='未命名.html';
+    dirty=false; updateStats(); renderPreview(); saveDraft();
+    toast('已建立新文件');
+  };
+
+  /* ---------- 拖放開檔 ---------- */
+  ['dragover','drop'].forEach(ev=>{
+    document.addEventListener(ev,e=>e.preventDefault());
+  });
+  document.addEventListener('drop',e=>{
+    const f=e.dataTransfer.files[0]; if(!f) return;
+    const r=new FileReader();
+    r.onload=()=>{ editor.value=r.result; $('filename').value=f.name; dirty=false; updateStats(); renderPreview(); saveDraft(); toast('已載入：'+f.name); };
+    r.readAsText(f,'utf-8');
+  });
+
+  /* ---------- 美化 / 壓縮 ---------- */
+  function beautify(html){
+    // 內容為原始文字的元素：內容必須原樣保留，不可拆行重排
+    const RAW=new Set(['script','style','textarea','title']);
+    const VOID=new Set(['area','base','br','col','embed','hr','img','input','link','meta','param','source','track','wbr']);
+    const src=html;
+    let out='', indent=0, i=0;
+    const pad=()=>'  '.repeat(Math.max(0,indent));
+    while(i<src.length){
+      const lt=src.indexOf('<',i);
+      if(lt<0){ const rest=src.slice(i); if(rest.trim()) out+=pad()+rest.trim()+'\n'; break; }
+      if(lt>i){
+        const text=src.slice(i,lt);
+        if(text.trim()) out+=pad()+text.trim().replace(/\s+/g,' ')+'\n';
+        i=lt; continue;
+      }
+      if(src.startsWith('<!--',i)){
+        const e=src.indexOf('-->',i);
+        out+=pad()+src.slice(i,e<0?src.length:e+3).trim()+'\n';
+        i=e<0?src.length:e+3; continue;
+      }
+      if(src.startsWith('<!',i)){
+        const e=src.indexOf('>',i);
+        if(e<0){ const rest=src.slice(i); if(rest.trim()) out+=pad()+rest.trim()+'\n'; break; }
+        out+=pad()+src.slice(i,e+1)+'\n'; i=e+1; continue;
+      }
+      const e=src.indexOf('>',i);
+      if(e<0){ const rest=src.slice(i); if(rest.trim()) out+=pad()+rest.trim()+'\n'; break; }
+      const tag=src.slice(i,e+1);
+      const m=tag.match(/^<\s*(\/?)([a-zA-Z0-9-]+)/);
+      const name=(m?m[2]:'').toLowerCase();
+      const closing=!!(m&&m[1]==='/');
+      const self=/\/>$/.test(tag)||VOID.has(name);
+      if(closing){
+        indent=Math.max(0,indent-1);
+        out+=pad()+tag.trim()+'\n'; i=e+1; continue;
+      }
+      out+=pad()+tag.trim()+'\n';
+      if(self){ i=e+1; continue; }
+      if(RAW.has(name)){
+        const closeIdx=src.toLowerCase().indexOf('</'+name,e+1);
+        const content=src.slice(e+1, closeIdx<0?src.length:closeIdx);
+        if(content.trim()){
+          content.replace(/^\n+|\n+$/g,'').split('\n').forEach(l=>{
+            if(l.trim()) out+=pad()+'  '+l.trim()+'\n';
+          });
+        }
+        if(closeIdx>=0){
+          const ce=src.indexOf('>',closeIdx);
+          out+=pad()+src.slice(closeIdx,ce+1).trim()+'\n';
+          i=ce+1;
+        } else i=src.length;
+        continue;
+      }
+      indent++;
+      i=e+1;
+    }
+    return out.replace(/\n{3,}/g,'\n\n');
+  }
+  function stripJsComments(code){
+    let out='', i=0, n=code.length, prevToken='';
+    const regexAllowed=/^(|[=([\{,:;!&|?+\-*%^~<>]|return|case|throw|in|of|typeof|void|delete|new|else|do)$/;
+    while(i<n){
+      const ch=code[i], next=code[i+1];
+      // 字串與樣板字串
+      if(ch==='"'||ch==="'"||ch==='`'){
+        const q=ch; out+=ch; i++;
+        while(i<n){
+          const c=code[i]; out+=c; i++;
+          if(c==='\\'&&i<n){ out+=code[i]; i++; continue; }
+          if(c===q) break;
+        }
+        prevToken='str'; continue;
+      }
+      // 單行註解
+      if(ch==='/'&&next==='/'){
+        i+=2; while(i<n&&code[i]!=='\n') i++;
+        continue;
+      }
+      // 多行註解
+      if(ch==='/'&&next==='*'){
+        i+=2; while(i<n&&!(code[i]==='*'&&code[i+1]==='/')) i++;
+        i+=2; out+=' '; continue;
+      }
+      // 正規表達式字面值
+      if(ch==='/'&&regexAllowed.test(prevToken)){
+        out+=ch; i++; let inClass=false;
+        while(i<n){
+          const c=code[i]; out+=c; i++;
+          if(c==='\\'&&i<n){ out+=code[i]; i++; continue; }
+          if(c==='[') inClass=true;
+          else if(c===']') inClass=false;
+          else if(c==='/'&&!inClass) break;
+          else if(c==='\n') break;
+        }
+        prevToken='regex'; continue;
+      }
+      out+=ch;
+      if(!/\s/.test(ch)){
+        if(/[a-zA-Z0-9_$]/.test(ch)){
+          let w=ch; while(i+1<n&&/[a-zA-Z0-9_$]/.test(code[i+1])){ i++; out+=code[i]; w+=code[i]; }
+          prevToken=w;
+        } else {
+          prevToken=ch;
+        }
+      }
+      i++;
+    }
+    return out;
+  }
+  function minify(html){
+    let out=html;
+    out=out.replace(/<!--(?!\[if)[\s\S]*?-->/g,'');
+    const scripts=[];
+    out=out.replace(/<script([^>]*)>([\s\S]*?)<\/script>/gi,(m,a,b)=>{
+      const idx=scripts.length;
+      if(/\bsrc\s*=/i.test(a)){ scripts.push(m); }
+      else {
+        const cleaned=stripJsComments(b).replace(/\r?\n\s*/g,' ').replace(/\s{2,}/g,' ').trim();
+        scripts.push('<script'+a.replace(/\s+/g,' ')+'>'+cleaned+'<\/script>');
+      }
+      return '___SCRIPT_PLACEHOLDER_'+idx+'___';
+    });
+    out=out.replace(/<style([^>]*)>([\s\S]*?)<\/style>/gi,(m,a,b)=>{
+      return '<style'+a.replace(/\s+/g,' ')+'>'+b.replace(/\/\*[\s\S]*?\*\//g,'').replace(/\s*([{}:;,])\s*/g,'$1').replace(/\s+/g,' ').trim()+'<\/style>';
+    });
+    out=out.replace(/\r?\n\s*/g,' ').replace(/\s{2,}/g,' ').trim();
+    scripts.forEach((s,idx)=>{ out=out.replace('___SCRIPT_PLACEHOLDER_'+idx+'___', ()=>s); });
+    return out;
+  }
+  $('btnFormat').onclick=()=>{
+    if(!editor.value.trim()){ toast('沒有內容',true); return; }
+    editor.value=beautify(editor.value);
+    dirty=true; updateStats(); renderPreview(); saveDraft();
+    toast('已美化排版');
+  };
+  $('btnMinify').onclick=()=>{
+    if(!editor.value.trim()){ toast('沒有內容',true); return; }
+    editor.value=minify(editor.value);
+    dirty=true; updateStats(); renderPreview(); saveDraft();
+    toast('已壓縮成單行');
+  };
+  $('btnCopy').onclick=async()=>{
+    try{ await navigator.clipboard.writeText(editor.value); toast('已複製全部原始碼'); }
+    catch(e){ editor.select(); document.execCommand('copy'); toast('已複製（相容模式）'); }
+  };
+
+  /* ---------- 預覽控制 ---------- */
+  $('btnReload').onclick=renderPreview;
+  $('btnPopout').onclick=()=>{
+    const w=window.open('','_blank');
+    if(!w){ toast('被瀏覽器阻擋，請允許彈出視窗',true); return; }
+    w.document.write(editor.value);
+    w.document.close();
+  };
+  $('btnTogglePrev').onclick=()=>{
+    const p=$('panePrev'), sp=$('splitter'), edit=$('paneEdit');
+    const hide=p.classList.toggle('hide');
+    sp.classList.toggle('hide',hide);
+    if(hide){
+      savedEditFlex=edit.style.flex;
+      edit.style.flex='';
+    } else if(savedEditFlex){
+      edit.style.flex=savedEditFlex;
+    }
+    $('btnTogglePrev').textContent=hide?'👁️ 顯示預覽':'👁️ 隱藏預覽';
+    if($('chkWrap').checked) updateGutter();
+  };
+  $('chkWrap').onchange=e=>{
+    const on=e.target.checked;
+    editor.wrap = on ? 'soft':'off';
+    editor.style.whiteSpace = on ? 'pre-wrap':'pre';
+    highlight.style.whiteSpace = on ? 'pre-wrap':'pre';
+    highlight.style.overflowWrap = on ? 'break-word':'normal';
+    highlight.style.wordWrap = on ? 'break-word':'normal';
+    syncHighlightSize();
+    updateGutter();
+    highlight.scrollTop=editor.scrollTop;
+    highlight.scrollLeft=editor.scrollLeft;
+  };
+  $('chkColor').onchange=e=>{
+    editorLayer.classList.toggle('plain', !e.target.checked);
+    if(e.target.checked) updateHighlight();
+  };
+  $('chkAuto').onchange=()=>{ if($('chkAuto').checked) renderPreview(); };
+
+  /* ---------- 分隔線拖曳 ---------- */
+  (function(){
+    const main=$('main'), edit=$('paneEdit'), sp=$('splitter');
+    let dragging=false;
+    sp.addEventListener('mousedown',()=>{dragging=true;document.body.style.cursor='col-resize';});
+    document.addEventListener('mousemove',e=>{
+      if(!dragging) return;
+      const r=main.getBoundingClientRect();
+      let w=e.clientX-r.left;
+      w=Math.max(200,Math.min(r.width-200,w));
+      edit.style.flex='0 0 '+w+'px';
+    });
+    document.addEventListener('mouseup',()=>{dragging=false;document.body.style.cursor='';});
+  })();
+
+  /* ---------- 清除草稿 ---------- */
+  $('btnClearDraft').onclick=async()=>{
+    const ok=await confirmBox('確定要清除瀏覽器中自動儲存的草稿嗎？');
+    if(!ok) return;
+    localStorage.removeItem(DRAFT_KEY);
+    $('stDraft').textContent='已清除';
+    toast('草稿已清除');
+  };
+
+  /* ---------- 快捷鍵 ---------- */
+  document.addEventListener('keydown',e=>{
+    if((e.altKey||e.metaKey)&&e.shiftKey&&e.key.toLowerCase()==='f'){ e.preventDefault(); $('btnFormat').click(); }
+    if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='s'){ e.preventDefault(); $('btnSave').click(); }
+    if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='o'){ e.preventDefault(); $('btnOpen').click(); }
+  });
+
+  /* ---------- 初始化 ---------- */
+  if(!loadDraft()){
+    editor.value='<!DOCTYPE html>\n<html lang="zh-Hant">\n<head>\n<meta charset="UTF-8">\n<meta name="viewport" content="width=device-width,initial-scale=1">\n<title>新文件</title>\n<style>\n  body{font-family:system-ui;padding:40px;max-width:900px;margin:auto;line-height:1.8}\n</style>\n</head>\n<body>\n\n</body>\n</html>';
+    $('stDraft').textContent='尚無草稿';
+  }
+  updateStats(); renderPreview(); updateCursor();
+  window.addEventListener('beforeunload',e=>{ if(dirty){ e.preventDefault(); e.returnValue=''; } });
+})();
+</script>
+</body>
+</html>
