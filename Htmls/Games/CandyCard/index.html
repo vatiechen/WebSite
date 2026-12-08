@@ -1785,6 +1785,8 @@
         heroId: state.heroId || 'witch',
         chapter: state.chapter || 1,
         difficulty: state.difficulty || 1,
+        dailyMod: state.dailyMod || null,
+        potions: state.potions || [],
         map: state.map,
         currentNodeId: state.currentNodeId,
         visitedIds: state.visitedIds,
@@ -1811,6 +1813,8 @@
           heroId: d.heroId || 'witch',
           chapter: d.chapter || 1,
           difficulty: d.difficulty || 1,
+          dailyMod: d.dailyMod || null,
+          potions: Array.isArray(d.potions) ? d.potions : ['berry_jam'],
           rng: createRng(d.seed + (d.visitedIds ? d.visitedIds.length * 7919 : 0)),
           view: 'map',
           map: d.map,
@@ -1837,22 +1841,33 @@
       } catch (e) { return false; }
     }
 
-    function initNewRun(difficulty = 1, heroId = 'witch') {
+    function randomPotionId(rng) {
+      const keys = Object.keys(POTION_DB);
+      return keys[Math.floor(rng() * keys.length)];
+    }
+
+    function initNewRun(difficulty = 1, heroId = 'witch', dailyCfg = null) {
       try { localStorage.removeItem(SAVE_KEY); } catch (e) {}
       nextUid = 1;
       const hero = HEROES_DB[heroId] || HEROES_DB.witch;
-      const seed = Date.now() & 0xFFFFFFFF;
+      const seed = dailyCfg ? dailyCfg.seed : (Date.now() & 0xFFFFFFFF);
+      const rng = createRng(seed);
+      const startPotions = [randomPotionId(rng)];
+      if (dailyCfg && dailyCfg.mod.id === 'energy_rush') startPotions.push(randomPotionId(rng));
+
       state = {
         seed,
         heroId: hero.id,
         chapter: 1,
         difficulty,
-        rng: createRng(seed),
+        dailyMod: dailyCfg ? dailyCfg.mod : null,
+        potions: startPotions,
+        rng,
         view: 'map',
         map: createAdventureMap(1),
         currentNodeId: null,
         visitedIds: [],
-        gold: 45,
+        gold: (dailyCfg && dailyCfg.mod.id === 'rich_start') ? 130 : 45,
         relics: [...hero.startRelics],
         usedEvents: [],
         masterDeck: createStarterDeck(hero.id),
@@ -1872,6 +1887,69 @@
       closeModal();
       saveRun();
       showMapView();
+    }
+
+    function startDailyChallenge(heroId = 'witch') {
+      initNewRun(1, heroId, getDailyConfig());
+    }
+
+    function usePotion(slotIdx) {
+      const pid = state.potions[slotIdx];
+      if (!pid) return;
+      const pot = POTION_DB[pid];
+      if (!pot.inMap && (state.view !== 'battle' || state.phase !== 'main')) {
+        alert(`【${pot.icon} ${pot.name}】需要在你的戰鬥回合中使用喔！`);
+        return;
+      }
+      if (!confirm(`確定要使用【${pot.icon} ${pot.name}】嗎？\n${pot.desc}`)) return;
+
+      state.potions.splice(slotIdx, 1);
+      const p = state.player;
+      if (pid === 'berry_jam') {
+        Sound.playHeal();
+        const healed = Math.min(p.maxHp - p.hp, 15);
+        p.hp += healed;
+        if (state.view === 'battle') {
+          spawnFloat('player-unit', `+${healed} ❤️`, 'fx-heal');
+          FX.burstEl('player-unit', ['#FF8FAB', '#81C784', '#FFF'], 18, 'star');
+        }
+      } else if (pid === 'soda_energy') {
+        Sound.playSkill();
+        p.energy += 2;
+        spawnFloat('player-unit', '+2 ⚡', 'fx-buff');
+        FX.burstEl('player-unit', ['#FFD54F', '#81D4FA', '#FFF'], 18, 'star');
+      } else if (pid === 'honey_syrup') {
+        Sound.playPower();
+        p.sweetness += 4;
+        spawnFloat('player-unit', '甜度 +4', 'fx-buff');
+        FX.burstEl('player-unit', ['#FFB74D', '#FF8FAB', '#FFF'], 20, 'star');
+      } else if (pid === 'cloud_shake') {
+        Sound.playShield();
+        p.block += 14;
+        spawnFloat('player-unit', '+14 🛡️', 'fx-blk');
+        FX.burstEl('player-unit', ['#64B5F6', '#BBDEFB', '#FFF'], 20, 'bubble');
+      } else if (pid === 'pop_bomb') {
+        Sound.playAttack();
+        FX.shakeArena();
+        state.enemies.forEach(en => {
+          if (en.hp > 0) {
+            FX.fireProjectile('player-unit', `enemy-${en.id}`, '#FFB74D');
+            applyDamage(en, 16, `enemy-${en.id}`);
+          }
+        });
+      }
+      checkLiveAchievements();
+      if (state.view === 'map') saveRun();
+      renderAll();
+      if (state.view === 'battle') checkBattleOutcome();
+    }
+
+    function checkLiveAchievements() {
+      if (!state) return;
+      if (state.player.sweetness >= 10) Stats.unlock('sweet_10');
+      if (state.player.block >= 30) Stats.unlock('shield_30');
+      if (state.gold >= 200) Stats.unlock('rich_200');
+      if (state.relics.length >= 4) Stats.unlock('relic_4');
     }
 
     function advanceToChapter2() {
@@ -1972,7 +2050,8 @@
       else pack = nPacks[Math.floor(state.rng() * nPacks.length)];
 
       const diff = state.difficulty || 1;
-      const hpMult = 1 + (diff - 1) * 0.2;
+      const dailyHpMult = (state.dailyMod && state.dailyMod.id === 'sweet_fest') ? 1.15 : 1;
+      const hpMult = (1 + (diff - 1) * 0.2) * dailyHpMult;
       state.enemies = pack.map((key, i) => {
         const tmpl = ENEMIES_DB[key];
         const scaledHp = Math.round(tmpl.maxHp * hpMult);
@@ -1996,7 +2075,9 @@
       state.phase = 'turn_start';
       state.turnNumber++;
       const p = state.player;
-      p.energy = p.maxEnergy + (state.turnNumber === 1 && hasRelic('pocket_watch') ? 1 : 0) + (p.supernovaCount || 0);
+      const dailyEnergy = (state.turnNumber === 1 && state.dailyMod && state.dailyMod.id === 'energy_rush') ? 1 : 0;
+      const dailySweet = (state.dailyMod && state.dailyMod.id === 'sweet_fest') ? 1 : 0;
+      p.energy = p.maxEnergy + (state.turnNumber === 1 && hasRelic('pocket_watch') ? 1 : 0) + (p.supernovaCount || 0) + dailyEnergy;
 
       if (state.turnNumber > 1) {
         p.block = p.retainHalfBlock ? Math.floor(p.block / 2) : 0;
@@ -2004,7 +2085,7 @@
       }
       if (p.macaronBlock > 0) p.block += p.macaronBlock;
 
-      p.sweetness = ((state.turnNumber === 1 && hasRelic('lollipop')) ? 2 : 0) + (p.supernovaCount || 0) * 2;
+      p.sweetness = ((state.turnNumber === 1 && hasRelic('lollipop')) ? 2 : 0) + (p.supernovaCount || 0) * 2 + dailySweet;
       p.cardsPlayedThisTurn = 0;
       p.skillPlayedThisTurn = false;
       state.selectedCardUid = null;
@@ -2202,6 +2283,7 @@
       }
 
       setBanner(`✨ 打出了【${spec.name}】！`);
+      checkLiveAchievements();
       renderAll();
       checkBattleOutcome();
     }
@@ -2288,6 +2370,10 @@
         FX.confetti(110);
         if ((state.chapter || 1) === 2) {
           Stats.data.wins++;
+          Stats.unlock('first_win');
+          if (state.heroId === 'alchemist') Stats.unlock('alchemist_win');
+          if (state.heroId === 'paladin') Stats.unlock('paladin_win');
+          if (state.dailyMod) Stats.unlock('daily_win');
           const diff = state.difficulty || 1;
           const score = Math.round((state.player.hp * 15 + state.gold * 4 + state.relics.length * 140 + 1200) * (1 + (diff - 1) * 0.5));
           if (score > Stats.data.bestScore) Stats.data.bestScore = score;
@@ -2304,6 +2390,14 @@
       const goldWon = hasRelic('cookie_luck') ? Math.round(baseGold * 1.35) : baseGold;
       state.gold += goldWon;
 
+      // 50% potion drop if belt has room
+      let droppedPotion = null;
+      if (state.currentBattleKind !== 'boss' && state.potions.length < 3 && state.rng() < 0.5) {
+        const pid = randomPotionId(state.rng);
+        state.potions.push(pid);
+        droppedPotion = POTION_DB[pid];
+      }
+
       // Honey Teapot relic heal
       let teapotHeal = 0;
       if (hasRelic('teapot')) {
@@ -2314,6 +2408,7 @@
       // Elite or Ch1 Boss relic drop
       const droppedRelic = (state.currentBattleKind === 'elite' || (state.currentBattleKind === 'boss' && (state.chapter || 1) === 1))
         ? grantRandomRelic() : null;
+      checkLiveAchievements();
       renderAll();
 
       setTimeout(() => {
@@ -2325,7 +2420,7 @@
             openVictoryModal();
           }
         } else {
-          openRewardModal(goldWon, droppedRelic, teapotHeal);
+          openRewardModal(goldWon, droppedRelic, teapotHeal, droppedPotion);
         }
       }, 520);
     }
@@ -2341,19 +2436,22 @@
       document.getElementById('modal').classList.remove('open');
     }
 
-    function openRewardModal(goldWon, droppedRelic, teapotHeal) {
+    function openRewardModal(goldWon, droppedRelic, teapotHeal, droppedPotion) {
       const pool = [...REWARD_POOL];
       shuffle(pool, state.rng);
       const picks = pool.slice(0, 3).map(id => makeCard(id));
       const relicHtml = droppedRelic
-        ? `<div class="event-box" style="margin:10px 0;">⭐ 菁英戰利品：獲得星糖護符 <b>${droppedRelic.icon} ${droppedRelic.name}</b>（${droppedRelic.desc}）</div>`
+        ? `<div class="event-box" style="margin:8px 0;">⭐ 菁英戰利品：獲得星糖護符 <b>${droppedRelic.icon} ${droppedRelic.name}</b>（${droppedRelic.desc}）</div>`
+        : '';
+      const potionHtml = droppedPotion
+        ? `<div class="event-box" style="margin:8px 0;background:#F0FFF4;border-color:#A5D6A7;">🧪 額外掉落藥水：<b>${droppedPotion.icon} ${droppedPotion.name}</b> 已放入頂部藥水腰帶！</div>`
         : '';
       const healHtml = teapotHeal > 0 ? ` ｜ 🫖 蜂蜜茶壺回復 <b>+${teapotHeal} HP</b>` : '';
 
       openModal(`
         <h2 class="modal-title">🎉 戰鬥勝利！</h2>
         <p class="modal-sub">獲得 🪙 <b>${goldWon}</b> 金幣${healHtml}！請從以下 3 張卡牌挑選 1 張加入牌組：</p>
-        ${relicHtml}
+        ${relicHtml}${potionHtml}
         <div class="modal-cards" id="reward-cards"></div>
         <button class="kawaii-btn cream" id="btn-skip-reward">跳過選卡（改拿 +15 🪙）</button>
       `);
@@ -2423,14 +2521,18 @@
       const shopRelic = unownedRelics.length
         ? { relic: RELIC_DB[unownedRelics[Math.floor(state.rng() * unownedRelics.length)]], price: 115, sold: false }
         : null;
+      const shopPotion = { potion: POTION_DB[randomPotionId(state.rng)], price: 35, sold: false };
       let removeUsed = false;
 
       function renderShop() {
         openModal(`
           <h2 class="modal-title">🍬 森林糖果商店</h2>
-          <p class="modal-sub">目前持有 🪙 <b>${state.gold}</b> 金幣！挑選喜歡的卡牌、護符，或精簡牌組吧～</p>
+          <p class="modal-sub">目前持有 🪙 <b>${state.gold}</b> 金幣！挑選喜歡的卡牌、護符、特價藥水，或精簡牌組吧～</p>
           <div class="modal-cards" id="shop-cards"></div>
           <div style="margin-top:8px;">
+            <button class="kawaii-btn mint" id="btn-shop-potion" ${(shopPotion.sold || state.gold < shopPotion.price || state.potions.length >= 3) ? 'disabled' : ''}>
+              ${shopPotion.potion.icon} ${shopPotion.sold ? '藥水已售出' : (state.potions.length >= 3 ? '藥水腰帶已滿 (3/3)' : `購買【${shopPotion.potion.name}】（${shopPotion.price} 🪙）`)}
+            </button>
             <button class="kawaii-btn orange" id="btn-shop-remove" ${(removeUsed || state.gold < 50 || state.masterDeck.length <= 5) ? 'disabled' : ''}>
               ✂️ ${removeUsed ? '本次已精簡過' : '移除 1 張牌（50 🪙）'}
             </button>
@@ -2493,6 +2595,16 @@
           box.appendChild(tag);
           wrap.appendChild(box);
         }
+
+        document.getElementById('btn-shop-potion').onclick = () => {
+          if (shopPotion.sold || state.gold < shopPotion.price || state.potions.length >= 3) return;
+          state.gold -= shopPotion.price;
+          shopPotion.sold = true;
+          state.potions.push(shopPotion.potion.id);
+          Sound.playCoin();
+          renderAll();
+          renderShop();
+        };
 
         document.getElementById('btn-shop-remove').onclick = () => {
           if (removeUsed || state.gold < 50) return;
@@ -2683,16 +2795,25 @@
 
     function openHeroSelectModal() {
       const curDiff = (state && state.difficulty) || 1;
+      const daily = getDailyConfig();
       openModal(`
         <h2 class="modal-title">✨ 選擇你的星糖冒險主角</h2>
-        <p class="modal-sub">兩位主角擁有截然不同的起始牌組與流派特色！</p>
+        <p class="modal-sub">三位主角各具專屬立繪、起始牌組與流派特色！</p>
+        <div class="event-box" style="margin:8px 0 14px;background:linear-gradient(135deg,#FFFDE7,#E3F2FD);border-color:#90CAF9;">
+          📅 <b>今日挑戰（${daily.dateStr}）</b>・規則：<b>${daily.mod.label}</b>（${daily.mod.desc}）<br>
+          <div style="margin-top:8px;">
+            <button class="kawaii-btn secondary" style="padding:7px 16px;font-size:0.84rem;" onclick="startDailyChallenge('witch')">🧙‍♀️ 魔法師挑戰今日關卡</button>
+            <button class="kawaii-btn mint" style="padding:7px 16px;font-size:0.84rem;" onclick="startDailyChallenge('alchemist')">🧪 鍊金少女挑戰</button>
+            <button class="kawaii-btn orange" style="padding:7px 16px;font-size:0.84rem;" onclick="startDailyChallenge('paladin')">🍮 布丁聖騎挑戰</button>
+          </div>
+        </div>
         <div class="modal-cards">
           ${Object.values(HEROES_DB).map(h => `
-            <div class="hero-select-card" onclick="initNewRun(${curDiff}, '${h.id}')">
+            <div class="hero-select-card" style="width:225px;" onclick="initNewRun(${curDiff}, '${h.id}')">
               <img src="assets/${h.sprite}.png" alt="${h.name}">
-              <div style="font-weight:900;font-size:1.1rem;color:#FB6F92;">${h.icon} ${h.name}</div>
-              <div class="price-tag" style="background:#FFF0F5;border-color:#FF8FAB;color:#C2185B;">❤️ ${h.maxHp} HP ｜ ${h.tag}</div>
-              <div style="font-size:0.82rem;color:#7A5C53;font-weight:700;line-height:1.5;">${h.desc}</div>
+              <div style="font-weight:900;font-size:1.04rem;color:#FB6F92;">${h.icon} ${h.name}</div>
+              <div class="price-tag" style="background:#FFF0F5;border-color:#FF8FAB;color:#C2185B;font-size:0.78rem;">❤️ ${h.maxHp} HP ｜ ${h.tag}</div>
+              <div style="font-size:0.78rem;color:#7A5C53;font-weight:700;line-height:1.45;">${h.desc}</div>
             </div>`).join('')}
         </div>
         ${state ? '<button class="kawaii-btn cream" onclick="closeModal()">返回目前冒險</button>' : ''}
@@ -2713,10 +2834,11 @@
     function openCompendiumModal(tab = 'cards', showUpgraded = false) {
       const tabsHtml = `
         <div class="comp-tabs">
-          <button class="comp-tab ${tab === 'cards' ? 'active' : ''}" id="ctab-cards">🃏 卡牌圖鑑 (${Object.keys(CARD_DB).length})</button>
-          <button class="comp-tab ${tab === 'monsters' ? 'active' : ''}" id="ctab-monsters">👾 魔物圖鑑 (${Object.keys(ENEMIES_DB).length})</button>
-          <button class="comp-tab ${tab === 'relics' ? 'active' : ''}" id="ctab-relics">🌟 護符圖鑑 (${Object.keys(RELIC_DB).length})</button>
-          <button class="comp-tab ${tab === 'stats' ? 'active' : ''}" id="ctab-stats">🏆 冒險戰績</button>
+          <button class="comp-tab ${tab === 'cards' ? 'active' : ''}" id="ctab-cards">🃏 卡牌 (${Object.keys(CARD_DB).length})</button>
+          <button class="comp-tab ${tab === 'monsters' ? 'active' : ''}" id="ctab-monsters">👾 魔物 (${Object.keys(ENEMIES_DB).length})</button>
+          <button class="comp-tab ${tab === 'relics' ? 'active' : ''}" id="ctab-relics">🌟 護符 (${Object.keys(RELIC_DB).length})</button>
+          <button class="comp-tab ${tab === 'ach' ? 'active' : ''}" id="ctab-ach">🏅 成就 (${Stats.data.achievements.length}/${Object.keys(ACHIEVEMENTS).length})</button>
+          <button class="comp-tab ${tab === 'stats' ? 'active' : ''}" id="ctab-stats">🏆 戰績</button>
         </div>`;
 
       let bodyHtml = '';
@@ -2743,6 +2865,15 @@
             <div class="r-name">${r.name}</div>
             <div class="r-desc">${r.desc}</div>
           </div>`).join('')}</div>`;
+      } else if (tab === 'ach') {
+        bodyHtml = `<div class="modal-cards">${Object.values(ACHIEVEMENTS).map(a => {
+          const ok = Stats.data.achievements.includes(a.id);
+          return `<div class="ach-card ${ok ? '' : 'locked'}">
+            <div style="font-size:2.2rem;">${ok ? a.icon : '🔒'}</div>
+            <div style="font-weight:900;font-size:0.95rem;margin:4px 0;">${a.name}</div>
+            <div style="font-size:0.76rem;color:#7A5C53;font-weight:700;">${a.desc}</div>
+          </div>`;
+        }).join('')}</div>`;
       } else {
         bodyHtml = `
           <div style="font-size:1.15rem;font-weight:900;color:#FB6F92;margin:8px 0;">目前稱號：${Stats.rankTitle()}</div>
@@ -2764,6 +2895,7 @@
       document.getElementById('ctab-cards').onclick = () => openCompendiumModal('cards', showUpgraded);
       document.getElementById('ctab-monsters').onclick = () => openCompendiumModal('monsters', showUpgraded);
       document.getElementById('ctab-relics').onclick = () => openCompendiumModal('relics', showUpgraded);
+      document.getElementById('ctab-ach').onclick = () => openCompendiumModal('ach', showUpgraded);
       document.getElementById('ctab-stats').onclick = () => openCompendiumModal('stats', showUpgraded);
       document.getElementById('btn-close-comp').onclick = closeModal;
 
@@ -2952,6 +3084,28 @@
         chip.onclick = openRelicModal;
         relicStrip.appendChild(chip);
       });
+
+      // Potion Belt (3 slots)
+      const potStrip = document.getElementById('hud-potions');
+      if (potStrip) {
+        potStrip.innerHTML = '';
+        for (let i = 0; i < 3; i++) {
+          const pid = state.potions[i];
+          const slot = document.createElement('span');
+          if (pid && POTION_DB[pid]) {
+            const pot = POTION_DB[pid];
+            slot.className = 'potion-slot';
+            slot.title = `點擊使用【${pot.name}】：${pot.desc}`;
+            slot.textContent = pot.icon;
+            slot.onclick = () => usePotion(i);
+          } else {
+            slot.className = 'potion-slot empty';
+            slot.title = '空的藥水格（戰鬥掉落或商店購買）';
+            slot.textContent = '🧪';
+          }
+          potStrip.appendChild(slot);
+        }
+      }
 
       if (state.view === 'map') {
         renderMap();
