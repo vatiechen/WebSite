@@ -16,7 +16,7 @@
   </div>
 
   <main class="game-shell" id="gameShell">
-    <!-- Full-shell VFX overlay canvas (particles, homing energy, attack beams, slashes) -->
+    <!-- Full-shell VFX overlay canvas -->
     <canvas id="vfxCanvas" class="vfx-overlay" aria-hidden="true"></canvas>
 
     <!-- TOP: BATTLE STAGE -->
@@ -27,13 +27,17 @@
       <!-- Top HUD Bar -->
       <header class="top-hud">
         <div class="hud-left">
-          <button type="button" class="wave-pill wave-btn" id="waveBadge" title="切換關卡">WAVE 1 / 6 ▾</button>
-          <span class="turn-pill" id="turnBadge">TURN 1</span>
+          <button type="button" class="wave-pill wave-btn" id="waveBadge" title="選擇 10 大關卡">STAGE 1/10 ▾</button>
+          <span class="turn-pill" id="turnBadge">T1</span>
         </div>
         <div class="hud-center">
-          <span class="leader-pill" id="leaderSkillPill" title="隊長技：4 Combo ×2.5 / 6 Combo ×4.0 / 3屬以上 ×1.5">✦ 星輝共鳴</span>
+          <button type="button" class="leader-pill gacha-hud-btn" id="btnOpenGacha" title="星輝召喚抽卡">🎴 抽卡</button>
+          <button type="button" class="leader-pill upgrade-btn" id="btnOpenHeroes" title="自由編隊、英雄升級與進化">
+            ✦ 養成 <span class="hud-crystal-mini" id="hudCrystalMini">600</span>
+          </button>
         </div>
         <div class="hud-right">
+          <button type="button" class="icon-btn" id="btnBgm" aria-label="切換背景音樂" title="切換奇幻 BGM">🎵</button>
           <button type="button" class="icon-btn" id="btnSound" aria-label="切換音效" title="切換音效">🔊</button>
           <button type="button" class="icon-btn" id="btnReduceFx" aria-label="切換震動與強烈特效" title="減弱震動特效">⚡</button>
           <button type="button" class="icon-btn" id="btnHelp" aria-label="玩法說明" title="玩法說明">?</button>
@@ -43,42 +47,48 @@
       <!-- Boss Info & Portrait -->
       <div class="boss-arena" id="bossArena">
         <div class="boss-status-row">
-          <div class="boss-nameplate">
+          <button type="button" class="boss-nameplate boss-inspect-btn" id="btnInspectBoss" title="點擊查看敵人詳細情報">
             <span class="elem-chip" id="bossElemChip" data-elem="fire">火</span>
             <div class="boss-title-group">
-              <h2 class="boss-name" id="bossName">炎獄魔狼・芬里爾</h2>
+              <div class="boss-name-line">
+                <h2 class="boss-name" id="bossName">炎獄魔狼・芬里爾</h2>
+                <span class="boss-phase-gems" id="bossPhaseGems"></span>
+                <span class="inspect-badge">🔍 情報</span>
+              </div>
               <div class="boss-traits" id="bossTraits"></div>
             </div>
-          </div>
+          </button>
           <div class="boss-cd-badge" id="bossCdBadge" title="敵人行動倒數回合">
             <span class="cd-label">CD</span>
             <span class="cd-value" id="bossCdValue">2</span>
           </div>
         </div>
 
-        <!-- Boss Shield Rule Hint Banner -->
+        <!-- Boss Shield Rule Hint Banner (High Contrast) -->
         <div class="shield-banner" id="shieldBanner" hidden>
           <span class="shield-icon" id="shieldIcon">🛡</span>
           <span class="shield-text" id="shieldText">強化盾：消除至少 1 顆強化珠以破防</span>
         </div>
 
-        <div class="boss-visual-wrap" id="bossVisualWrap">
+        <div class="boss-visual-wrap" id="bossVisualWrap" title="點擊查看敵人情報">
           <div class="boss-aura" id="bossAura"></div>
           <img id="bossImg" class="boss-img" alt="首領立繪" />
           <div class="boss-fallback" id="bossFallback" aria-hidden="true"></div>
           <div class="boss-hit-flash" id="bossHitFlash"></div>
         </div>
 
-        <!-- Boss HP Bar -->
+        <!-- Upgraded High-Readability Boss HP Bar -->
         <div class="boss-hp-wrap">
           <div class="hp-bar-track boss-hp-track">
             <div class="hp-bar-trail" id="bossHpTrail"></div>
             <div class="hp-bar-fill" id="bossHpFill"></div>
+            <div class="hp-bar-ticks" aria-hidden="true"><span></span><span></span><span></span></div>
             <div class="hp-bar-gloss"></div>
+            <span class="boss-hp-overlay-text" id="bossHpText">22,000 / 22,000 (100%)</span>
           </div>
           <div class="boss-hp-meta">
-            <span class="boss-atk-preview" id="bossAtkPreview">⚔ 攻擊 4,200</span>
-            <span class="boss-hp-text" id="bossHpText">18,000 / 18,000</span>
+            <span class="boss-weak-hint" id="bossWeakHint">弱點：水 1.5×</span>
+            <span class="boss-atk-preview" id="bossAtkPreview">⚔ 攻擊 4,000</span>
           </div>
         </div>
       </div>
@@ -101,9 +111,7 @@
 
     <!-- MIDDLE: TEAM CARDS & PLAYER HP -->
     <section class="team-section" aria-label="隊伍與生命值">
-      <div class="team-grid" id="teamGrid">
-        <!-- 5 Hero cards populated by JS -->
-      </div>
+      <div class="team-grid" id="teamGrid"></div>
 
       <div class="player-hp-row">
         <div class="hp-heart-emblem" aria-hidden="true">♥</div>
@@ -111,9 +119,13 @@
           <div class="hp-bar-trail" id="playerHpTrail"></div>
           <div class="hp-bar-fill player-hp-fill" id="playerHpFill"></div>
           <div class="hp-bar-gloss"></div>
-          <span class="player-hp-text" id="playerHpText">18,000 / 18,000</span>
+          <span class="player-hp-text" id="playerHpText">19,500 / 19,500</span>
         </div>
-        <div class="rcv-chip" id="rcvChip" title="回復力">RCV 2,400</div>
+        <div class="rcv-chip" id="rcvChip" title="回復力">RCV 2,600</div>
+        <button type="button" class="dc-btn" id="btnDragonCraft" title="消珠累積龍刻能量，滿 100% 點擊發動 5 秒星輝龍刻！">
+          <span class="dc-btn-fill" id="dcBtnFill"></span>
+          <span class="dc-btn-label" id="dcBtnText">🐉 0%</span>
+        </button>
       </div>
 
       <!-- Drag Move Timer Gauge -->
@@ -122,6 +134,15 @@
           <div class="timer-fill" id="timerFill"></div>
         </div>
         <span class="timer-text" id="timerText">自由拖曳轉珠 • 6.5s</span>
+      </div>
+
+      <!-- Practice Sandbox Controls (Shown only in Practice Mode) -->
+      <div class="practice-bar" id="practiceBar" hidden>
+        <button type="button" class="prac-btn" id="btnPracUndo" title="還原剛才轉珠前的盤面重新練">↩ 還原盤面</button>
+        <button type="button" class="prac-btn" id="btnPracShuffle" title="洗出全新盤面">🎲 換盤</button>
+        <button type="button" class="prac-btn is-active" id="btnPracInfTime" title="切換無限時間或 6.5 秒實戰">∞ 無限時</button>
+        <button type="button" class="prac-btn" id="btnPracPuzzle" title="開啟或關閉模擬拼圖盾">🧩 拼圖</button>
+        <button type="button" class="prac-btn prac-exit" id="btnPracExit">🚪 離開</button>
       </div>
     </section>
 
@@ -171,51 +192,225 @@
         <div class="title-crest">✦</div>
         <p class="title-eyebrow">ASTRAL REALM : ORB CHRONICLES</p>
         <h1 class="title-heading">星輝神域</h1>
-        <p class="title-subtitle">元素轉珠・神域討伐戰</p>
+        <p class="title-subtitle">元素轉珠・十關神域討伐與英雄神化</p>
 
         <div class="title-rules-box">
           <div class="rule-row"><span class="rule-icon">👆</span><span>按住任一符石<strong>自由拖曳路徑</strong>，在時間內排列 3 顆以上同色珠消除！</span></div>
-          <div class="rule-row"><span class="rule-icon">🛡</span><span><strong>六大經典特殊盾</strong>：強化盾、三屬冰封盾、五連珠盾、拼圖盾、風化雷珠 5C 盾、終焉雙重神盾！</span></div>
-          <div class="rule-row"><span class="rule-icon">✨</span><span><strong>隊長技「星輝共鳴」</strong>：4C ×2.5、6C ×4.0、消除 3 種以上屬性再 ×1.5</span></div>
-        </div>
-
-        <div class="stage-select-wrap">
-          <p class="stage-select-label">選擇出擊關卡（共 6 關・含特殊盾挑戰）</p>
-          <div class="stage-select-grid" id="stageSelectGrid"></div>
+          <div class="rule-row"><span class="rule-icon">🛡</span><span><strong>三章 10 大神域首領</strong>：強化盾、冰封三屬盾、五連盾、拼圖盾、風化雷珠、水火同消盾、終焉雙重神盾！</span></div>
+          <div class="rule-row"><span class="rule-icon">🌟</span><span><strong>英雄養成與星階進化</strong>：擊敗首領獲得星輝結晶與進化聖石，強化等級並解鎖 <strong>★6 覺醒／★7 神化</strong>！</span></div>
         </div>
 
         <div class="modal-actions">
-          <button type="button" class="btn-primary btn-large" id="btnStartGame">踏入星輝神域</button>
+          <button type="button" class="btn-primary btn-large" id="btnStartGame">踏入星輝神域（從第 1 關）</button>
+          <div class="modal-actions-row">
+            <button type="button" class="btn-secondary" id="btnTitleStages">🗺 10 大關卡</button>
+            <button type="button" class="btn-evo-pill" id="btnTitleGacha">🎴 星輝召喚</button>
+            <button type="button" class="btn-secondary" id="btnTitleHeroes">✦ 編隊養成</button>
+          </div>
+          <button type="button" class="btn-secondary btn-practice-entry" id="btnTitlePractice">🧪 自由排珠練習場（支援一鍵還原盤面）</button>
         </div>
       </div>
+    </div>
+
+    <!-- ENEMY DOSSIER MODAL (敵人詳細情報) -->
+    <div class="modal-backdrop" id="enemyModal" hidden>
+      <div class="modal-card enemy-modal-card">
+        <div class="enemy-dossier-head">
+          <img id="enemyDossierImg" class="enemy-dossier-img" alt="" />
+          <div class="enemy-dossier-meta">
+            <div class="enemy-dossier-title-row">
+              <span class="elem-chip" id="enemyDossierElem">火</span>
+              <h2 id="enemyDossierName">炎獄魔狼・芬里爾</h2>
+            </div>
+            <p class="enemy-dossier-sub" id="enemyDossierChapter">第一章・元素試煉</p>
+            <div class="enemy-dossier-stats">
+              <span id="enemyDossierHp">HP 22,000</span>
+              <span id="enemyDossierAtk">ATK 4,000</span>
+              <span id="enemyDossierCd">CD 2 回合</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="dossier-section">
+          <h4>屬性相剋</h4>
+          <p id="enemyDossierAffinity"></p>
+        </div>
+
+        <div class="dossier-section dossier-shield-box">
+          <h4 id="enemyDossierShieldTitle">特殊護盾機制</h4>
+          <p id="enemyDossierShieldDesc"></p>
+        </div>
+
+        <div class="dossier-section">
+          <h4>破防推薦攻略</h4>
+          <p id="enemyDossierTip"></p>
+        </div>
+
+        <div class="dossier-section dossier-reward-box">
+          <h4>擊破掉落獎勵</h4>
+          <p id="enemyDossierReward"></p>
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" class="btn-primary" id="btnCloseEnemyModal">返回戰鬥</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- STAGE SELECT MODAL (3 CHAPTERS / 10 STAGES) -->
+    <div class="modal-backdrop" id="stageModal" hidden>
+      <div class="modal-card modal-tall">
+        <h2 class="modal-title">神域十關・出擊選擇</h2>
+        <p class="result-subtitle">點選任意關卡立即挑戰，通關可獲星輝結晶與進化聖石</p>
+        <div class="chapter-list" id="stageModalList"></div>
+        <div class="modal-actions" style="margin-top: 12px;">
+          <button type="button" class="btn-secondary" id="btnCloseStageModal">返回</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- HERO BARRACKS / TEAM BUILDER & EVOLUTION MODAL -->
+    <div class="modal-backdrop" id="heroModal" hidden>
+      <div class="modal-card modal-tall">
+        <div class="barracks-head">
+          <h2 class="modal-title" style="margin-bottom: 4px;">英雄神殿・編隊與養成</h2>
+          <div class="resource-bar">
+            <span class="res-pill res-crystal">✦ 星輝結晶 <strong id="resCrystals">600</strong></span>
+            <span class="res-pill res-stone">💎 進化聖石 <strong id="resEvoStones">1</strong></span>
+          </div>
+          <div class="barracks-tabs">
+            <button type="button" class="tab-btn is-active" id="tabTeam">⚔ 自由編隊</button>
+            <button type="button" class="tab-btn" id="tabUpgrade">✦ 升級進化</button>
+          </div>
+          <p class="team-summary-line" id="teamSummaryLine">隊伍總生命 19,500 • 總回復 2,600</p>
+        </div>
+
+        <!-- Tab 1: Team Builder -->
+        <div class="team-builder-pane" id="teamBuilderPane">
+          <div class="active-slots-wrap">
+            <p class="slots-hint">點選上方欄位（第 1 格為 👑 隊長），再點下方英雄即可替換</p>
+            <div class="active-slots-grid" id="activeSlotsGrid"></div>
+            <div class="leader-skill-card" id="leaderSkillCard"></div>
+            <div class="dc-equip-wrap">
+              <span class="dc-equip-label">🐉 裝備星輝龍刻：</span>
+              <div class="dc-equip-row" id="dcEquipRow"></div>
+            </div>
+          </div>
+          <div class="roster-grid" id="rosterGrid"></div>
+        </div>
+
+        <!-- Tab 2: Level Up & Evolution -->
+        <div class="barracks-list" id="barracksList" hidden></div>
+
+        <div class="modal-actions modal-actions-row" style="margin-top: 10px;">
+          <button type="button" class="btn-secondary btn-danger-soft" id="btnResetSave">重置進度</button>
+          <button type="button" class="btn-evo-pill" id="btnHeroToGacha">🎴 前往抽卡</button>
+          <button type="button" class="btn-primary" id="btnCloseHeroModal">完成整裝</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- GACHA SUMMON MODAL (星輝召喚) -->
+    <div class="modal-backdrop" id="gachaModal" hidden>
+      <div class="modal-card modal-tall gacha-card">
+        <div class="gacha-header">
+          <span class="gacha-eyebrow">ASTRAL SUMMONING ALTAR</span>
+          <h2 class="modal-title" style="margin-bottom: 4px;">✦ 星輝神域召喚 ✦</h2>
+          <div class="resource-bar">
+            <span class="res-pill res-crystal">✦ 星輝結晶 <strong id="gachaCrystals">600</strong></span>
+            <span class="res-pill res-stone">💎 進化聖石 <strong id="gachaStones">1</strong></span>
+          </div>
+        </div>
+
+        <div class="gacha-banner-box">
+          <div class="gacha-featured-row" id="gachaFeaturedRow"></div>
+          <div class="gacha-rates-line">
+            <span class="rate-badge rate-ur">UR 6%</span>
+            <span class="rate-badge rate-ssr">SSR 24%</span>
+            <span class="rate-badge rate-sr">SR 70%</span>
+          </div>
+          <div class="pity-bar-wrap">
+            <div class="pity-text-row">
+              <span>✨ 10 抽保底 SSR / UR</span>
+              <strong id="pityCounterText">距離保底還剩 10 抽</strong>
+            </div>
+            <div class="pity-track"><div class="pity-fill" id="pityFill"></div></div>
+          </div>
+          <p class="gacha-dupe-note">重複獲得英雄將自動轉換為「突破 +1（ATK +8%）」＋「💎 進化聖石 ×1」＋返還結晶！</p>
+        </div>
+
+        <!-- Summon Result Area -->
+        <div class="gacha-results-wrap" id="gachaResultsWrap" hidden>
+          <div class="gacha-results-grid" id="gachaResultsGrid"></div>
+        </div>
+
+        <div class="gacha-pull-actions">
+          <button type="button" class="btn-primary gacha-btn-single" id="btnPull1">
+            <span>單抽召喚</span>
+            <small>✦ 150 結晶</small>
+          </button>
+          <button type="button" class="btn-evo gacha-btn-ten" id="btnPull10">
+            <span>十連召喚（必出 SSR+）</span>
+            <small>✦ 1,350 結晶（9折）</small>
+          </button>
+        </div>
+
+        <div class="modal-actions modal-actions-row" style="margin-top: 8px;">
+          <button type="button" class="btn-secondary" id="btnGachaToTeam">⚔ 前往編隊</button>
+          <button type="button" class="btn-secondary" id="btnCloseGacha">返回</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- DRAGON CRAFT 5-SECOND MINIGAME OVERLAY (星輝龍刻) -->
+    <div class="dc-overlay" id="dragonCraftOverlay" hidden>
+      <div class="dc-hud">
+        <div class="dc-title-row">
+          <span class="dc-badge" id="dcOverlayName">🐉 終焉龍核</span>
+          <span class="dc-chain-pill" id="dcChainText">CHAIN ×1</span>
+        </div>
+        <div class="dc-score-row">
+          <span class="dc-score-val" id="dcScoreVal">0</span>
+          <span class="dc-score-unit">PTS</span>
+        </div>
+        <div class="dc-tiers-row">
+          <span class="dc-tier-pill" id="dcTier1">T1 1,500</span>
+          <span class="dc-tier-pill" id="dcTier2">T2 3,500</span>
+          <span class="dc-tier-pill" id="dcTier3">T3 6,000 MAX</span>
+        </div>
+        <div class="dc-timer-track">
+          <div class="dc-timer-fill" id="dcTimerFill"></div>
+        </div>
+        <p class="dc-hint" id="dcHintText">快速點擊發光符石與金色星核累積龍脈分數！</p>
+      </div>
+      <canvas id="dcCanvas" class="dc-canvas"></canvas>
+    </div>
+
+    <!-- SUMMON LIGHT BEAM ANIMATION OVERLAY -->
+    <div class="summon-anim-overlay" id="summonAnimOverlay" hidden>
+      <div class="summon-circle"></div>
+      <div class="summon-beam" id="summonBeam"></div>
+      <div class="summon-rarity-flash" id="summonRarityFlash">SSR</div>
+      <button type="button" class="summon-skip-btn" id="btnSkipSummon">點擊跳過 ▸</button>
     </div>
 
     <!-- HELP MODAL -->
     <div class="modal-backdrop" id="helpModal" hidden>
-      <div class="modal-card">
+      <div class="modal-card modal-tall">
         <h2 class="modal-title">神域轉珠指南</h2>
         <ul class="help-list">
-          <li><strong>自由轉珠</strong>：按住任意符石並拖曳，會與經過的符石交換位置。首次交換後才開始倒數 6.5 秒（放開即結算）。</li>
-          <li><strong>連鎖 Combo</strong>：每增加 1 Combo，全隊攻擊與回復額外 +25%；掉落天降也會自動連鎖！</li>
-          <li><strong>強化珠</strong>：單組消除 5 顆以上同色珠，會在盤面誕生閃耀的<strong>星輝強化珠</strong>，消除時該組傷害額外 +25%。</li>
-          <li><strong>屬性相剋</strong>：火剋木、木剋水、水剋火（1.5× / 0.65×）；光與暗互相剋制（1.5×）。心珠可回復隊伍生命。</li>
-          <li><strong>主動技能</strong>：每次轉珠結束會減少技能冷卻（CD）。頭像亮起金光時，點擊即可預覽並發動技能！</li>
-          <li><strong>六大首領特殊盾</strong>：強化盾（消強化珠）、三屬冰封盾（冰封珠不可起手但可推開）、五連珠盾（單組 ≥5 顆）、拼圖盾（同色填滿金框消除）、風化雷珠（拖曳不可觸碰否則扣血中斷，排 3 連可消除）、終焉雙重神盾（6C＋拼圖盾）！</li>
+          <li><strong>自由轉珠</strong>：按住任意符石並拖曳交換。首次交換後開始倒數 6.5 秒（放開即結算）。</li>
+          <li><strong>查看敵人情報</strong>：點擊上方<strong>敵人名字或立繪</strong>，隨時查看詳細血量、弱點屬性、護盾規則與破防攻略！</li>
+          <li><strong>強化珠與連鎖</strong>：每 +1 Combo 全隊攻回 +25%；單組消 ≥5 顆會誕生星輝強化珠（消除該組傷害 +25%）。</li>
+          <li><strong>特殊護盾與干擾珠</strong>：
+            <br>• <strong>❄ 冰封珠</strong>：不可直接起手拖曳，但可用鄰近珠推過交換、消除即解凍。
+            <br>• <strong>⚡ 風化雷珠</strong>：拖曳觸碰會扣 1,800 血並強制結束轉珠，請繞開或排 3 連安全淨化。
+            <br>• <strong>🧩 拼圖盾</strong>：用同色珠填滿發光金框並消除即可破防暴擊（填滿同色時金框會亮綠提示）。
+          </li>
+          <li><strong>英雄養成與進化</strong>：通關可獲得「✦ 星輝結晶」與「💎 進化聖石」。在「✦ 養成」中升級英雄提升三圍，達指定等級後可進階為 <strong>★6 覺醒</strong> 與 <strong>★7 究極神化</strong>（解鎖新立繪、星輝卡框與縮短技能 CD）！</li>
         </ul>
         <div class="modal-actions">
           <button type="button" class="btn-primary" id="btnCloseHelp">明白了</button>
-        </div>
-      </div>
-    </div>
-
-    <!-- STAGE SELECT MODAL (IN-GAME QUICK JUMP) -->
-    <div class="modal-backdrop" id="stageModal" hidden>
-      <div class="modal-card">
-        <h2 class="modal-title">選擇挑戰關卡</h2>
-        <p class="result-subtitle">隨時切換體驗不同首領與特殊盾機制</p>
-        <div class="stage-select-grid stage-select-modal-grid" id="stageModalGrid"></div>
-        <div class="modal-actions" style="margin-top: 14px;">
-          <button type="button" class="btn-secondary" id="btnCloseStageModal">返回戰鬥</button>
         </div>
       </div>
     </div>
@@ -227,6 +422,8 @@
         <h2 class="modal-title" id="resultTitle">神域制霸！</h2>
         <p class="result-subtitle" id="resultSubtitle">你成功擊敗了終焉星神・阿斯特拉</p>
 
+        <div class="result-rewards" id="resultRewards"></div>
+
         <div class="result-stats">
           <div class="stat-box">
             <span class="stat-label">最高連鎖</span>
@@ -237,14 +434,19 @@
             <strong class="stat-val" id="statTotalDmg">0</strong>
           </div>
           <div class="stat-box">
-            <span class="stat-label">通關回合</span>
+            <span class="stat-label">回合數</span>
             <strong class="stat-val" id="statTurns">0</strong>
           </div>
         </div>
 
         <div class="modal-actions">
-          <button type="button" class="btn-primary btn-large" id="btnRestart">再次挑戰</button>
-          <button type="button" class="btn-secondary" id="btnEndless" hidden>挑戰無盡星神</button>
+          <button type="button" class="btn-primary btn-large" id="btnRestart">再次挑戰本關</button>
+          <div class="modal-actions-row">
+            <button type="button" class="btn-evo-pill" id="btnResultGacha">🎴 抽卡</button>
+            <button type="button" class="btn-secondary" id="btnResultHeroes">✦ 編隊養成</button>
+            <button type="button" class="btn-secondary" id="btnResultStages">🗺 選關</button>
+          </div>
+          <button type="button" class="btn-primary" id="btnEndless" hidden>挑戰無盡星神</button>
         </div>
       </div>
     </div>

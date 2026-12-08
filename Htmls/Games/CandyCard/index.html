@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>星糖精靈物語：甜點之森 ✨ 卡牌冒險</title>
+  <title>星糖精靈物語：甜點之森 ✨ Roguelike 卡牌冒險</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
@@ -39,12 +39,190 @@
       color: var(--text-main);
       line-height: 1.6;
       background:
-        radial-gradient(circle at 20px 20px, rgba(255, 182, 193, 0.22) 2.5px, transparent 2.5px),
+        radial-gradient(circle at 20px 20px, rgba(255, 182, 193, 0.24) 2.5px, transparent 2.5px),
         linear-gradient(155deg, var(--bg-pink) 0%, var(--bg-cream) 52%, var(--bg-sky) 100%);
       background-size: 36px 36px, 100% 100%;
       overflow-x: hidden;
       display: flex;
       flex-direction: column;
+    }
+
+    .hidden { display: none !important; }
+
+    /* ===== Full-Screen Particle & Projectile FX Canvas ===== */
+    #fx-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 55;
+    }
+
+    /* ===== Hero Banner on Map View ===== */
+    .hero-banner {
+      position: relative;
+      border-radius: 24px;
+      overflow: hidden;
+      height: 168px;
+      margin-bottom: 14px;
+      border: 3px solid #FFF;
+      box-shadow: 0 10px 24px rgba(255, 143, 171, 0.3);
+      background: linear-gradient(135deg, #FFD6E5, #FFFDE7, #CFE8FF);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+    }
+    .hero-banner img.banner-bg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0.88;
+    }
+    .hero-banner::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(255,250,252,0.18) 0%, rgba(93,64,55,0.42) 100%);
+      pointer-events: none;
+    }
+    .hero-banner-content {
+      position: relative;
+      z-index: 2;
+      color: #FFF;
+      text-shadow: 0 2px 10px rgba(93, 64, 55, 0.72);
+    }
+    .hero-banner-content h1 {
+      margin: 0 0 4px;
+      font-size: 1.65rem;
+      letter-spacing: 0.5px;
+    }
+    .hero-banner-content p {
+      margin: 0 0 10px;
+      font-size: 0.92rem;
+      font-weight: 800;
+    }
+    .diff-bar {
+      display: inline-flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .diff-pill {
+      padding: 4px 13px;
+      border-radius: 50px;
+      border: 2px solid #FFF;
+      background: rgba(255, 255, 255, 0.85);
+      color: var(--text-main);
+      font-family: inherit;
+      font-weight: 800;
+      font-size: 0.8rem;
+      cursor: pointer;
+      transition: transform 0.16s ease, background 0.16s ease;
+    }
+    .diff-pill.active {
+      background: linear-gradient(135deg, #FF8FAB, #FFB74D);
+      color: #FFF;
+      transform: scale(1.06);
+    }
+    .diff-pill:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    /* ===== Compendium & Stats Modal ===== */
+    .comp-tabs {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 10px 0 16px;
+    }
+    .comp-tab {
+      padding: 7px 16px;
+      border-radius: 50px;
+      border: 2.5px solid var(--border-soft);
+      background: #FFF;
+      font-family: inherit;
+      font-weight: 800;
+      font-size: 0.88rem;
+      color: var(--text-main);
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+    .comp-tab.active {
+      background: var(--accent-pink);
+      color: #FFF;
+      border-color: #FFF;
+      box-shadow: var(--shadow-pink);
+    }
+    .monster-dex-card {
+      width: 210px;
+      padding: 14px 12px;
+      border-radius: 22px;
+      background: #FFF5F8;
+      border: 3px solid #FFF;
+      box-shadow: 0 8px 18px rgba(255, 143, 171, 0.25);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+    .monster-dex-card img {
+      width: 96px;
+      height: 96px;
+      border-radius: 22px;
+      object-fit: cover;
+      border: 3px solid #FFF;
+    }
+    .stat-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 12px;
+      margin: 14px 0 18px;
+    }
+    .stat-box {
+      background: linear-gradient(165deg, #FFF5F8, #FFFDE7);
+      border: 3px solid #FFF;
+      border-radius: 22px;
+      padding: 14px 10px;
+      box-shadow: 0 6px 14px rgba(255, 182, 193, 0.25);
+    }
+    .stat-box .s-val { font-size: 1.55rem; font-weight: 900; color: var(--accent-pink-deep); }
+    .stat-box .s-lbl { font-size: 0.82rem; font-weight: 800; color: var(--text-sub); }
+    .arena.screen-shake { animation: arenaShake 0.36s ease; }
+    @keyframes arenaShake {
+      0%, 100% { transform: translate(0, 0); }
+      20% { transform: translate(-7px, 4px); }
+      45% { transform: translate(7px, -4px); }
+      70% { transform: translate(-4px, 3px); }
+    }
+    .hero-select-card {
+      width: 268px;
+      padding: 18px 16px;
+      border-radius: 26px;
+      background: linear-gradient(165deg, #FFF5F8, #FFFDE7);
+      border: 3.5px solid #FFF;
+      box-shadow: 0 10px 24px rgba(255, 143, 171, 0.3);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .hero-select-card:hover {
+      transform: translateY(-8px) scale(1.03);
+      box-shadow: 0 0 0 4px var(--accent-pink), 0 14px 28px rgba(255, 143, 171, 0.45);
+    }
+    .hero-select-card img {
+      width: 116px;
+      height: 116px;
+      border-radius: 26px;
+      object-fit: cover;
+      border: 3px solid #FFF;
+      box-shadow: 0 6px 14px rgba(93, 64, 55, 0.14);
     }
 
     /* ===== Top HUD ===== */
@@ -55,10 +233,10 @@
       justify-content: space-between;
       gap: 10px;
       padding: 10px 18px;
-      background: rgba(255, 255, 255, 0.85);
+      background: rgba(255, 255, 255, 0.88);
       backdrop-filter: blur(8px);
       border-bottom: 3px solid var(--border-soft);
-      box-shadow: 0 4px 14px rgba(255, 182, 193, 0.2);
+      box-shadow: 0 4px 14px rgba(255, 182, 193, 0.22);
       position: sticky;
       top: 0;
       z-index: 30;
@@ -67,45 +245,124 @@
     .hud-group {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
       flex-wrap: wrap;
     }
 
     .brand-title {
       font-weight: 800;
-      font-size: 1.1rem;
+      font-size: 1.08rem;
       color: var(--accent-pink-deep);
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
     }
 
     .pill {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      padding: 5px 14px;
+      gap: 5px;
+      padding: 4px 13px;
       border-radius: 50px;
       background: #FFF;
       border: 2.5px solid var(--border-soft);
       font-weight: 800;
-      font-size: 0.92rem;
-      box-shadow: 0 3px 8px rgba(255, 182, 193, 0.22);
+      font-size: 0.9rem;
+      box-shadow: 0 3px 8px rgba(255, 182, 193, 0.2);
     }
-
     .pill.hp { border-color: #FFCDD2; color: #D8436A; }
     .pill.gold { border-color: #FFE082; color: #C77C15; }
     .pill.stage { border-color: #BBDEFB; color: #1E78C8; }
+
+    .relic-strip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .potion-strip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding-left: 4px;
+      border-left: 2px dashed var(--border-soft);
+    }
+    .potion-slot {
+      width: 34px;
+      height: 34px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #F0FFF4, #E3F2FD);
+      border: 2.5px solid #64B5F6;
+      box-shadow: 0 3px 8px rgba(100, 181, 246, 0.32);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.08rem;
+      cursor: pointer;
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+    .potion-slot:hover { transform: scale(1.16) rotate(-6deg); box-shadow: 0 5px 12px rgba(100, 181, 246, 0.5); }
+    .potion-slot.empty {
+      background: rgba(255,255,255,0.6);
+      border: 2px dashed #E0C5CE;
+      box-shadow: none;
+      cursor: default;
+      opacity: 0.55;
+      font-size: 0.75rem;
+    }
+    .ach-toast {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      z-index: 90;
+      padding: 12px 18px;
+      border-radius: 22px;
+      background: linear-gradient(135deg, #FFFDE7, #FFE0B2);
+      border: 3px solid #FFF;
+      box-shadow: 0 12px 26px rgba(255, 183, 77, 0.55);
+      color: var(--text-main);
+      font-weight: 800;
+      font-size: 0.92rem;
+      transform: translateY(130%);
+      opacity: 0;
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease;
+      pointer-events: none;
+    }
+    .ach-toast.show { transform: translateY(0); opacity: 1; }
+    .ach-card {
+      width: 210px;
+      padding: 12px;
+      border-radius: 20px;
+      background: linear-gradient(165deg, #FFFDE7, #FFF0F5);
+      border: 3px solid #FFF;
+      box-shadow: 0 6px 14px rgba(255, 182, 193, 0.25);
+      text-align: center;
+    }
+    .ach-card.locked { opacity: 0.45; filter: grayscale(0.85); background: #F7F2F4; }
+    .relic-chip {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #FFFDE7, #FFE0B2);
+      border: 2.5px solid #FFF;
+      box-shadow: 0 3px 8px rgba(255, 183, 77, 0.35);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.08rem;
+      cursor: pointer;
+      transition: transform 0.18s ease;
+    }
+    .relic-chip:hover { transform: scale(1.16); }
 
     .hud-btn {
       background: #FFF;
       color: var(--text-main);
       border: 2.5px solid var(--border-soft);
       border-radius: 50px;
-      padding: 6px 14px;
+      padding: 5px 13px;
       font-family: inherit;
       font-weight: 800;
-      font-size: 0.88rem;
+      font-size: 0.86rem;
       cursor: pointer;
       transition: transform 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
     }
@@ -115,55 +372,142 @@
       box-shadow: var(--shadow-pink);
     }
 
-    /* ===== Main Stage ===== */
+    /* ===== Main Container ===== */
     .stage-container {
       flex: 1;
       width: 100%;
-      max-width: 1120px;
+      max-width: 1140px;
       margin: 0 auto;
-      padding: 14px 16px 20px;
+      padding: 14px 16px 24px;
       display: flex;
       flex-direction: column;
-      justify-content: space-between;
       gap: 14px;
       position: relative;
     }
 
-    /* Stage Progress Bar */
-    .progress-track {
+    /* ===== Map View (8-Layer Branching Adventure) ===== */
+    .map-panel {
+      background: rgba(255, 255, 255, 0.72);
+      border: 3.5px solid #FFF;
+      border-radius: 30px;
+      padding: 20px 18px 26px;
+      box-shadow: 0 12px 28px rgba(255, 182, 193, 0.28);
+      text-align: center;
+      position: relative;
+    }
+    .map-title {
+      margin: 0 0 4px;
+      font-size: 1.4rem;
+      color: var(--accent-pink-deep);
+    }
+    .map-sub {
+      margin: 0 0 16px;
+      font-size: 0.92rem;
+      color: var(--text-sub);
+      font-weight: 700;
+    }
+    .map-legend {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 18px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: var(--text-sub);
+    }
+    .map-legend span {
+      background: #FFF;
+      border: 2px solid var(--border-soft);
+      padding: 3px 10px;
+      border-radius: 50px;
+    }
+
+    .map-canvas {
+      position: relative;
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 12px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 26px;
+    }
+    .map-lines {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+    .map-row {
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 10px;
-      flex-wrap: wrap;
+      gap: 32px;
+      position: relative;
+      z-index: 2;
     }
-    .node-dot {
-      display: flex;
-      align-items: center;
-      gap: 5px;
-      padding: 4px 12px;
-      border-radius: 50px;
-      font-size: 0.82rem;
+    .layer-tag {
+      position: absolute;
+      left: 0;
+      font-size: 0.75rem;
       font-weight: 800;
-      background: rgba(255, 255, 255, 0.72);
-      border: 2px solid #F3DCE2;
       color: var(--text-sub);
-      transition: all 0.25s ease;
-    }
-    .node-dot.active {
-      background: var(--accent-pink);
-      color: #FFF;
-      border-color: #FFF;
-      transform: scale(1.08);
-      box-shadow: var(--shadow-pink);
-    }
-    .node-dot.done {
-      background: var(--bg-mint);
-      border-color: #A5D6A7;
-      color: #2E7D32;
+      background: rgba(255,255,255,0.8);
+      padding: 2px 9px;
+      border-radius: 50px;
+      border: 1.5px solid var(--border-soft);
     }
 
-    /* Status / Hint Banner */
+    .map-node {
+      min-width: 128px;
+      padding: 9px 14px;
+      border-radius: 50px;
+      background: #FFF;
+      border: 3px solid #F2D7DF;
+      font-family: inherit;
+      font-weight: 800;
+      font-size: 0.88rem;
+      color: var(--text-main);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      box-shadow: 0 5px 12px rgba(93, 64, 55, 0.1);
+      transition: transform 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+      cursor: default;
+      opacity: 0.52;
+    }
+    .map-node.type-battle   { background: #FFF5F8; border-color: #FFCDD2; }
+    .map-node.type-elite    { background: #FFF8E1; border-color: #FFD54F; }
+    .map-node.type-campfire { background: #F1F8E9; border-color: #AED581; }
+    .map-node.type-shop     { background: #E3F2FD; border-color: #90CAF9; }
+    .map-node.type-event    { background: #F3E5F5; border-color: #CE93D8; }
+    .map-node.type-boss     { background: linear-gradient(135deg, #FF8FAB, #BA68C8); color: #FFF; border-color: #FFF; min-width: 170px; font-size: 0.96rem; }
+
+    .map-node.visited {
+      opacity: 0.92;
+      background: var(--bg-mint);
+      border-color: #81C784;
+      color: #2E7D32;
+    }
+    .map-node.current {
+      opacity: 1;
+      box-shadow: 0 0 0 4px #81C784, 0 8px 18px rgba(102, 187, 106, 0.35);
+    }
+    .map-node.selectable {
+      opacity: 1;
+      cursor: pointer;
+      box-shadow: 0 0 0 4px var(--accent-pink), 0 10px 22px rgba(255, 143, 171, 0.45);
+      animation: pulseSoft 1.3s infinite;
+    }
+    .map-node.selectable:hover {
+      transform: scale(1.1);
+      animation: none;
+    }
+
+    /* ===== Status Banner ===== */
     .status-banner {
       text-align: center;
       min-height: 36px;
@@ -175,13 +519,12 @@
       display: inline-block;
       padding: 5px 18px;
       border-radius: 50px;
-      background: rgba(255, 255, 255, 0.9);
+      background: rgba(255, 255, 255, 0.92);
       border: 2.5px solid #FFE0B2;
       color: var(--text-main);
       font-weight: 700;
       font-size: 0.94rem;
       box-shadow: 0 4px 12px rgba(255, 183, 77, 0.25);
-      transition: all 0.2s ease;
     }
     .banner-pill.targeting {
       background: #FFF0F5;
@@ -196,16 +539,15 @@
       align-items: flex-end;
       justify-content: space-around;
       gap: 20px;
-      padding: 18px 14px 12px;
-      min-height: 250px;
-      background: rgba(255, 255, 255, 0.56);
+      padding: 18px 14px 14px;
+      min-height: 256px;
+      background: rgba(255, 255, 255, 0.6);
       border: 3px solid #FFF;
       border-radius: 30px;
       box-shadow: 0 10px 26px rgba(255, 182, 193, 0.25);
       position: relative;
       overflow: hidden;
     }
-
     .arena::before {
       content: "";
       position: absolute;
@@ -219,7 +561,7 @@
       display: flex;
       align-items: flex-end;
       justify-content: center;
-      gap: 24px;
+      gap: 22px;
       flex-wrap: wrap;
       z-index: 2;
     }
@@ -234,28 +576,15 @@
       border-radius: 24px;
       transition: transform 0.2s ease, box-shadow 0.2s ease;
     }
-
-    .unit-card.enemy-unit {
-      cursor: pointer;
-    }
-
+    .unit-card.enemy-unit { cursor: pointer; }
     .unit-card.enemy-unit.targetable {
-      background: rgba(255, 240, 245, 0.9);
+      background: rgba(255, 240, 245, 0.92);
       box-shadow: 0 0 0 4px var(--accent-pink), 0 10px 24px rgba(255, 143, 171, 0.45);
       transform: translateY(-6px) scale(1.03);
     }
-    .unit-card.enemy-unit.targetable:hover {
-      transform: translateY(-10px) scale(1.07);
-    }
+    .unit-card.enemy-unit.targetable:hover { transform: translateY(-10px) scale(1.07); }
+    .unit-card.dead { opacity: 0.25; filter: grayscale(0.7); pointer-events: none; transform: scale(0.9); }
 
-    .unit-card.dead {
-      opacity: 0.25;
-      filter: grayscale(0.7);
-      pointer-events: none;
-      transform: scale(0.9);
-    }
-
-    /* Intent Bubble */
     .intent-bubble {
       min-height: 34px;
       margin-bottom: 6px;
@@ -264,7 +593,7 @@
       background: #FFF;
       border: 2.5px solid #FFCDD2;
       font-weight: 800;
-      font-size: 0.88rem;
+      font-size: 0.86rem;
       display: inline-flex;
       align-items: center;
       gap: 5px;
@@ -276,7 +605,6 @@
     .intent-bubble.buff { border-color: #FFB74D; color: #C77C15; background: #FFFDE7; }
     .intent-bubble.debuff { border-color: #CE93D8; color: #7B1FA2; background: #F8EAFD; }
 
-    /* Sprite Wrapper */
     .sprite-wrap {
       width: 122px;
       height: 122px;
@@ -286,26 +614,29 @@
       position: relative;
       animation: bobIdle 2.8s ease-in-out infinite;
     }
-
+    .sprite-wrap img.sprite-img {
+      width: 118px;
+      height: 118px;
+      border-radius: 26px;
+      object-fit: cover;
+      border: 3px solid #FFF;
+      box-shadow: 0 8px 18px rgba(255, 143, 171, 0.32);
+      background: #FFFDF9;
+      display: block;
+    }
     .sprite-wrap.shielded::after {
       content: "";
       position: absolute;
-      inset: 2px;
-      border-radius: 50%;
-      border: 4px solid rgba(100, 181, 246, 0.75);
-      background: radial-gradient(circle, rgba(227, 242, 253, 0.1) 50%, rgba(100, 181, 246, 0.28) 100%);
+      inset: -3px;
+      border-radius: 30px;
+      border: 4px solid rgba(100, 181, 246, 0.8);
+      background: radial-gradient(circle, rgba(227, 242, 253, 0.05) 55%, rgba(100, 181, 246, 0.28) 100%);
       box-shadow: 0 0 18px rgba(100, 181, 246, 0.45);
       pointer-events: none;
     }
 
-    .unit-name {
-      font-weight: 800;
-      font-size: 0.96rem;
-      margin-top: 4px;
-      text-align: center;
-    }
+    .unit-name { font-weight: 800; font-size: 0.96rem; margin-top: 6px; text-align: center; }
 
-    /* HP Bar */
     .hp-bar-wrap {
       width: 100%;
       height: 20px;
@@ -315,7 +646,6 @@
       overflow: hidden;
       position: relative;
       margin-top: 4px;
-      box-shadow: inset 0 2px 4px rgba(93, 64, 55, 0.1);
     }
     .hp-bar-fill {
       height: 100%;
@@ -323,9 +653,7 @@
       border-radius: 50px;
       transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
     }
-    .hp-bar-fill.player-hp {
-      background: linear-gradient(90deg, #81C784, #66BB6A);
-    }
+    .hp-bar-fill.player-hp { background: linear-gradient(90deg, #81C784, #66BB6A); }
     .hp-bar-text {
       position: absolute;
       inset: 0;
@@ -338,7 +666,6 @@
       text-shadow: 0 1px 2px rgba(255,255,255,0.9);
     }
 
-    /* Status Badges */
     .status-row {
       display: flex;
       flex-wrap: wrap;
@@ -348,7 +675,7 @@
       min-height: 24px;
     }
     .badge {
-      font-size: 0.75rem;
+      font-size: 0.74rem;
       font-weight: 800;
       padding: 2px 8px;
       border-radius: 50px;
@@ -360,8 +687,8 @@
     }
     .badge.block { background: #E3F2FD; border-color: #64B5F6; color: #1565C0; }
     .badge.sweet { background: #FFF0F5; border-color: #FF8FAB; color: #C2185B; }
-    .badge.vuln { background: #FFF3E0; border-color: #FFB74D; color: #E65100; }
-    .badge.weak { background: #F3E5F5; border-color: #CE93D8; color: #6A1B9A; }
+    .badge.vuln  { background: #FFF3E0; border-color: #FFB74D; color: #E65100; }
+    .badge.weak  { background: #F3E5F5; border-color: #CE93D8; color: #6A1B9A; }
     .badge.power { background: #FFFDE7; border-color: #FFD54F; color: #B26A00; }
 
     /* ===== Bottom Hand & Controls ===== */
@@ -372,7 +699,6 @@
       gap: 14px;
       padding-top: 6px;
     }
-
     .side-dock {
       display: flex;
       flex-direction: column;
@@ -380,8 +706,6 @@
       gap: 10px;
       min-width: 112px;
     }
-
-    /* Energy Orb */
     .energy-orb {
       width: 78px;
       height: 78px;
@@ -396,13 +720,12 @@
       font-weight: 900;
       color: var(--text-main);
       line-height: 1.1;
-      transition: transform 0.2s ease;
     }
     .energy-orb .val { font-size: 1.45rem; }
     .energy-orb .lbl { font-size: 0.7rem; opacity: 0.85; }
 
     .pile-btn {
-      width: 104px;
+      width: 106px;
       padding: 8px 10px;
       border-radius: 18px;
       background: rgba(255, 255, 255, 0.92);
@@ -431,17 +754,10 @@
       box-shadow: 0 8px 18px rgba(255, 143, 171, 0.45);
       transition: transform 0.18s ease, box-shadow 0.18s ease;
     }
-    .end-turn-btn:hover:not(:disabled) {
-      transform: scale(1.08);
-      box-shadow: 0 10px 22px rgba(255, 143, 171, 0.6);
-    }
-    .end-turn-btn:disabled {
-      opacity: 0.5;
-      cursor: not-allowed;
-      transform: none;
-    }
+    .end-turn-btn:hover:not(:disabled) { transform: scale(1.08); }
+    .end-turn-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
 
-    /* ===== Hand Area ===== */
+    /* ===== Hand & Cards ===== */
     .hand-area {
       flex: 1;
       display: flex;
@@ -466,7 +782,6 @@
       box-shadow: var(--shadow-card);
       transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease, opacity 0.2s ease;
     }
-
     .card::before {
       content: "";
       position: absolute;
@@ -475,13 +790,11 @@
       border: 1.5px dashed rgba(255, 255, 255, 0.85);
       pointer-events: none;
     }
-
     .card.type-attack  { background: linear-gradient(165deg, #FFF5F8 0%, #FFD6E5 100%); box-shadow: 0 10px 20px rgba(255, 143, 171, 0.36); }
     .card.type-defense { background: linear-gradient(165deg, #F0F8FF 0%, #CFE8FF 100%); box-shadow: 0 10px 20px rgba(100, 181, 246, 0.34); }
     .card.type-skill   { background: linear-gradient(165deg, #F2FFF6 0%, #CEF2D8 100%); box-shadow: 0 10px 20px rgba(102, 187, 106, 0.32); }
     .card.type-power   { background: linear-gradient(165deg, #FFFDF0 0%, #FFE4A8 100%); box-shadow: 0 10px 20px rgba(255, 183, 77, 0.38); }
 
-    /* Rarity & Upgraded Frame Flair */
     .card.rarity-rare {
       border-color: #B3E5FC;
       box-shadow: 0 0 0 2px #FFF, 0 10px 22px rgba(100, 181, 246, 0.45);
@@ -495,29 +808,19 @@
       position: absolute;
       inset: 0;
       border-radius: 20px;
-      background: linear-gradient(125deg, transparent 20%, rgba(255,255,255,0.55) 45%, rgba(255,224,130,0.35) 55%, transparent 78%);
+      background: linear-gradient(125deg, transparent 20%, rgba(255,255,255,0.52) 45%, rgba(255,224,130,0.32) 55%, transparent 78%);
       background-size: 220% 220%;
       animation: holoShimmer 3.2s linear infinite;
       pointer-events: none;
     }
-    .card.upgraded {
-      box-shadow: 0 0 0 3px #FFD54F, 0 12px 24px rgba(255, 183, 77, 0.5);
-    }
-
-    .card:hover:not(.unplayable) {
-      transform: translateY(-20px) scale(1.09);
-      z-index: 15;
-    }
+    .card.upgraded { box-shadow: 0 0 0 3px #FFD54F, 0 12px 24px rgba(255, 183, 77, 0.5); }
+    .card:hover:not(.unplayable) { transform: translateY(-18px) scale(1.08); z-index: 15; }
     .card.selected {
-      transform: translateY(-26px) scale(1.11);
+      transform: translateY(-24px) scale(1.1);
       box-shadow: 0 0 0 4px var(--accent-pink), 0 16px 30px rgba(255, 143, 171, 0.6);
       z-index: 20;
     }
-    .card.unplayable {
-      opacity: 0.55;
-      filter: saturate(0.6);
-      cursor: not-allowed;
-    }
+    .card.unplayable { opacity: 0.55; filter: saturate(0.6); cursor: not-allowed; }
 
     .card-cost {
       position: absolute;
@@ -537,7 +840,6 @@
       box-shadow: 0 4px 10px rgba(255, 167, 38, 0.5);
       z-index: 4;
     }
-
     .card-header {
       border-radius: 12px;
       padding: 4px 6px 4px 20px;
@@ -571,32 +873,21 @@
       position: relative;
       z-index: 2;
     }
-    .card-art svg, .card-art img.art-img {
+    .card-art img.art-img {
       width: 100%;
       height: 100%;
       display: block;
       object-fit: cover;
     }
-    .sprite-wrap img.sprite-img {
-      width: 118px;
-      height: 118px;
-      border-radius: 26px;
-      object-fit: cover;
-      border: 3px solid #FFF;
-      box-shadow: 0 8px 18px rgba(255, 143, 171, 0.32);
-      background: #FFFDF9;
-      display: block;
-    }
-
     .card-desc {
       flex: 1;
       background: rgba(255, 255, 255, 0.92);
       border: 1.5px solid rgba(255, 255, 255, 0.98);
       border-radius: 12px;
       padding: 6px 8px;
-      font-size: 0.76rem;
+      font-size: 0.75rem;
       font-weight: 700;
-      line-height: 1.44;
+      line-height: 1.42;
       color: var(--text-main);
       text-align: center;
       display: flex;
@@ -613,18 +904,53 @@
       font-size: 0.69rem;
       font-weight: 800;
       color: var(--text-sub);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 4px;
       position: relative;
       z-index: 2;
     }
     .rarity-rare .card-footer { color: #1976D2; }
     .rarity-epic .card-footer { color: #D8436A; }
-    @keyframes holoShimmer {
-      0% { background-position: 180% 0%; }
-      100% { background-position: -80% 100%; }
+
+    /* ===== Shop & Event Helpers ===== */
+    .shop-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+    .price-tag {
+      padding: 4px 14px;
+      border-radius: 50px;
+      background: #FFF8E1;
+      border: 2px solid #FFD54F;
+      font-weight: 900;
+      font-size: 0.86rem;
+      color: #C77C15;
+    }
+    .shop-relic-card {
+      width: 185px;
+      padding: 16px 14px;
+      border-radius: 22px;
+      background: linear-gradient(165deg, #FFFDE7, #FFE0B2);
+      border: 3px solid #FFF;
+      box-shadow: 0 8px 18px rgba(255, 183, 77, 0.35);
+      cursor: pointer;
+      transition: transform 0.2s ease;
+    }
+    .shop-relic-card:hover { transform: translateY(-6px) scale(1.04); }
+    .shop-relic-card .big-ico { font-size: 2.6rem; line-height: 1.2; }
+    .shop-relic-card .r-name { font-weight: 900; font-size: 0.98rem; margin: 4px 0; }
+    .shop-relic-card .r-desc { font-size: 0.78rem; color: var(--text-sub); font-weight: 700; }
+    .sold-out { opacity: 0.38; pointer-events: none; filter: grayscale(0.8); }
+
+    .event-box {
+      background: #FFF5F8;
+      border: 2.5px solid var(--border-soft);
+      border-radius: 22px;
+      padding: 16px 18px;
+      margin: 12px 0 18px;
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: var(--text-main);
     }
 
     /* ===== Floating FX ===== */
@@ -640,20 +966,17 @@
       text-shadow: 0 2px 0 #FFF, 0 -2px 0 #FFF, 2px 0 0 #FFF, -2px 0 0 #FFF;
       animation: floatUpFade 0.95s ease-out forwards;
     }
-    .fx-dmg { color: #E91E63; }
-    .fx-blk { color: #1E88E5; }
+    .fx-dmg  { color: #E91E63; }
+    .fx-blk  { color: #1E88E5; }
     .fx-heal { color: #43A047; }
     .fx-buff { color: #F57C00; }
+    .hit-shake { animation: hitWobble 0.38s ease !important; }
 
-    .hit-shake {
-      animation: hitWobble 0.38s ease !important;
-    }
-
-    /* ===== Modals (Reward / Campfire / Deck Viewer / End Screen) ===== */
+    /* ===== Modals ===== */
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(93, 64, 55, 0.38);
+      background: rgba(93, 64, 55, 0.42);
       backdrop-filter: blur(5px);
       display: none;
       align-items: center;
@@ -665,8 +988,8 @@
 
     .modal-box {
       width: 100%;
-      max-width: 720px;
-      max-height: 88vh;
+      max-width: 780px;
+      max-height: 90vh;
       overflow-y: auto;
       background: #FFFDF9;
       border: 4px solid #FFF;
@@ -675,55 +998,41 @@
       box-shadow: 0 18px 40px rgba(93, 64, 55, 0.25);
       text-align: center;
     }
-    .modal-title {
-      margin: 0 0 6px;
-      font-size: 1.45rem;
-      color: var(--accent-pink-deep);
-    }
-    .modal-sub {
-      margin: 0 0 18px;
-      font-size: 0.95rem;
-      color: var(--text-sub);
-    }
+    .modal-title { margin: 0 0 6px; font-size: 1.45rem; color: var(--accent-pink-deep); }
+    .modal-sub { margin: 0 0 16px; font-size: 0.95rem; color: var(--text-sub); font-weight: 700; }
     .modal-cards {
       display: flex;
       flex-wrap: wrap;
       justify-content: center;
-      gap: 14px;
+      gap: 16px;
       margin: 14px 0 18px;
     }
+
     .kawaii-btn {
       background: var(--accent-pink);
       color: #FFF;
       border: 3px solid #FFF;
       border-radius: 50px;
-      padding: 11px 26px;
+      padding: 11px 24px;
       font-family: inherit;
       font-weight: 800;
-      font-size: 0.96rem;
+      font-size: 0.95rem;
       cursor: pointer;
       box-shadow: var(--shadow-pink);
       transition: transform 0.18s ease;
       margin: 4px;
     }
-    .kawaii-btn:hover { transform: scale(1.06); }
+    .kawaii-btn:hover:not(:disabled) { transform: scale(1.06); }
+    .kawaii-btn:disabled { opacity: 0.45; cursor: not-allowed; }
     .kawaii-btn.secondary { background: var(--accent-blue); }
     .kawaii-btn.mint { background: var(--accent-green); }
+    .kawaii-btn.orange { background: var(--accent-orange); }
     .kawaii-btn.cream { background: #FFF; color: var(--text-main); border-color: var(--border-soft); }
 
-    /* ===== Animations ===== */
-    @keyframes bobIdle {
-      0%, 100% { transform: translateY(0); }
-      50% { transform: translateY(-6px); }
-    }
-    @keyframes floatY {
-      0%, 100% { transform: translateY(0); }
-      50% { transform: translateY(-4px); }
-    }
-    @keyframes pulseSoft {
-      0%, 100% { transform: scale(1); }
-      50% { transform: scale(1.04); }
-    }
+    @keyframes holoShimmer { 0% { background-position: 180% 0%; } 100% { background-position: -80% 100%; } }
+    @keyframes bobIdle { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+    @keyframes floatY { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+    @keyframes pulseSoft { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } }
     @keyframes hitWobble {
       0% { transform: scale(1, 1); }
       25% { transform: scale(1.18, 0.82) translateX(-8px); }
@@ -736,76 +1045,105 @@
       100% { opacity: 0; transform: translate(-50%, -56px) scale(0.95); }
     }
 
-    /* ===== Responsive ===== */
     @media (max-width: 760px) {
       .arena { flex-direction: column; align-items: center; gap: 14px; }
       .controls-bar { flex-wrap: wrap; justify-content: center; }
       .side-dock { flex-direction: row; width: 100%; justify-content: space-around; }
-      .card { width: 126px; min-height: 184px; }
-      .unit-card { width: 148px; }
-      .sprite-wrap { width: 98px; height: 98px; }
+      .card { width: 142px; min-height: 214px; }
+      .map-row { gap: 12px; }
+      .map-node { min-width: 102px; padding: 7px 10px; font-size: 0.78rem; }
+      .layer-tag { display: none; }
     }
   </style>
 </head>
 <body>
+  <canvas id="fx-canvas"></canvas>
 
   <!-- Top HUD -->
   <header class="hud">
     <div class="hud-group">
       <span class="brand-title">✨ 星糖精靈物語</span>
       <span class="pill hp" id="hud-hp">❤️ 60 / 60</span>
-      <span class="pill gold" id="hud-gold">🪙 0</span>
-      <span class="pill stage" id="hud-stage">📍 第 1 關</span>
+      <span class="pill gold" id="hud-gold">🪙 40</span>
+      <span class="pill stage" id="hud-stage">🗺️ 冒險地圖</span>
+      <div class="relic-strip" id="hud-relics"></div>
+      <div class="potion-strip" id="hud-potions"></div>
     </div>
     <div class="hud-group">
+      <button class="hud-btn" id="btn-compendium">📖 圖鑑</button>
       <button class="hud-btn" id="btn-view-master">📚 牌組 (<span id="master-count">10</span>)</button>
+      <button class="hud-btn" id="btn-bgm">🎵 音樂關</button>
       <button class="hud-btn" id="btn-mute">🔊 音效開</button>
       <button class="hud-btn" id="btn-restart">🔄 重新開局</button>
     </div>
   </header>
 
   <main class="stage-container">
-    <!-- 4-Stage Mini-Adventure Progress -->
-    <div class="progress-track" id="progress-track"></div>
 
-    <!-- Contextual Hint Banner -->
-    <div class="status-banner">
-      <div class="banner-pill" id="status-banner">🌸 歡迎來到甜點之森！點選卡片即可出牌～</div>
-    </div>
-
-    <!-- Battle Arena -->
-    <section class="arena" id="arena">
-      <div class="fighter-side" id="player-side"></div>
-      <div class="fighter-side" id="enemy-side"></div>
-    </section>
-
-    <!-- Bottom Hand & Controls -->
-    <section class="controls-bar">
-      <div class="side-dock">
-        <div class="energy-orb" id="energy-orb">
-          <span class="val" id="energy-val">3/3</span>
-          <span class="lbl">星糖能量</span>
+    <!-- ===== VIEW 1: 8-Layer Branching Adventure Map ===== -->
+    <section id="map-view" class="map-panel">
+      <div class="hero-banner">
+        <img class="banner-bg" id="banner-bg-img" src="assets/banner_forest.png" alt="甜點之森" onerror="this.style.display='none'">
+        <div class="hero-banner-content">
+          <h1 id="banner-title">✨ 第 1 章・甜點之森</h1>
+          <p id="map-sub">點選發光的下一層節點前進！（進度自動存檔・支援數字鍵 1-9 出牌）</p>
+          <div class="diff-bar" id="diff-bar"></div>
         </div>
-        <button class="pile-btn" id="btn-view-deck">🃏 抽牌堆：<span id="deck-count">0</span></button>
       </div>
-
-      <div class="hand-area" id="hand-area"></div>
-
-      <div class="side-dock">
-        <button class="end-turn-btn" id="btn-end-turn">結束回合 ▶</button>
-        <button class="pile-btn" id="btn-view-discard">🧺 棄牌堆：<span id="discard-count">0</span></button>
+      <div class="map-legend">
+        <span>⚔️ 普通戰</span>
+        <span>⭐ 菁英戰（掉護符）</span>
+        <span>🍬 糖果商店</span>
+        <span>❓ 奇遇事件</span>
+        <span>🔥 營火休憩</span>
+        <span>👑 章節 Boss</span>
+      </div>
+      <div class="map-canvas" id="map-canvas">
+        <svg class="map-lines" id="map-lines"></svg>
+        <div id="map-rows"></div>
       </div>
     </section>
+
+    <!-- ===== VIEW 2: Battle View ===== -->
+    <section id="battle-view" class="hidden">
+      <div class="status-banner">
+        <div class="banner-pill" id="status-banner">🌸 點選卡片即可出牌！</div>
+      </div>
+
+      <section class="arena" id="arena" style="margin-top:10px;">
+        <div class="fighter-side" id="player-side"></div>
+        <div class="fighter-side" id="enemy-side"></div>
+      </section>
+
+      <section class="controls-bar" style="margin-top:10px;">
+        <div class="side-dock">
+          <div class="energy-orb">
+            <span class="val" id="energy-val">3/3</span>
+            <span class="lbl">星糖能量</span>
+          </div>
+          <button class="pile-btn" id="btn-view-deck">🃏 抽牌堆：<span id="deck-count">0</span></button>
+        </div>
+
+        <div class="hand-area" id="hand-area"></div>
+
+        <div class="side-dock">
+          <button class="end-turn-btn" id="btn-end-turn">結束回合 ▶</button>
+          <button class="pile-btn" id="btn-view-discard">🧺 棄牌堆：<span id="discard-count">0</span></button>
+        </div>
+      </section>
+    </section>
+
   </main>
 
   <!-- Universal Modal -->
   <div class="modal-backdrop" id="modal">
     <div class="modal-box" id="modal-box"></div>
   </div>
+  <div id="ach-toast" class="ach-toast"></div>
 
   <script>
     // =========================================================================
-    // 1. Seeded PRNG (mulberry32) + Fisher-Yates Shuffle
+    // 1. Seeded PRNG + Fisher-Yates Shuffle
     // =========================================================================
     function createRng(seed) {
       let a = seed >>> 0;
@@ -826,11 +1164,10 @@
     }
 
     // =========================================================================
-    // 2. Cute Web Audio Synthesizer (No External Assets Needed)
+    // 2. Cute Web Audio Synthesizer
     // =========================================================================
     const Sound = {
-      ctx: null,
-      muted: false,
+      ctx: null, muted: false,
       ensure() {
         if (this.muted) return null;
         if (!this.ctx) {
@@ -850,680 +1187,585 @@
         osc.frequency.setValueAtTime(freq, now);
         g.gain.setValueAtTime(gain, now);
         g.gain.exponentialRampToValueAtTime(0.001, now + dur);
-        osc.connect(g);
-        g.connect(ctx.destination);
-        osc.start(now);
-        osc.stop(now + dur);
+        osc.connect(g); g.connect(ctx.destination);
+        osc.start(now); osc.stop(now + dur);
       },
       playAttack() { this.tone(520, 0.08, 'triangle', 0.14); this.tone(780, 0.12, 'sine', 0.12, 0.06); },
       playShield() { this.tone(420, 0.12, 'sine', 0.12); this.tone(620, 0.16, 'sine', 0.11, 0.07); },
       playSkill()  { this.tone(587, 0.09, 'sine', 0.11); this.tone(880, 0.14, 'triangle', 0.10, 0.06); },
       playPower()  { [523, 659, 784, 1046].forEach((f, i) => this.tone(f, 0.16, 'triangle', 0.11, i * 0.06)); },
+      playCoin()   { this.tone(988, 0.07, 'sine', 0.12); this.tone(1318, 0.15, 'sine', 0.12, 0.07); },
+      playHeal()   { [440, 554, 659].forEach((f, i) => this.tone(f, 0.16, 'sine', 0.11, i * 0.08)); },
       playHit()    { this.tone(190, 0.16, 'sawtooth', 0.09); },
       playWin()    { [523, 659, 784, 1046].forEach((f, i) => this.tone(f, 0.22, 'sine', 0.13, i * 0.09)); }
     };
 
     // =========================================================================
-    // 3. Data-Driven Card Catalog (12 Core Cards with Upgraded '+' Versions)
+    // 2B. Cute Pentatonic Music-Box BGM & Full-Screen Particle FX Engine
+    // =========================================================================
+    const BGM = {
+      on: false, timer: null, step: 0,
+      melodyNormal: [523, 659, 784, 659, 880, 784, 659, 587, 523, 587, 659, 784, 1046, 880, 784, 659],
+      melodyBoss:   [440, 523, 659, 587, 659, 784, 880, 784, 659, 587, 523, 659, 880, 988, 880, 659],
+      toggle() {
+        this.on = !this.on;
+        document.getElementById('btn-bgm').textContent = this.on ? '🎵 音樂開' : '🎵 音樂關';
+        if (this.on) this.start();
+        else this.stop();
+      },
+      start() {
+        if (this.timer) clearInterval(this.timer);
+        this.timer = setInterval(() => {
+          if (!this.on || Sound.muted) return;
+          const isBoss = state && state.view === 'battle' && state.currentBattleKind === 'boss';
+          const notes = isBoss ? this.melodyBoss : this.melodyNormal;
+          const f = notes[this.step % notes.length];
+          Sound.tone(f, 0.28, 'sine', 0.032);
+          if (this.step % 4 === 0) Sound.tone(f / 2, 0.42, 'triangle', 0.022);
+          this.step++;
+        }, 380);
+      },
+      stop() {
+        if (this.timer) { clearInterval(this.timer); this.timer = null; }
+      }
+    };
+
+    const FX = {
+      canvas: null, ctx: null, particles: [], projectiles: [], raf: null,
+      init() {
+        this.canvas = document.getElementById('fx-canvas');
+        this.ctx = this.canvas.getContext('2d');
+        const resize = () => {
+          this.canvas.width = window.innerWidth;
+          this.canvas.height = window.innerHeight;
+        };
+        resize();
+        window.addEventListener('resize', resize);
+        this.loop();
+      },
+      centerOf(elId) {
+        const el = document.getElementById(elId);
+        if (!el) return { x: window.innerWidth / 2, y: window.innerHeight / 2 };
+        const r = el.getBoundingClientRect();
+        return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+      },
+      burstAt(x, y, colors, count = 18, shape = 'star') {
+        for (let i = 0; i < count; i++) {
+          const ang = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.4;
+          const spd = 2.2 + Math.random() * 5.2;
+          this.particles.push({
+            x, y, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd - 1.2,
+            size: 5 + Math.random() * 6,
+            color: colors[i % colors.length],
+            alpha: 1, decay: 0.02 + Math.random() * 0.015,
+            gravity: shape === 'bubble' ? -0.05 : 0.14,
+            rot: Math.random() * Math.PI * 2, vrot: (Math.random() - 0.5) * 0.2,
+            shape
+          });
+        }
+      },
+      burstEl(elId, colors = ['#FF8FAB', '#FFD54F', '#FFF0F5'], count = 18, shape = 'star') {
+        const c = this.centerOf(elId);
+        this.burstAt(c.x, c.y, colors, count, shape);
+      },
+      fireProjectile(fromId, toId, color = '#FF8FAB') {
+        const a = this.centerOf(fromId);
+        const b = this.centerOf(toId);
+        this.projectiles.push({
+          x0: a.x, y0: a.y, x1: b.x, y1: b.y,
+          cx: (a.x + b.x) / 2, cy: Math.min(a.y, b.y) - 90,
+          t: 0, color
+        });
+      },
+      confetti(count = 75) {
+        const palette = ['#FF8FAB', '#FFD54F', '#64B5F6', '#81C784', '#CE93D8', '#FFB74D'];
+        for (let i = 0; i < count; i++) {
+          this.particles.push({
+            x: Math.random() * window.innerWidth,
+            y: -20 - Math.random() * 140,
+            vx: (Math.random() - 0.5) * 3.5,
+            vy: 2.5 + Math.random() * 4.5,
+            size: 6 + Math.random() * 6,
+            color: palette[i % palette.length],
+            alpha: 1, decay: 0.006 + Math.random() * 0.005,
+            gravity: 0.05, rot: Math.random() * 6, vrot: (Math.random() - 0.5) * 0.22,
+            shape: i % 2 === 0 ? 'star' : 'rect'
+          });
+        }
+      },
+      shakeArena() {
+        const ar = document.getElementById('arena');
+        if (!ar) return;
+        ar.classList.remove('screen-shake');
+        void ar.offsetWidth;
+        ar.classList.add('screen-shake');
+      },
+      drawStar(ctx, r) {
+        ctx.beginPath();
+        for (let i = 0; i < 10; i++) {
+          const rad = i % 2 === 0 ? r : r * 0.45;
+          const a = (i * Math.PI) / 5 - Math.PI / 2;
+          if (i === 0) ctx.moveTo(Math.cos(a) * rad, Math.sin(a) * rad);
+          else ctx.lineTo(Math.cos(a) * rad, Math.sin(a) * rad);
+        }
+        ctx.closePath();
+        ctx.fill();
+      },
+      loop() {
+        const ctx = this.ctx;
+        ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+
+        // Update projectiles
+        for (let i = this.projectiles.length - 1; i >= 0; i--) {
+          const pr = this.projectiles[i];
+          pr.t += 0.095;
+          const u = 1 - pr.t;
+          const x = u * u * pr.x0 + 2 * u * pr.t * pr.cx + pr.t * pr.t * pr.x1;
+          const y = u * u * pr.y0 + 2 * u * pr.t * pr.cy + pr.t * pr.t * pr.y1;
+          this.particles.push({
+            x, y, vx: (Math.random() - 0.5) * 1.2, vy: (Math.random() - 0.5) * 1.2,
+            size: 5, color: '#FFFDE7', alpha: 0.9, decay: 0.06, gravity: 0, rot: 0, vrot: 0.1, shape: 'star'
+          });
+          ctx.save();
+          ctx.translate(x, y);
+          ctx.fillStyle = pr.color;
+          ctx.shadowColor = pr.color;
+          ctx.shadowBlur = 14;
+          this.drawStar(ctx, 11);
+          ctx.restore();
+          if (pr.t >= 1) {
+            this.burstAt(pr.x1, pr.y1, [pr.color, '#FFD54F', '#FFFFFF'], 22, 'star');
+            this.projectiles.splice(i, 1);
+          }
+        }
+
+        // Update particles
+        for (let i = this.particles.length - 1; i >= 0; i--) {
+          const pt = this.particles[i];
+          pt.x += pt.vx; pt.y += pt.vy; pt.vy += pt.gravity;
+          pt.rot += pt.vrot; pt.alpha -= pt.decay;
+          if (pt.alpha <= 0) { this.particles.splice(i, 1); continue; }
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, pt.alpha);
+          ctx.translate(pt.x, pt.y);
+          ctx.rotate(pt.rot);
+          ctx.fillStyle = pt.color;
+          if (pt.shape === 'bubble') {
+            ctx.beginPath(); ctx.arc(0, 0, pt.size, 0, Math.PI * 2);
+            ctx.strokeStyle = pt.color; ctx.lineWidth = 2.2; ctx.stroke();
+            ctx.fillStyle = 'rgba(255,255,255,0.45)'; ctx.fill();
+          } else if (pt.shape === 'rect') {
+            ctx.fillRect(-pt.size / 2, -pt.size / 2, pt.size, pt.size * 0.65);
+          } else {
+            this.drawStar(ctx, pt.size);
+          }
+          ctx.restore();
+        }
+        this.raf = requestAnimationFrame(() => this.loop());
+      }
+    };
+
+    // =========================================================================
+    // 2C. Persistent Stats & Difficulty Stars
+    // =========================================================================
+    const STATS_KEY = 'starcandy_stats_v1';
+    const ACHIEVEMENTS = {
+      first_win:     { id: 'first_win',     icon: '🌸', name: '初露鋒芒',       desc: '首次通關雙章完整冒險。' },
+      alchemist_win: { id: 'alchemist_win', icon: '🧪', name: '鍊金大師',       desc: '使用「馬卡龍鍊金少女」通關。' },
+      paladin_win:   { id: 'paladin_win',   icon: '🍮', name: '甜點聖騎',       desc: '使用「布丁聖騎士」通關。' },
+      sweet_10:      { id: 'sweet_10',      icon: '🍓', name: '甜度爆表',       desc: '單回合內累計達到 10 層以上【甜度】。' },
+      shield_30:     { id: 'shield_30',     icon: '🛡️', name: '棉花糖鐵壁',     desc: '單回合內累計達到 30 點以上【護盾】。' },
+      rich_200:      { id: 'rich_200',      icon: '🪙', name: '甜點大富翁',     desc: '單局同時持有 200 以上金幣。' },
+      relic_4:       { id: 'relic_4',       icon: '🌟', name: '護符收藏家',     desc: '單局同時持有 4 個以上星糖護符。' },
+      daily_win:     { id: 'daily_win',     icon: '📅', name: '每日挑戰者',     desc: '成功完成任一次「每日挑戰」。' }
+    };
+
+    let achToastTimer = null;
+    const Stats = {
+      data: { wins: 0, bestScore: 0, enemiesDefeated: 0, cardsPlayed: 0, unlockedDiff: 1, achievements: [] },
+      load() {
+        try {
+          const raw = localStorage.getItem(STATS_KEY);
+          if (raw) this.data = { ...this.data, ...JSON.parse(raw) };
+          if (!Array.isArray(this.data.achievements)) this.data.achievements = [];
+        } catch (e) {}
+      },
+      save() {
+        try { localStorage.setItem(STATS_KEY, JSON.stringify(this.data)); } catch (e) {}
+      },
+      unlock(id) {
+        if (!ACHIEVEMENTS[id] || this.data.achievements.includes(id)) return;
+        this.data.achievements.push(id);
+        this.save();
+        const a = ACHIEVEMENTS[id];
+        const el = document.getElementById('ach-toast');
+        if (el) {
+          el.innerHTML = `🏅 成就解鎖！<b>${a.icon} ${a.name}</b><br><span style="font-size:0.78rem;opacity:0.85;">${a.desc}</span>`;
+          el.classList.add('show');
+          Sound.playPower();
+          clearTimeout(achToastTimer);
+          achToastTimer = setTimeout(() => el.classList.remove('show'), 3600);
+        }
+      },
+      rankTitle() {
+        if (this.data.achievements.length >= 6) return '👑 甜點之森傳說';
+        if (this.data.wins >= 3) return '🌟 糖霜大魔導師';
+        if (this.data.wins >= 1) return '🍓 星糖冒險家';
+        return '🌸 甜點見習生';
+      }
+    };
+    Stats.load();
+
+    // =========================================================================
+    // 2D. Potions & Daily Challenge Config
+    // =========================================================================
+    const POTION_DB = {
+      berry_jam:   { id: 'berry_jam',   icon: '🍓', name: '草莓回血果醬', desc: '立刻回復 15 點生命值（地圖與戰鬥皆可用）。', inMap: true },
+      soda_energy: { id: 'soda_energy', icon: '⚡', name: '汽水能量氣泡', desc: '戰鬥中使用：本回合立刻獲得 +2 星糖能量。', inMap: false },
+      honey_syrup: { id: 'honey_syrup', icon: '🍯', name: '蜂蜜甜度糖漿', desc: '戰鬥中使用：本回合立刻獲得 +4 層【甜度】。', inMap: false },
+      cloud_shake: { id: 'cloud_shake', icon: '☁️', name: '雲朵護盾奶昔', desc: '戰鬥中使用：立刻獲得 14 點【護盾】。', inMap: false },
+      pop_bomb:    { id: 'pop_bomb',    icon: '💥', name: '跳跳糖爆裂瓶', desc: '戰鬥中使用：對全體敵人造成 16 點傷害！', inMap: false }
+    };
+
+    function getDailyConfig() {
+      const now = new Date();
+      const y = now.getFullYear(), m = String(now.getMonth() + 1).padStart(2, '0'), d = String(now.getDate()).padStart(2, '0');
+      const dateStr = `${y}-${m}-${d}`;
+      const seed = Number(`${y}${m}${d}`);
+      const dow = now.getDay();
+      const mods = [
+        { id: 'sweet_fest',  label: '🍓 甜蜜狂歡', desc: '每回合開局額外 +1 甜度，敵人血量 +15%' },
+        { id: 'energy_rush', label: '⚡ 能量湧動', desc: '每場首回合 +1 能量，開局直接送 2 瓶藥水' },
+        { id: 'rich_start',  label: '🛍️ 富豪開局', desc: '開局持有 130 金幣，盡情逛糖果商店！' }
+      ];
+      return { dateStr, seed, mod: mods[dow % 3] };
+    }
+
+    // =========================================================================
+    // 3. Heroes & Relics Catalog (2 Playable Heroes + 7 Relics)
+    // =========================================================================
+    const HEROES_DB = {
+      witch: {
+        id: 'witch', name: '見習星糖魔法師', sprite: 'player', icon: '🧙‍♀️', maxHp: 60,
+        tag: '均衡攻防・甜度連擊',
+        desc: '上手輕鬆！擅長以棉花糖護盾防禦，並搭配草莓連擊打出高爆發。',
+        startRelics: [],
+        starterDeck: ['star_bonk','star_bonk','star_bonk','star_bonk','mallow_shield','mallow_shield','mallow_shield','mallow_shield','berry_double','sweet_wish']
+      },
+      alchemist: {
+        id: 'alchemist', name: '馬卡龍鍊金少女', sprite: 'hero_alchemist', icon: '🧪', maxHp: 56,
+        tag: '高速抽牌・糖霜控場',
+        desc: '開局自帶專屬護符【🧪 星糖燒瓶】！擅長頻繁出技能牌疊高甜度與糖霜破防。',
+        startRelics: ['flask'],
+        starterDeck: ['star_bonk','star_bonk','star_bonk','mallow_shield','mallow_shield','mallow_shield','frosting_bomb','bubble_bounce','sweet_wish','zero_macaron']
+      },
+      paladin: {
+        id: 'paladin', name: '布丁聖騎士', sprite: 'hero_paladin', icon: '🍮', maxHp: 70,
+        tag: '鐵壁高盾・護盾反擊',
+        desc: '高血量 70 HP！開局自帶【🔔 棉花糖鈴鐺】與【布丁衝撞】，疊高護盾直接砸飛敵人！',
+        startRelics: ['bell'],
+        starterDeck: ['star_bonk','star_bonk','star_bonk','mallow_shield','mallow_shield','mallow_shield','mallow_shield','mallow_shield','pudding_slam','bubble_bounce']
+      }
+    };
+
+    const RELIC_DB = {
+      lollipop:     { id: 'lollipop',     icon: '🍭', name: '彩虹棒棒糖', desc: '每場戰鬥開始時，自動獲得 2 層【甜度】。' },
+      bell:         { id: 'bell',         icon: '🔔', name: '棉花糖鈴鐺', desc: '每場戰鬥開始時，自動獲得 6 點【護盾】。' },
+      teapot:       { id: 'teapot',       icon: '🫖', name: '蜂蜜茶壺',   desc: '每場戰鬥勝利後，回復 6 點生命值。' },
+      ribbon:       { id: 'ribbon',       icon: '🎀', name: '星願蝴蝶結', desc: '每場戰鬥第 1 回合額外抽 2 張牌。' },
+      cookie_luck:  { id: 'cookie_luck',  icon: '🍪', name: '幸運餅乾',   desc: '戰鬥勝利獲得的金幣額外 +35%。' },
+      pocket_watch: { id: 'pocket_watch', icon: '🌟', name: '星糖懷錶',   desc: '每場戰鬥第 1 回合額外獲得 +1 星糖能量。' },
+      flask:        { id: 'flask',        icon: '🧪', name: '星糖燒瓶',   desc: '每回合打出第 1 張【技能卡】時，額外獲得 1 層【甜度】。' }
+    };
+
+    // =========================================================================
+    // 4. Data-Driven Card Catalog (16 Cards with '+' Upgrades)
     // =========================================================================
     const CARD_DB = {
       star_bonk: {
-        id: 'star_bonk', name: '星糖敲擊', icon: '🌟', type: 'attack', rarity: '基礎',
+        id: 'star_bonk', name: '星糖敲擊', icon: '🌟', type: 'attack', rarity: '基礎', price: 35,
         cost: 1, target: 'enemy',
         effects: [{ op: 'damage', amount: 6 }],
         up: { name: '星糖敲擊+', cost: 1, effects: [{ op: 'damage', amount: 9 }] }
       },
       mallow_shield: {
-        id: 'mallow_shield', name: '棉花糖護盾', icon: '☁️', type: 'defense', rarity: '基礎',
+        id: 'mallow_shield', name: '棉花糖護盾', icon: '☁️', type: 'defense', rarity: '基礎', price: 35,
         cost: 1, target: 'self',
         effects: [{ op: 'block', amount: 5 }],
         up: { name: '棉花糖護盾+', cost: 1, effects: [{ op: 'block', amount: 8 }] }
       },
       berry_double: {
-        id: 'berry_double', name: '草莓雙重敲擊', icon: '🍓', type: 'attack', rarity: '基礎',
+        id: 'berry_double', name: '草莓雙重敲擊', icon: '🍓', type: 'attack', rarity: '基礎', price: 45,
         cost: 1, target: 'enemy',
-        effects: [
-          { op: 'damage', amount: 4, times: 2 },
-          { op: 'status_self', status: 'sweetness', amount: 1 }
-        ],
-        up: {
-          name: '草莓雙重敲擊+', cost: 1,
-          effects: [
-            { op: 'damage', amount: 5, times: 2 },
-            { op: 'status_self', status: 'sweetness', amount: 1 }
-          ]
-        }
+        effects: [{ op: 'damage', amount: 4, times: 2 }, { op: 'status_self', status: 'sweetness', amount: 1 }],
+        up: { name: '草莓雙重敲擊+', cost: 1, effects: [{ op: 'damage', amount: 5, times: 2 }, { op: 'status_self', status: 'sweetness', amount: 1 }] }
       },
       sweet_wish: {
-        id: 'sweet_wish', name: '甜蜜祈願', icon: '🎀', type: 'skill', rarity: '基礎',
+        id: 'sweet_wish', name: '甜蜜祈願', icon: '🎀', type: 'skill', rarity: '基礎', price: 45,
         cost: 1, target: 'self',
-        effects: [
-          { op: 'draw', amount: 2 },
-          { op: 'status_self', status: 'sweetness', amount: 1 }
-        ],
-        up: {
-          name: '甜蜜祈願+', cost: 1,
-          effects: [
-            { op: 'draw', amount: 3 },
-            { op: 'status_self', status: 'sweetness', amount: 1 }
-          ]
-        }
+        effects: [{ op: 'draw', amount: 2 }, { op: 'status_self', status: 'sweetness', amount: 1 }],
+        up: { name: '甜蜜祈願+', cost: 1, effects: [{ op: 'draw', amount: 3 }, { op: 'status_self', status: 'sweetness', amount: 1 }] }
       },
       frosting_bomb: {
-        id: 'frosting_bomb', name: '糖霜炸彈', icon: '🧁', type: 'attack', rarity: '普通',
+        id: 'frosting_bomb', name: '糖霜炸彈', icon: '🧁', type: 'attack', rarity: '普通', price: 45,
         cost: 1, target: 'enemy',
-        effects: [
-          { op: 'damage', amount: 7 },
-          { op: 'status_enemy', status: 'vulnerable', amount: 2 }
-        ],
-        up: {
-          name: '糖霜炸彈+', cost: 1,
-          effects: [
-            { op: 'damage', amount: 9 },
-            { op: 'status_enemy', status: 'vulnerable', amount: 3 }
-          ]
-        }
+        effects: [{ op: 'damage', amount: 7 }, { op: 'status_enemy', status: 'vulnerable', amount: 2 }],
+        up: { name: '糖霜炸彈+', cost: 1, effects: [{ op: 'damage', amount: 9 }, { op: 'status_enemy', status: 'vulnerable', amount: 3 }] }
       },
       bubble_bounce: {
-        id: 'bubble_bounce', name: '泡泡反彈', icon: '🫧', type: 'defense', rarity: '普通',
+        id: 'bubble_bounce', name: '泡泡反彈', icon: '🫧', type: 'defense', rarity: '普通', price: 45,
         cost: 1, target: 'enemy',
-        effects: [
-          { op: 'block', amount: 6 },
-          { op: 'status_enemy', status: 'weak', amount: 1 }
-        ],
-        up: {
-          name: '泡泡反彈+', cost: 1,
-          effects: [
-            { op: 'block', amount: 8 },
-            { op: 'status_enemy', status: 'weak', amount: 2 }
-          ]
-        }
+        effects: [{ op: 'block', amount: 6 }, { op: 'status_enemy', status: 'weak', amount: 1 }],
+        up: { name: '泡泡反彈+', cost: 1, effects: [{ op: 'block', amount: 8 }, { op: 'status_enemy', status: 'weak', amount: 2 }] }
       },
       zero_macaron: {
-        id: 'zero_macaron', name: '零卡馬卡龍', icon: '🍬', type: 'skill', rarity: '普通',
+        id: 'zero_macaron', name: '零卡馬卡龍', icon: '🍬', type: 'skill', rarity: '普通', price: 50,
         cost: 0, target: 'self', exhaust: true,
-        effects: [
-          { op: 'energy', amount: 1 },
-          { op: 'status_self', status: 'sweetness', amount: 1 }
-        ],
-        up: {
-          name: '零卡馬卡龍+', cost: 0, exhaust: true,
-          effects: [
-            { op: 'energy', amount: 2 },
-            { op: 'status_self', status: 'sweetness', amount: 2 }
-          ]
-        }
+        effects: [{ op: 'energy', amount: 1 }, { op: 'status_self', status: 'sweetness', amount: 1 }],
+        up: { name: '零卡馬卡龍+', cost: 0, exhaust: true, effects: [{ op: 'energy', amount: 2 }, { op: 'status_self', status: 'sweetness', amount: 2 }] }
+      },
+      matcha_tea: {
+        id: 'matcha_tea', name: '抹茶回氣茶', icon: '🍵', type: 'skill', rarity: '普通', price: 50,
+        cost: 1, target: 'self',
+        effects: [{ op: 'block', amount: 4 }, { op: 'draw', amount: 1 }, { op: 'heal', amount: 3 }],
+        up: { name: '抹茶回氣茶+', cost: 1, effects: [{ op: 'block', amount: 6 }, { op: 'draw', amount: 2 }, { op: 'heal', amount: 4 }] }
       },
       pudding_slam: {
-        id: 'pudding_slam', name: '布丁衝撞', icon: '🍮', type: 'attack', rarity: '稀有',
+        id: 'pudding_slam', name: '布丁衝撞', icon: '🍮', type: 'attack', rarity: '稀有', price: 75,
         cost: 1, target: 'enemy',
         effects: [{ op: 'damage_equal_block' }],
         up: { name: '布丁衝撞+', cost: 0, effects: [{ op: 'damage_equal_block' }] }
       },
       cream_barrier: {
-        id: 'cream_barrier', name: '鮮奶油結界', icon: '🍰', type: 'defense', rarity: '稀有',
+        id: 'cream_barrier', name: '鮮奶油結界', icon: '🍰', type: 'defense', rarity: '稀有', price: 75,
         cost: 2, target: 'self',
-        effects: [
-          { op: 'block', amount: 14 },
-          { op: 'retain_half_block' }
-        ],
-        up: {
-          name: '鮮奶油結界+', cost: 2,
-          effects: [
-            { op: 'block', amount: 18 },
-            { op: 'retain_half_block' }
-          ]
-        }
+        effects: [{ op: 'block', amount: 14 }, { op: 'retain_half_block' }],
+        up: { name: '鮮奶油結界+', cost: 2, effects: [{ op: 'block', amount: 18 }, { op: 'retain_half_block' }] }
       },
       star_chain: {
-        id: 'star_chain', name: '星糖連星陣', icon: '🌠', type: 'attack', rarity: '稀有',
+        id: 'star_chain', name: '星糖連星陣', icon: '🌠', type: 'attack', rarity: '稀有', price: 75,
         cost: 2, target: 'all_enemies',
         effects: [{ op: 'damage_all_combo', base: 8, perCard: 2 }],
-        up: {
-          name: '星糖連星陣+', cost: 2,
-          effects: [{ op: 'damage_all_combo', base: 11, perCard: 2 }]
-        }
+        up: { name: '星糖連星陣+', cost: 2, effects: [{ op: 'damage_all_combo', base: 11, perCard: 2 }] }
+      },
+      sugar_rush: {
+        id: 'sugar_rush', name: '糖分衝刺', icon: '⚡', type: 'skill', rarity: '稀有', price: 75,
+        cost: 1, target: 'self',
+        effects: [{ op: 'draw_per_sweetness', cap: 3 }, { op: 'status_self', status: 'sweetness', amount: 2 }],
+        up: { name: '糖分衝刺+', cost: 0, effects: [{ op: 'draw_per_sweetness', cap: 3 }, { op: 'status_self', status: 'sweetness', amount: 2 }] }
+      },
+      macaron_wall: {
+        id: 'macaron_wall', name: '馬卡龍高塔', icon: '🏰', type: 'power', rarity: '稀有', price: 80,
+        cost: 2, target: 'self',
+        effects: [{ op: 'power_macaron', amount: 5 }],
+        up: { name: '馬卡龍高塔+', cost: 2, effects: [{ op: 'power_macaron', amount: 8 }] }
       },
       baker_blessing: {
-        id: 'baker_blessing', name: '甜點師的加護', icon: '👑', type: 'power', rarity: '史詩',
+        id: 'baker_blessing', name: '甜點師的加護', icon: '👑', type: 'power', rarity: '史詩', price: 110,
         cost: 1, target: 'self',
         effects: [{ op: 'power_baker', amount: 4 }],
-        up: {
-          name: '甜點師的加護+', cost: 1,
-          effects: [{ op: 'power_baker', amount: 6 }]
-        }
+        up: { name: '甜點師的加護+', cost: 1, effects: [{ op: 'power_baker', amount: 6 }] }
       },
       meteor_sundae: {
-        id: 'meteor_sundae', name: '流星聖代', icon: '🍨', type: 'attack', rarity: '史詩',
+        id: 'meteor_sundae', name: '流星聖代', icon: '🍨', type: 'attack', rarity: '史詩', price: 110,
         cost: 3, target: 'enemy', exhaust: true,
-        effects: [
-          { op: 'damage', amount: 22 },
-          { op: 'status_all_enemies', status: 'vulnerable', amount: 2 }
-        ],
-        up: {
-          name: '流星聖代+', cost: 3, exhaust: true,
-          effects: [
-            { op: 'damage', amount: 30 },
-            { op: 'status_all_enemies', status: 'vulnerable', amount: 2 }
-          ]
-        }
+        effects: [{ op: 'damage', amount: 22 }, { op: 'status_all_enemies', status: 'vulnerable', amount: 2 }],
+        up: { name: '流星聖代+', cost: 3, exhaust: true, effects: [{ op: 'damage', amount: 30 }, { op: 'status_all_enemies', status: 'vulnerable', amount: 2 }] }
+      },
+      choco_nova: {
+        id: 'choco_nova', name: '可可星爆', icon: '🍫', type: 'attack', rarity: '史詩', price: 110,
+        cost: 2, target: 'all_enemies',
+        effects: [{ op: 'damage_all', amount: 14 }, { op: 'status_all_enemies', status: 'weak', amount: 2 }],
+        up: { name: '可可星爆+', cost: 2, effects: [{ op: 'damage_all', amount: 19 }, { op: 'status_all_enemies', status: 'weak', amount: 2 }] }
+      },
+      galaxy_beam: {
+        id: 'galaxy_beam', name: '星河光束', icon: '🌌', type: 'attack', rarity: '稀有', price: 80,
+        cost: 2, target: 'enemy',
+        effects: [{ op: 'damage_double_if_vuln', amount: 12 }],
+        up: { name: '星河光束+', cost: 2, effects: [{ op: 'damage_double_if_vuln', amount: 16 }] }
+      },
+      alchemy_brew: {
+        id: 'alchemy_brew', name: '星糖鍊金術', icon: '🧪', type: 'skill', rarity: '稀有', price: 75,
+        cost: 1, target: 'self', exhaust: true,
+        effects: [{ op: 'draw', amount: 2 }, { op: 'energy', amount: 1 }],
+        up: { name: '星糖鍊金術+', cost: 1, exhaust: true, effects: [{ op: 'draw', amount: 3 }, { op: 'energy', amount: 1 }] }
+      },
+      crystal_aegis: {
+        id: 'crystal_aegis', name: '水晶糖聖盾', icon: '💎', type: 'defense', rarity: '史詩', price: 110,
+        cost: 2, target: 'self',
+        effects: [{ op: 'block', amount: 16 }, { op: 'status_all_enemies', status: 'weak', amount: 2 }],
+        up: { name: '水晶糖聖盾+', cost: 2, effects: [{ op: 'block', amount: 22 }, { op: 'status_all_enemies', status: 'weak', amount: 2 }] }
+      },
+      supernova_cake: {
+        id: 'supernova_cake', name: '超新星慶典蛋糕', icon: '🎂', type: 'power', rarity: '史詩', price: 120,
+        cost: 3, target: 'self',
+        effects: [{ op: 'power_supernova' }],
+        up: { name: '超新星慶典蛋糕+', cost: 2, effects: [{ op: 'power_supernova' }] }
       }
     };
 
     const REWARD_POOL = [
-      'frosting_bomb', 'bubble_bounce', 'zero_macaron',
-      'pudding_slam', 'cream_barrier', 'star_chain',
-      'baker_blessing', 'meteor_sundae', 'berry_double', 'sweet_wish'
+      'frosting_bomb', 'bubble_bounce', 'zero_macaron', 'matcha_tea',
+      'pudding_slam', 'cream_barrier', 'star_chain', 'sugar_rush', 'macaron_wall',
+      'galaxy_beam', 'alchemy_brew',
+      'baker_blessing', 'meteor_sundae', 'choco_nova', 'crystal_aegis', 'supernova_cake'
     ];
+    const EPIC_POOL = ['baker_blessing', 'meteor_sundae', 'choco_nova', 'crystal_aegis', 'supernova_cake'];
 
     function getCardSpec(inst) {
       const base = CARD_DB[inst.cardId];
-      if (!inst.upgraded) return base;
-      return { ...base, ...base.up };
+      return inst.upgraded ? { ...base, ...base.up } : base;
     }
 
     function describeCard(inst) {
       const spec = getCardSpec(inst);
       const parts = [];
       for (const fx of spec.effects) {
-        if (fx.op === 'damage') {
-          const times = fx.times && fx.times > 1 ? ` ${fx.times} 次` : '';
-          parts.push(`造成 <b>${fx.amount}</b> 點傷害${times}`);
-        } else if (fx.op === 'block') {
-          parts.push(`獲得 <b>${fx.amount}</b> 點<span class="kw">護盾</span>`);
-        } else if (fx.op === 'draw') {
-          parts.push(`抽 <b>${fx.amount}</b> 張牌`);
-        } else if (fx.op === 'energy') {
-          parts.push(`獲得 <b>+${fx.amount}</b> 能量`);
-        } else if (fx.op === 'status_self' && fx.status === 'sweetness') {
-          parts.push(`獲得 <b>${fx.amount}</b> 層<span class="kw">甜度</span>`);
-        } else if (fx.op === 'status_enemy') {
-          const nm = fx.status === 'vulnerable' ? '糖霜' : '軟綿綿';
-          parts.push(`給予 <b>${fx.amount}</b> 層<span class="kw">${nm}</span>`);
-        } else if (fx.op === 'status_all_enemies') {
-          parts.push(`全體敵人 <b>${fx.amount}</b> 層<span class="kw">糖霜</span>`);
-        } else if (fx.op === 'damage_equal_block') {
-          parts.push(`造成等同目前<span class="kw">護盾</span>值的傷害`);
-        } else if (fx.op === 'retain_half_block') {
-          parts.push(`下回合保留一半護盾`);
-        } else if (fx.op === 'damage_all_combo') {
-          parts.push(`全體 <b>${fx.base}</b> 傷害（本回合每打 1 張牌 +${fx.perCard}）`);
-        } else if (fx.op === 'power_baker') {
-          parts.push(`本場每出 3 張牌自動獲得 <b>${fx.amount}</b> 護盾`);
-        }
+        if (fx.op === 'damage') parts.push(`造成 <b>${fx.amount}</b> 傷害${fx.times > 1 ? ` ${fx.times} 次` : ''}`);
+        else if (fx.op === 'damage_all') parts.push(`全體敵人 <b>${fx.amount}</b> 傷害`);
+        else if (fx.op === 'block') parts.push(`獲得 <b>${fx.amount}</b> <span class="kw">護盾</span>`);
+        else if (fx.op === 'draw') parts.push(`抽 <b>${fx.amount}</b> 張牌`);
+        else if (fx.op === 'heal') parts.push(`回復 <b>${fx.amount}</b> 生命`);
+        else if (fx.op === 'energy') parts.push(`獲得 <b>+${fx.amount}</b> 能量`);
+        else if (fx.op === 'status_self') parts.push(`獲得 <b>${fx.amount}</b> 層<span class="kw">甜度</span>`);
+        else if (fx.op === 'status_enemy') parts.push(`給予 <b>${fx.amount}</b> 層<span class="kw">${fx.status === 'vulnerable' ? '糖霜' : '軟綿綿'}</span>`);
+        else if (fx.op === 'status_all_enemies') parts.push(`全體 <b>${fx.amount}</b> 層<span class="kw">${fx.status === 'vulnerable' ? '糖霜' : '軟綿綿'}</span>`);
+        else if (fx.op === 'damage_equal_block') parts.push(`造成等同目前<span class="kw">護盾</span>的傷害`);
+        else if (fx.op === 'retain_half_block') parts.push(`下回合保留一半護盾`);
+        else if (fx.op === 'damage_all_combo') parts.push(`全體 <b>${fx.base}</b> 傷（每打 1 牌 +${fx.perCard}）`);
+        else if (fx.op === 'draw_per_sweetness') parts.push(`依<span class="kw">甜度</span>抽牌（上限 ${fx.cap}）`);
+        else if (fx.op === 'power_baker') parts.push(`每出 3 牌自動獲 <b>${fx.amount}</b> 護盾`);
+        else if (fx.op === 'power_macaron') parts.push(`每回合開始獲 <b>${fx.amount}</b> 護盾`);
+        else if (fx.op === 'damage_double_if_vuln') parts.push(`造成 <b>${fx.amount}</b> 傷害（目標有<span class="kw">糖霜</span>則打 2 次）`);
+        else if (fx.op === 'power_supernova') parts.push(`每回合開始獲 <b>+1 能量</b>與 <b>2 層<span class="kw">甜度</span></b>`);
       }
       if (spec.exhaust) parts.push(`<span class="kw">星塵化</span>`);
       return parts.join('，') + '。';
     }
 
     // =========================================================================
-    // 4. High-Detail Kawaii Vector Card Art (12 Cards) & Character Sprites (5)
+    // 5. Encounters & 8-Layer Branching Map
     // =========================================================================
-    const CARD_ART = {
-      star_bonk: `
-        <svg viewBox="0 0 180 112" xmlns="http://www.w3.org/2000/svg">
-          <defs>
-            <linearGradient id="sb-bg" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stop-color="#FFE4EF"/><stop offset="100%" stop-color="#FFF4C2"/>
-            </linearGradient>
-            <radialGradient id="sb-glow" cx="62%" cy="42%" r="48%">
-              <stop offset="0%" stop-color="#FFFDE7" stop-opacity="0.95"/>
-              <stop offset="60%" stop-color="#FFB3C6" stop-opacity="0.4"/>
-              <stop offset="100%" stop-color="#FF8FAB" stop-opacity="0"/>
-            </radialGradient>
-          </defs>
-          <rect width="180" height="112" fill="url(#sb-bg)"/>
-          <circle cx="112" cy="46" r="52" fill="url(#sb-glow)"/>
-          <!-- Magic Swing Arc -->
-          <path d="M22 96 Q78 88 124 38" fill="none" stroke="#FF8FAB" stroke-width="14" stroke-linecap="round" opacity="0.35"/>
-          <path d="M28 92 Q80 82 122 36" fill="none" stroke="#FFF" stroke-width="5" stroke-linecap="round" opacity="0.85"/>
-          <!-- Wand -->
-          <line x1="36" y1="98" x2="108" y2="46" stroke="#8D6E63" stroke-width="8" stroke-linecap="round"/>
-          <line x1="36" y1="98" x2="108" y2="46" stroke="#D7A892" stroke-width="3" stroke-linecap="round"/>
-          <path d="M88 54 Q96 42 106 54 Q96 64 88 54 Z" fill="#FF8FAB" stroke="#5D4037" stroke-width="2"/>
-          <!-- Big Star Candy -->
-          <polygon points="116,16 124,34 144,36 129,49 133,68 116,58 99,68 103,49 88,36 108,34" fill="#FFD54F" stroke="#5D4037" stroke-width="2.6" stroke-linejoin="round"/>
-          <polygon points="116,24 121,36 134,38 124,46 127,58 116,52 105,58 108,46 98,38 111,36" fill="#FFF8E1"/>
-          <!-- Mini Konpeito Candies -->
-          <circle cx="152" cy="24" r="6" fill="#FF8FAB" stroke="#5D4037" stroke-width="1.8"/>
-          <circle cx="156" cy="70" r="7" fill="#81D4FA" stroke="#5D4037" stroke-width="1.8"/>
-          <circle cx="64" cy="30" r="5" fill="#A5D6A7" stroke="#5D4037" stroke-width="1.8"/>
-          <path d="M148 48 L153 53 L148 58 L143 53 Z" fill="#FFF"/>
-          <path d="M74 52 L78 56 L74 60 L70 56 Z" fill="#FFF"/>
-        </svg>`,
-      mallow_shield: `
-        <svg viewBox="0 0 180 112" xmlns="http://www.w3.org/2000/svg">
-          <defs>
-            <linearGradient id="ms-bg" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="#D7EEFF"/><stop offset="100%" stop-color="#F2FAFF"/>
-            </linearGradient>
-            <radialGradient id="ms-halo" cx="50%" cy="52%" r="48%">
-              <stop offset="0%" stop-color="#FFFFFF"/><stop offset="70%" stop-color="#90CAF9" stop-opacity="0.45"/><stop offset="100%" stop-color="#64B5F6" stop-opacity="0"/>
-            </radialGradient>
-          </defs>
-          <rect width="180" height="112" fill="url(#ms-bg)"/>
-          <circle cx="90" cy="56" r="52" fill="url(#ms-halo)"/>
-          <circle cx="90" cy="56" r="42" fill="none" stroke="#64B5F6" stroke-width="2.5" stroke-dasharray="6 5" opacity="0.7"/>
-          <!-- Fluffy Cloud Shield -->
-          <path d="M52 44 C40 44 36 62 48 68 C48 84 72 96 90 100 C108 96 132 84 132 68 C144 62 140 44 128 44 C126 26 106 20 90 26 C74 20 54 26 52 44 Z" fill="#FFFFFF" stroke="#42A5F5" stroke-width="3" stroke-linejoin="round"/>
-          <path d="M62 46 C58 34 74 28 90 34 C106 28 122 34 118 46" fill="none" stroke="#BBDEFB" stroke-width="4" stroke-linecap="round"/>
-          <!-- Cute Center Emblem -->
-          <path d="M90 42 L106 50 V66 C106 76 90 84 90 84 C90 84 74 76 74 66 V50 Z" fill="#90CAF9" stroke="#5D4037" stroke-width="2.2"/>
-          <polygon points="90,52 93,59 100,60 95,64 96,71 90,67 84,71 85,64 80,60 87,59" fill="#FFFDE7"/>
-          <!-- Bubbles -->
-          <circle cx="30" cy="30" r="8" fill="#FFF" fill-opacity="0.7" stroke="#64B5F6" stroke-width="1.8"/>
-          <circle cx="152" cy="34" r="6" fill="#FFF" fill-opacity="0.7" stroke="#64B5F6" stroke-width="1.8"/>
-          <circle cx="146" cy="86" r="9" fill="#FFF" fill-opacity="0.7" stroke="#64B5F6" stroke-width="1.8"/>
-        </svg>`,
-      berry_double: `
-        <svg viewBox="0 0 180 112" xmlns="http://www.w3.org/2000/svg">
-          <defs>
-            <linearGradient id="bd-bg" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stop-color="#FFD6E7"/><stop offset="100%" stop-color="#FFF0F5"/>
-            </linearGradient>
-          </defs>
-          <rect width="180" height="112" fill="url(#bd-bg)"/>
-          <!-- Twin Slash Arcs -->
-          <path d="M16 90 Q86 14 166 28" fill="none" stroke="#FB6F92" stroke-width="10" stroke-linecap="round" opacity="0.45"/>
-          <path d="M24 102 Q104 42 164 78" fill="none" stroke="#FF8FAB" stroke-width="10" stroke-linecap="round" opacity="0.45"/>
-          <path d="M18 88 Q86 16 164 28" fill="none" stroke="#FFF" stroke-width="3.5" stroke-linecap="round"/>
-          <path d="M26 100 Q104 44 162 78" fill="none" stroke="#FFF" stroke-width="3.5" stroke-linecap="round"/>
-          <!-- Strawberry 1 -->
-          <g transform="translate(58,48) rotate(-18)">
-            <path d="M0 -22 C18 -22 22 -2 0 24 C-22 -2 -18 -22 0 -22 Z" fill="#FF5C8A" stroke="#5D4037" stroke-width="2.5"/>
-            <path d="M-12 -18 Q0 -28 12 -18 Q0 -12 -12 -18 Z" fill="#66BB6A" stroke="#5D4037" stroke-width="2"/>
-            <circle cx="-6" cy="-4" r="1.8" fill="#FFFDE7"/><circle cx="6" cy="-4" r="1.8" fill="#FFFDE7"/><circle cx="0" cy="7" r="1.8" fill="#FFFDE7"/>
-          </g>
-          <!-- Strawberry 2 -->
-          <g transform="translate(124,62) rotate(20)">
-            <path d="M0 -20 C16 -20 20 -2 0 22 C-20 -2 -16 -20 0 -20 Z" fill="#FF8FAB" stroke="#5D4037" stroke-width="2.5"/>
-            <path d="M-11 -16 Q0 -26 11 -16 Q0 -10 -11 -16 Z" fill="#81C784" stroke="#5D4037" stroke-width="2"/>
-            <circle cx="-5" cy="-3" r="1.8" fill="#FFFDE7"/><circle cx="5" cy="-3" r="1.8" fill="#FFFDE7"/><circle cx="0" cy="7" r="1.8" fill="#FFFDE7"/>
-          </g>
-          <!-- Sparkle Hearts -->
-          <path d="M92 22 C92 17 85 17 85 22 C85 27 92 31 92 31 C92 31 99 27 99 22 C99 17 92 17 92 22 Z" fill="#FFD54F" stroke="#5D4037" stroke-width="1.5"/>
-        </svg>`,
-      sweet_wish: `
-        <svg viewBox="0 0 180 112" xmlns="http://www.w3.org/2000/svg">
-          <defs>
-            <linearGradient id="sw-bg" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stop-color="#D8F8E3"/><stop offset="100%" stop-color="#FFFDE7"/>
-            </linearGradient>
-            <radialGradient id="sw-glow" cx="50%" cy="54%" r="44%">
-              <stop offset="0%" stop-color="#FFF9C4"/><stop offset="100%" stop-color="#A5D6A7" stop-opacity="0"/>
-            </radialGradient>
-          </defs>
-          <rect width="180" height="112" fill="url(#sw-bg)"/>
-          <circle cx="90" cy="60" r="52" fill="url(#sw-glow)"/>
-          <!-- Wish Potion Bottle -->
-          <rect x="78" y="18" width="24" height="10" rx="4" fill="#D7A892" stroke="#5D4037" stroke-width="2.4"/>
-          <path d="M74 28 H106 L102 42 C118 48 124 66 118 82 C114 94 102 98 90 98 C78 98 66 94 62 82 C56 66 62 48 78 42 Z" fill="#FFFDF9" fill-opacity="0.88" stroke="#5D4037" stroke-width="2.6"/>
-          <!-- Glowing Liquid Inside -->
-          <path d="M64 68 Q90 60 116 68 C118 84 106 94 90 94 C74 94 62 84 64 68 Z" fill="#A5D6A7"/>
-          <polygon points="90,54 93,61 101,62 95,67 97,75 90,71 83,75 85,67 79,62 87,61" fill="#FFD54F" stroke="#5D4037" stroke-width="1.6"/>
-          <!-- Pink Ribbon -->
-          <path d="M76 38 Q90 44 104 38" fill="none" stroke="#FF8FAB" stroke-width="5" stroke-linecap="round"/>
-          <ellipse cx="70" cy="40" rx="8" ry="5" fill="#FF8FAB" stroke="#5D4037" stroke-width="1.8"/>
-          <ellipse cx="110" cy="40" rx="8" ry="5" fill="#FF8FAB" stroke="#5D4037" stroke-width="1.8"/>
-          <!-- Floating Mini Cards & Stars -->
-          <rect x="24" y="28" width="18" height="24" rx="4" fill="#FFF0F5" stroke="#FF8FAB" stroke-width="2" transform="rotate(-14 33 40)"/>
-          <rect x="138" y="24" width="18" height="24" rx="4" fill="#E3F2FD" stroke="#64B5F6" stroke-width="2" transform="rotate(14 147 36)"/>
-          <circle cx="40" cy="82" r="4" fill="#FFD54F"/><circle cx="144" cy="78" r="5" fill="#FF8FAB"/>
-        </svg>`,
-      frosting_bomb: `
-        <svg viewBox="0 0 180 112" xmlns="http://www.w3.org/2000/svg">
-          <defs>
-            <radialGradient id="fb-bg" cx="50%" cy="50%" r="60%">
-              <stop offset="0%" stop-color="#FFFDE7"/><stop offset="100%" stop-color="#FFD1E3"/>
-            </radialGradient>
-          </defs>
-          <rect width="180" height="112" fill="url(#fb-bg)"/>
-          <!-- Explosion Starburst -->
-          <polygon points="90,6 102,28 130,18 124,42 154,48 132,66 150,90 120,86 112,106 90,90 68,106 60,86 30,90 48,66 26,48 56,42 50,18 78,28" fill="#FFB3C6" opacity="0.45"/>
-          <!-- Cupcake Base -->
-          <path d="M62 68 H118 L110 98 H70 Z" fill="#FFAB91" stroke="#5D4037" stroke-width="2.6"/>
-          <line x1="78" y1="68" x2="80" y2="98" stroke="#5D4037" stroke-width="1.8" opacity="0.5"/>
-          <line x1="90" y1="68" x2="90" y2="98" stroke="#5D4037" stroke-width="1.8" opacity="0.5"/>
-          <line x1="102" y1="68" x2="100" y2="98" stroke="#5D4037" stroke-width="1.8" opacity="0.5"/>
-          <!-- Swirled Frosting -->
-          <path d="M54 68 C50 52 68 46 72 44 C72 30 108 30 108 44 C112 46 130 52 126 68 Z" fill="#FFF0F5" stroke="#5D4037" stroke-width="2.6"/>
-          <!-- Sparking Fuse & Cherry -->
-          <circle cx="90" cy="30" r="9" fill="#FF5C8A" stroke="#5D4037" stroke-width="2.2"/>
-          <path d="M94 22 Q108 10 122 18" fill="none" stroke="#5D4037" stroke-width="2.5" stroke-linecap="round"/>
-          <polygon points="126,10 129,16 136,16 130,20 132,26 126,22 120,26 122,20 116,16 123,16" fill="#FFD54F"/>
-          <!-- Rainbow Sprinkles -->
-          <rect x="70" y="54" width="8" height="3.5" rx="2" fill="#64B5F6" transform="rotate(-20 74 56)"/>
-          <rect x="96" y="52" width="8" height="3.5" rx="2" fill="#FFD54F" transform="rotate(24 100 54)"/>
-          <rect x="84" y="42" width="8" height="3.5" rx="2" fill="#81C784" transform="rotate(-10 88 44)"/>
-        </svg>`,
-      bubble_bounce: `
-        <svg viewBox="0 0 180 112" xmlns="http://www.w3.org/2000/svg">
-          <defs>
-            <linearGradient id="bb-bg" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stop-color="#E1F5FE"/><stop offset="100%" stop-color="#F3E5F5"/>
-            </linearGradient>
-            <radialGradient id="bb-orb" cx="35%" cy="30%" r="65%">
-              <stop offset="0%" stop-color="#FFFFFF"/><stop offset="55%" stop-color="#B3E5FC" stop-opacity="0.65"/><stop offset="100%" stop-color="#CE93D8" stop-opacity="0.75"/>
-            </radialGradient>
-          </defs>
-          <rect width="180" height="112" fill="url(#bb-bg)"/>
-          <!-- Big Iridescent Bubble -->
-          <circle cx="90" cy="58" r="38" fill="url(#bb-orb)" stroke="#64B5F6" stroke-width="3"/>
-          <ellipse cx="75" cy="40" rx="11" ry="6" fill="#FFF" opacity="0.9" transform="rotate(-28 75 40)"/>
-          <circle cx="65" cy="52" r="3" fill="#FFF"/>
-          <!-- Bounce Ripple -->
-          <path d="M126 30 Q144 58 126 86" fill="none" stroke="#BA68C8" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="5 5"/>
-          <path d="M54 30 Q36 58 54 86" fill="none" stroke="#64B5F6" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="5 5"/>
-          <!-- Mini Bubbles -->
-          <circle cx="34" cy="34" r="10" fill="url(#bb-orb)" stroke="#64B5F6" stroke-width="2"/>
-          <circle cx="148" cy="36" r="12" fill="url(#bb-orb)" stroke="#CE93D8" stroke-width="2"/>
-          <circle cx="142" cy="84" r="7" fill="url(#bb-orb)" stroke="#64B5F6" stroke-width="2"/>
-          <circle cx="38" cy="84" r="8" fill="url(#bb-orb)" stroke="#CE93D8" stroke-width="2"/>
-        </svg>`,
-      zero_macaron: `
-        <svg viewBox="0 0 180 112" xmlns="http://www.w3.org/2000/svg">
-          <defs>
-            <linearGradient id="zm-bg" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stop-color="#E8F8EC"/><stop offset="100%" stop-color="#FFF9C4"/>
-            </linearGradient>
-          </defs>
-          <rect width="180" height="112" fill="url(#zm-bg)"/>
-          <!-- Energy Aura Rings -->
-          <ellipse cx="90" cy="60" rx="64" ry="34" fill="none" stroke="#FFD54F" stroke-width="3" stroke-dasharray="8 6"/>
-          <circle cx="90" cy="58" r="40" fill="#FFFDE7" opacity="0.8"/>
-          <!-- Macaron -->
-          <path d="M50 54 C50 32 130 32 130 54 Z" fill="#FF8FAB" stroke="#5D4037" stroke-width="2.6"/>
-          <rect x="46" y="54" width="88" height="12" rx="6" fill="#FFFDE7" stroke="#5D4037" stroke-width="2.4"/>
-          <path d="M50 66 C50 86 130 86 130 66 Z" fill="#81D4FA" stroke="#5D4037" stroke-width="2.6"/>
-          <ellipse cx="76" cy="42" rx="14" ry="4" fill="#FFF" opacity="0.65"/>
-          <!-- Energy Lightning Stars -->
-          <polygon points="34,26 42,26 37,38 45,38 31,54 35,41 27,41" fill="#FFB74D" stroke="#5D4037" stroke-width="1.6"/>
-          <polygon points="144,24 152,24 147,36 155,36 141,52 145,39 137,39" fill="#FFB74D" stroke="#5D4037" stroke-width="1.6"/>
-          <circle cx="146" cy="84" r="5" fill="#66BB6A"/><circle cx="34" cy="82" r="5" fill="#FF8FAB"/>
-        </svg>`,
-      pudding_slam: `
-        <svg viewBox="0 0 180 112" xmlns="http://www.w3.org/2000/svg">
-          <defs>
-            <linearGradient id="ps-bg" x1="0" y1="0" x2="1" y2="0">
-              <stop offset="0%" stop-color="#E3F2FD"/><stop offset="100%" stop-color="#FFE0B2"/>
-            </linearGradient>
-          </defs>
-          <rect width="180" height="112" fill="url(#ps-bg)"/>
-          <!-- Anime Speed Lines -->
-          <line x1="8" y1="26" x2="66" y2="26" stroke="#64B5F6" stroke-width="4" stroke-linecap="round"/>
-          <line x1="16" y1="54" x2="54" y2="54" stroke="#FFF" stroke-width="5" stroke-linecap="round"/>
-          <line x1="6" y1="82" x2="62" y2="82" stroke="#FFB74D" stroke-width="4" stroke-linecap="round"/>
-          <!-- Shield Aura Cone -->
-          <path d="M126 16 Q166 56 126 96" fill="none" stroke="#42A5F5" stroke-width="8" stroke-linecap="round" opacity="0.7"/>
-          <path d="M134 26 Q158 56 134 86" fill="none" stroke="#FFF" stroke-width="3.5" stroke-linecap="round"/>
-          <!-- Charging Pudding -->
-          <g transform="translate(8,0)">
-            <path d="M58 88 L68 38 Q94 30 120 38 L130 88 Q94 98 58 88 Z" fill="#FFE082" stroke="#5D4037" stroke-width="2.8"/>
-            <path d="M66 42 Q94 28 122 42 L124 52 Q110 58 98 50 Q86 60 64 52 Z" fill="#A1622C" stroke="#5D4037" stroke-width="2.4"/>
-            <circle cx="88" cy="66" r="3.5" fill="#5D4037"/><circle cx="108" cy="66" r="3.5" fill="#5D4037"/>
-            <path d="M94 74 Q98 78 102 74" fill="none" stroke="#5D4037" stroke-width="2.2" stroke-linecap="round"/>
-          </g>
-        </svg>`,
-      cream_barrier: `
-        <svg viewBox="0 0 180 112" xmlns="http://www.w3.org/2000/svg">
-          <defs>
-            <linearGradient id="cb-bg" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="#BBDEFB"/><stop offset="100%" stop-color="#FFF0F5"/>
-            </linearGradient>
-          </defs>
-          <rect width="180" height="112" fill="url(#cb-bg)"/>
-          <!-- Grand Cream Dome -->
-          <path d="M24 98 C24 38 156 38 156 98 Z" fill="#FFFFFF" stroke="#64B5F6" stroke-width="3.5"/>
-          <path d="M40 98 C40 54 140 54 140 98 Z" fill="#E3F2FD" stroke="#90CAF9" stroke-width="2.5"/>
-          <!-- Swirling Cream Layers -->
-          <path d="M36 74 Q64 60 90 74 Q116 60 144 74" fill="none" stroke="#FF8FAB" stroke-width="4" stroke-linecap="round"/>
-          <!-- Top Strawberry Crown -->
-          <path d="M90 14 C104 14 106 30 90 44 C74 30 76 14 90 14 Z" fill="#FF5C8A" stroke="#5D4037" stroke-width="2.4"/>
-          <path d="M80 18 Q90 8 100 18 Q90 22 80 18 Z" fill="#66BB6A" stroke="#5D4037" stroke-width="1.8"/>
-          <!-- Sugar Crystals -->
-          <polygon points="34,34 40,44 34,54 28,44" fill="#FFF" stroke="#64B5F6" stroke-width="2"/>
-          <polygon points="146,34 152,44 146,54 140,44" fill="#FFF" stroke="#64B5F6" stroke-width="2"/>
-        </svg>`,
-      star_chain: `
-        <svg viewBox="0 0 180 112" xmlns="http://www.w3.org/2000/svg">
-          <defs>
-            <linearGradient id="sc-bg" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stop-color="#3F3D73"/><stop offset="55%" stop-color="#8E6BBF"/><stop offset="100%" stop-color="#FF9EBB"/>
-            </linearGradient>
-          </defs>
-          <rect width="180" height="112" fill="url(#sc-bg)"/>
-          <!-- Constellation Lines -->
-          <polyline points="28,76 62,32 98,66 132,26 156,74" fill="none" stroke="#FFFDE7" stroke-width="3" stroke-dasharray="5 4"/>
-          <path d="M20 26 Q90 8 164 42" fill="none" stroke="#FFD54F" stroke-width="2" opacity="0.65"/>
-          <!-- Glowing Constellation Stars -->
-          <g fill="#FFD54F" stroke="#FFF" stroke-width="1.5">
-            <polygon points="28,64 31,72 40,73 33,78 35,86 28,82 21,86 23,78 16,73 25,72"/>
-            <polygon points="62,18 66,28 76,29 68,35 70,45 62,40 54,45 56,35 48,29 58,28"/>
-            <polygon points="98,52 102,62 112,63 104,69 106,79 98,74 90,79 92,69 84,63 94,62" fill="#FF8FAB"/>
-            <polygon points="132,12 136,22 146,23 138,29 140,39 132,34 124,39 126,29 118,23 128,22"/>
-            <polygon points="156,62 159,70 168,71 161,76 163,84 156,80 149,84 151,76 144,71 153,70" fill="#81D4FA"/>
-          </g>
-        </svg>`,
-      baker_blessing: `
-        <svg viewBox="0 0 180 112" xmlns="http://www.w3.org/2000/svg">
-          <defs>
-            <radialGradient id="bk-bg" cx="50%" cy="50%" r="58%">
-              <stop offset="0%" stop-color="#FFFDE7"/><stop offset="65%" stop-color="#FFE082"/><stop offset="100%" stop-color="#FFCCBC"/>
-            </radialGradient>
-          </defs>
-          <rect width="180" height="112" fill="url(#bk-bg)"/>
-          <!-- Sacred Golden Halo -->
-          <circle cx="90" cy="56" r="44" fill="none" stroke="#FFF" stroke-width="4" opacity="0.85"/>
-          <circle cx="90" cy="56" r="35" fill="none" stroke="#FFB74D" stroke-width="2.5" stroke-dasharray="6 4"/>
-          <!-- Royal Patissier Crown -->
-          <path d="M54 78 L46 40 L72 56 L90 28 L108 56 L134 40 L126 78 Z" fill="#FFD54F" stroke="#5D4037" stroke-width="2.8" stroke-linejoin="round"/>
-          <rect x="54" y="76" width="72" height="12" rx="6" fill="#FF8FAB" stroke="#5D4037" stroke-width="2.5"/>
-          <circle cx="90" cy="60" r="6" fill="#FF5C8A" stroke="#FFF" stroke-width="2"/>
-          <circle cx="46" cy="36" r="5" fill="#FFF" stroke="#5D4037" stroke-width="2"/>
-          <circle cx="90" cy="24" r="6" fill="#FFF" stroke="#5D4037" stroke-width="2"/>
-          <circle cx="134" cy="36" r="5" fill="#FFF" stroke="#5D4037" stroke-width="2"/>
-          <!-- Floating Hearts -->
-          <circle cx="28" cy="30" r="5" fill="#FFF"/><circle cx="152" cy="84" r="5" fill="#FFF"/>
-        </svg>`,
-      meteor_sundae: `
-        <svg viewBox="0 0 180 112" xmlns="http://www.w3.org/2000/svg">
-          <defs>
-            <linearGradient id="mt-bg" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stop-color="#4A3F7A"/><stop offset="55%" stop-color="#D17BB8"/><stop offset="100%" stop-color="#FFD54F"/>
-            </linearGradient>
-          </defs>
-          <rect width="180" height="112" fill="url(#mt-bg)"/>
-          <!-- Rainbow Comet Tail -->
-          <path d="M10 10 L114 54 L94 84 L10 38 Z" fill="#FF8FAB" opacity="0.65"/>
-          <path d="M16 4 L120 48 L108 66 L10 24 Z" fill="#FFFDE7" opacity="0.7"/>
-          <!-- Cosmic Sundae Meteor -->
-          <g transform="translate(116,64) rotate(-32)">
-            <polygon points="-24,6 24,6 0,40" fill="#FFCC80" stroke="#5D4037" stroke-width="2.6"/>
-            <circle cx="-12" cy="-2" r="14" fill="#FFF0F5" stroke="#5D4037" stroke-width="2.4"/>
-            <circle cx="12" cy="-2" r="14" fill="#A5D6A7" stroke="#5D4037" stroke-width="2.4"/>
-            <circle cx="0" cy="-14" r="15" fill="#FF8FAB" stroke="#5D4037" stroke-width="2.4"/>
-            <circle cx="0" cy="-30" r="7" fill="#FF3D71" stroke="#5D4037" stroke-width="2"/>
-          </g>
-          <!-- Explosion Stars -->
-          <polygon points="154,22 157,29 164,30 159,34 160,41 154,37 148,41 149,34 144,30 151,29" fill="#FFFDE7"/>
-          <polygon points="44,82 47,89 54,90 49,94 50,101 44,97 38,101 39,94 34,90 41,89" fill="#FFD54F"/>
-        </svg>`
-    };
-
-    const SPRITES = {
-      player: `
-        <svg viewBox="0 0 130 130" width="122" height="122">
-          <defs>
-            <linearGradient id="sp-pl-hat" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#FFB3C6"/><stop offset="100%" stop-color="#FB6F92"/></linearGradient>
-            <linearGradient id="sp-pl-cape" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#E3F2FD"/><stop offset="100%" stop-color="#90CAF9"/></linearGradient>
-          </defs>
-          <ellipse cx="64" cy="118" rx="34" ry="7" fill="rgba(93,64,55,0.14)"/>
-          <!-- Hair Back -->
-          <path d="M34 62 Q30 96 42 102 H86 Q98 96 94 62 Z" fill="#FFE0B2" stroke="#5D4037" stroke-width="2.8"/>
-          <!-- Cape & Body -->
-          <path d="M40 84 Q64 76 88 84 L96 112 Q64 120 32 112 Z" fill="url(#sp-pl-cape)" stroke="#5D4037" stroke-width="2.8"/>
-          <path d="M46 86 Q64 96 82 86" fill="none" stroke="#FFF" stroke-width="4" stroke-linecap="round"/>
-          <circle cx="64" cy="96" r="6.5" fill="#FF8FAB" stroke="#5D4037" stroke-width="2"/>
-          <!-- Face -->
-          <circle cx="64" cy="66" r="23" fill="#FFF3E0" stroke="#5D4037" stroke-width="2.8"/>
-          <!-- Bangs -->
-          <path d="M41 62 Q52 44 64 56 Q76 44 87 62 Q76 54 64 60 Q52 54 41 62 Z" fill="#FFE0B2" stroke="#5D4037" stroke-width="2.2"/>
-          <!-- Anime Eyes -->
-          <ellipse cx="54" cy="68" rx="4.2" ry="5.2" fill="#5D4037"/>
-          <ellipse cx="74" cy="68" rx="4.2" ry="5.2" fill="#5D4037"/>
-          <circle cx="52.5" cy="66" r="1.8" fill="#FFF"/><circle cx="72.5" cy="66" r="1.8" fill="#FFF"/>
-          <circle cx="55.5" cy="70" r="1" fill="#FFB3C6"/><circle cx="75.5" cy="70" r="1" fill="#FFB3C6"/>
-          <ellipse cx="47" cy="74" rx="5" ry="2.8" fill="#FF8FAB" opacity="0.65"/>
-          <ellipse cx="81" cy="74" rx="5" ry="2.8" fill="#FF8FAB" opacity="0.65"/>
-          <path d="M60 75 Q64 79 68 75" fill="none" stroke="#5D4037" stroke-width="2.3" stroke-linecap="round"/>
-          <!-- Witch Hat -->
-          <path d="M22 49 Q64 31 106 49 Q64 60 22 49 Z" fill="url(#sp-pl-hat)" stroke="#5D4037" stroke-width="2.8"/>
-          <path d="M38 45 Q60 6 82 18 Q90 26 88 45 Z" fill="url(#sp-pl-hat)" stroke="#5D4037" stroke-width="2.8"/>
-          <polygon points="65,22 68,29 76,29 70,34 72,41 65,37 58,41 60,34 54,29 62,29" fill="#FFFDE7" stroke="#FFB74D" stroke-width="1.8"/>
-          <!-- Star Wand -->
-          <line x1="98" y1="92" x2="112" y2="54" stroke="#8D6E63" stroke-width="4.5" stroke-linecap="round"/>
-          <polygon points="113,40 116,48 125,48 118,53 120,61 113,56 106,61 108,53 101,48 110,48" fill="#FFD54F" stroke="#5D4037" stroke-width="2"/>
-        </svg>`,
-      slime: `
-        <svg viewBox="0 0 130 130" width="116" height="116">
-          <defs>
-            <radialGradient id="sp-sl-body" cx="42%" cy="35%" r="65%"><stop offset="0%" stop-color="#FFE082"/><stop offset="100%" stop-color="#FFA726"/></radialGradient>
-          </defs>
-          <ellipse cx="65" cy="112" rx="40" ry="8" fill="rgba(93,64,55,0.14)"/>
-          <path d="M22 94 Q20 44 65 36 Q110 44 108 94 Q104 112 65 112 Q26 112 22 94 Z" fill="url(#sp-sl-body)" stroke="#5D4037" stroke-width="3"/>
-          <!-- Caramel Glaze -->
-          <path d="M32 54 Q65 34 98 54 Q88 68 78 58 Q65 72 52 58 Q42 68 32 54 Z" fill="#8D4E2A" stroke="#5D4037" stroke-width="2.4"/>
-          <ellipse cx="48" cy="48" rx="10" ry="4" fill="#FFF" opacity="0.55" transform="rotate(-18 48 48)"/>
-          <!-- Face -->
-          <ellipse cx="50" cy="80" rx="5" ry="6" fill="#5D4037"/><ellipse cx="80" cy="80" rx="5" ry="6" fill="#5D4037"/>
-          <circle cx="48.5" cy="78" r="2" fill="#FFF"/><circle cx="78.5" cy="78" r="2" fill="#FFF"/>
-          <ellipse cx="40" cy="89" rx="6" ry="3.2" fill="#FF8FAB" opacity="0.75"/>
-          <ellipse cx="90" cy="89" rx="6" ry="3.2" fill="#FF8FAB" opacity="0.75"/>
-          <path d="M59 87 Q65 93 71 87" fill="none" stroke="#5D4037" stroke-width="2.6" stroke-linecap="round"/>
-        </svg>`,
-      bat: `
-        <svg viewBox="0 0 130 130" width="116" height="116">
-          <defs>
-            <radialGradient id="sp-bt-body" cx="45%" cy="35%" r="60%"><stop offset="0%" stop-color="#A1887F"/><stop offset="100%" stop-color="#6D4C41"/></radialGradient>
-          </defs>
-          <ellipse cx="65" cy="112" rx="28" ry="6" fill="rgba(93,64,55,0.12)"/>
-          <!-- Cookie Wings -->
-          <path d="M10 60 Q28 30 50 56 Q36 74 22 76 Q16 68 10 60 Z" fill="#BCAAA4" stroke="#5D4037" stroke-width="2.8"/>
-          <path d="M120 60 Q102 30 80 56 Q94 74 108 76 Q114 68 120 60 Z" fill="#BCAAA4" stroke="#5D4037" stroke-width="2.8"/>
-          <!-- Body -->
-          <circle cx="65" cy="66" r="27" fill="url(#sp-bt-body)" stroke="#5D4037" stroke-width="3"/>
-          <polygon points="46,44 39,22 57,39" fill="#8D6E63" stroke="#5D4037" stroke-width="2.8"/>
-          <polygon points="84,44 91,22 73,39" fill="#8D6E63" stroke="#5D4037" stroke-width="2.8"/>
-          <!-- Eyes -->
-          <circle cx="55" cy="64" r="5.5" fill="#FFFDE7"/><circle cx="75" cy="64" r="5.5" fill="#FFFDE7"/>
-          <circle cx="55" cy="64" r="2.8" fill="#5D4037"/><circle cx="75" cy="64" r="2.8" fill="#5D4037"/>
-          <circle cx="54" cy="62.5" r="1.2" fill="#FFF"/><circle cx="74" cy="62.5" r="1.2" fill="#FFF"/>
-          <path d="M57 76 L60 82 L63 76 L67 76 L70 82 L73 76" fill="#FFF" stroke="#5D4037" stroke-width="2"/>
-          <circle cx="96" cy="34" r="4" fill="#FFD54F"/>
-        </svg>`,
-      cookie: `
-        <svg viewBox="0 0 130 130" width="118" height="118">
-          <defs>
-            <linearGradient id="sp-ck-body" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#FFF3E0"/><stop offset="100%" stop-color="#FFCC80"/></linearGradient>
-          </defs>
-          <ellipse cx="65" cy="114" rx="36" ry="7" fill="rgba(93,64,55,0.14)"/>
-          <!-- Knight Helmet Crest -->
-          <path d="M54 24 Q65 6 76 24 Z" fill="#64B5F6" stroke="#5D4037" stroke-width="2.5"/>
-          <!-- Pastry Armor Body -->
-          <rect x="28" y="24" width="74" height="84" rx="24" fill="url(#sp-ck-body)" stroke="#5D4037" stroke-width="3"/>
-          <rect x="28" y="48" width="74" height="10" fill="#FFB74D" stroke="#5D4037" stroke-width="2"/>
-          <!-- Determined Eyes -->
-          <circle cx="50" cy="39" r="4.2" fill="#5D4037"/><circle cx="80" cy="39" r="4.2" fill="#5D4037"/>
-          <circle cx="49" cy="37.5" r="1.5" fill="#FFF"/><circle cx="79" cy="37.5" r="1.5" fill="#FFF"/>
-          <path d="M42 32 L54 35" stroke="#5D4037" stroke-width="2.6" stroke-linecap="round"/>
-          <path d="M88 32 L76 35" stroke="#5D4037" stroke-width="2.6" stroke-linecap="round"/>
-          <!-- Icing Shield Emblem -->
-          <path d="M52 68 H78 V84 C78 94 65 100 65 100 C65 100 52 94 52 84 Z" fill="#64B5F6" stroke="#5D4037" stroke-width="2.6"/>
-          <polygon points="65,74 68,80 74,81 69,85 70,91 65,88 60,91 61,85 56,81 62,80" fill="#FFFDE7"/>
-          <circle cx="40" cy="76" r="4" fill="#8D6E63"/><circle cx="90" cy="80" r="4" fill="#8D6E63"/>
-        </svg>`,
-      boss_pudding: `
-        <svg viewBox="0 0 130 130" width="126" height="126">
-          <defs>
-            <linearGradient id="sp-bs-body" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#FFF9C4"/><stop offset="100%" stop-color="#FFD54F"/></linearGradient>
-            <linearGradient id="sp-bs-glaze" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#CE93D8"/><stop offset="100%" stop-color="#7B1FA2"/></linearGradient>
-          </defs>
-          <!-- Magic Aura -->
-          <ellipse cx="65" cy="112" rx="46" ry="9" fill="rgba(171,71,188,0.25)"/>
-          <circle cx="22" cy="46" r="6" fill="#CE93D8" opacity="0.65"/><circle cx="110" cy="40" r="7" fill="#CE93D8" opacity="0.65"/>
-          <!-- Crown -->
-          <polygon points="44,32 50,12 65,24 80,12 86,32" fill="#FFD54F" stroke="#5D4037" stroke-width="2.8" stroke-linejoin="round"/>
-          <circle cx="65" cy="24" r="3.5" fill="#FF5C8A"/>
-          <!-- Pudding Body -->
-          <path d="M22 102 L34 38 Q65 26 96 38 L108 102 Q65 116 22 102 Z" fill="url(#sp-bs-body)" stroke="#5D4037" stroke-width="3"/>
-          <!-- Blackcurrant Glaze -->
-          <path d="M32 42 Q65 24 98 42 L100 58 Q88 68 78 56 Q65 72 52 56 Q42 68 30 58 Z" fill="url(#sp-bs-glaze)" stroke="#5D4037" stroke-width="2.8"/>
-          <ellipse cx="52" cy="42" rx="11" ry="4" fill="#FFF" opacity="0.45" transform="rotate(-14 52 42)"/>
-          <!-- Playful Wicked Face -->
-          <ellipse cx="50" cy="76" rx="5" ry="6" fill="#5D4037"/><ellipse cx="80" cy="76" rx="5" ry="6" fill="#5D4037"/>
-          <circle cx="48.5" cy="74" r="2" fill="#FFF"/><circle cx="78.5" cy="74" r="2" fill="#FFF"/>
-          <path d="M54 88 Q65 98 76 88" fill="none" stroke="#5D4037" stroke-width="3" stroke-linecap="round"/>
-          <ellipse cx="38" cy="83" rx="6" ry="3.2" fill="#FF8FAB" opacity="0.85"/>
-          <ellipse cx="92" cy="83" rx="6" ry="3.2" fill="#FF8FAB" opacity="0.85"/>
-        </svg>`
-    };
-
-    // =========================================================================
-    // 5. Encounters (4-Stage Mini-Adventure)
-    // =========================================================================
-    const STAGES = [
-      {
-        label: '⚔️ 第 1 關・普通戰', type: 'battle', gold: 25,
-        enemies: [
-          {
-            name: '焦糖史萊姆', sprite: 'slime', maxHp: 26,
-            pattern: [
-              { type: 'atk', val: 7, label: '⚔️ 衝撞 7' },
-              { type: 'debuff', atk: 5, status: 'weak', amt: 1, label: '⚔️ 5 + 軟綿綿' }
-            ]
-          },
-          {
-            name: '苦可可蝙蝠', sprite: 'bat', maxHp: 22,
-            pattern: [
-              { type: 'atk', val: 6, label: '⚔️ 音波 6' },
-              { type: 'def_atk', blk: 6, val: 4, label: '🛡️ 6 + ⚔️ 4' }
-            ]
-          }
+    const ENEMIES_DB = {
+      slime: {
+        name: '焦糖史萊姆', sprite: 'slime', icon: '🍮', maxHp: 26,
+        pattern: [
+          { type: 'atk', val: 7, label: '⚔️ 衝撞 7' },
+          { type: 'debuff', atk: 5, status: 'weak', amt: 1, label: '⚔️ 5 + 軟綿綿' }
         ]
       },
-      { label: '🔥 第 2 關・營火休憩', type: 'campfire' },
-      {
-        label: '⭐ 第 3 關・菁英戰', type: 'battle', gold: 45,
-        enemies: [
-          {
-            name: '酥皮鎧甲餅乾', sprite: 'cookie', maxHp: 52,
-            pattern: [
-              { type: 'buff', blk: 10, str: 2, label: '🛡️ 10 + 強化' },
-              { type: 'atk', val: 14, label: '⚔️ 重錘 14' },
-              { type: 'multi_atk', val: 5, times: 2, label: '⚔️ 連打 5×2' }
-            ]
-          }
+      bat: {
+        name: '苦可可蝙蝠', sprite: 'bat', icon: '🦇', maxHp: 22,
+        pattern: [
+          { type: 'atk', val: 6, label: '⚔️ 音波 6' },
+          { type: 'def_atk', blk: 6, val: 4, label: '🛡️ 6 + ⚔️ 4' }
         ]
       },
-      {
-        label: '👑 第 4 關・章節 Boss', type: 'battle', gold: 100, isBoss: true,
-        enemies: [
-          {
-            name: '黑醋栗魔女布丁', sprite: 'boss_pudding', maxHp: 95,
-            pattern: [
-              { type: 'debuff_def', blk: 10, status: 'weak', amt: 2, label: '🛡️ 10 + 軟綿綿×2' },
-              { type: 'multi_atk', val: 8, times: 2, label: '⚔️ 風暴 8×2' },
-              { type: 'buff', blk: 6, str: 3, label: '✨ 甜笑蓄力 (+3攻)' },
-              { type: 'atk', val: 20, label: '💥 黑霧大爆發 20' }
-            ]
-          }
+      mochi_ghost: {
+        name: '抹茶麻糬幽靈', sprite: 'mochi_ghost', icon: '👻', maxHp: 30,
+        pattern: [
+          { type: 'debuff_def', blk: 8, status: 'vulnerable', amt: 1, label: '🛡️ 8 + 糖霜' },
+          { type: 'atk', val: 9, label: '⚔️ 抹茶衝擊 9' }
+        ]
+      },
+      cookie: {
+        name: '酥皮鎧甲餅乾', sprite: 'cookie', icon: '🍪', maxHp: 54,
+        pattern: [
+          { type: 'buff', blk: 10, str: 2, label: '🛡️ 10 + 強化' },
+          { type: 'atk', val: 14, label: '⚔️ 重錘 14' },
+          { type: 'multi_atk', val: 5, times: 2, label: '⚔️ 連打 5×2' }
+        ]
+      },
+      tart_knight: {
+        name: '草莓塔騎士', sprite: 'tart_knight', icon: '🍓', maxHp: 58,
+        pattern: [
+          { type: 'multi_atk', val: 6, times: 2, label: '⚔️ 雙槍 6×2' },
+          { type: 'buff', blk: 12, str: 2, label: '🛡️ 12 + 蓄力' },
+          { type: 'atk', val: 16, label: '💥 鮮奶油突刺 16' }
+        ]
+      },
+      boss_pudding: {
+        name: '黑醋栗魔女布丁', sprite: 'boss_pudding', icon: '👑', maxHp: 105,
+        pattern: [
+          { type: 'debuff_def', blk: 10, status: 'weak', amt: 2, label: '🛡️ 10 + 軟綿綿×2' },
+          { type: 'multi_atk', val: 8, times: 2, label: '⚔️ 風暴 8×2' },
+          { type: 'buff', blk: 6, str: 3, label: '✨ 甜笑蓄力 (+3攻)' },
+          { type: 'atk', val: 20, label: '💥 黑霧大爆發 20' }
+        ]
+      },
+      star_jelly: {
+        name: '星雲果凍水母', sprite: 'star_jelly', icon: '🪼', maxHp: 38,
+        pattern: [
+          { type: 'debuff', atk: 8, status: 'vulnerable', amt: 1, label: '⚔️ 8 + 糖霜' },
+          { type: 'def_atk', blk: 10, val: 6, label: '🛡️ 10 + ⚔️ 6' }
+        ]
+      },
+      waffle_golem: {
+        name: '鬆餅巨像守衛', sprite: 'waffle_golem', icon: '🧇', maxHp: 68,
+        pattern: [
+          { type: 'buff', blk: 14, str: 2, label: '🛡️ 14 + 楓糖強化' },
+          { type: 'atk', val: 18, label: '💥 鬆餅重壓 18' },
+          { type: 'multi_atk', val: 7, times: 2, label: '⚔️ 雙拳 7×2' }
+        ]
+      },
+      boss_queen: {
+        name: '銀河糖霜女皇', sprite: 'boss_queen', icon: '🌌', maxHp: 145,
+        pattern: [
+          { type: 'debuff_def', blk: 14, status: 'vulnerable', amt: 2, label: '🛡️ 14 + 糖霜×2' },
+          { type: 'multi_atk', val: 9, times: 2, label: '🌠 流星雨 9×2' },
+          { type: 'buff', blk: 10, str: 3, label: '👑 女皇威壓 (+3攻)' },
+          { type: 'atk', val: 25, label: '💥 銀河終極爆裂 25' }
         ]
       }
-    ];
+    };
+
+    const NORMAL_PACKS_CH1 = [['slime', 'bat'], ['mochi_ghost', 'bat'], ['slime', 'mochi_ghost']];
+    const ELITE_PACKS_CH1  = [['cookie'], ['tart_knight']];
+    const NORMAL_PACKS_CH2 = [['star_jelly', 'mochi_ghost'], ['star_jelly', 'star_jelly'], ['star_jelly', 'bat']];
+    const ELITE_PACKS_CH2  = [['waffle_golem'], ['tart_knight', 'bat']];
+
+    function createAdventureMap(chapter = 1) {
+      const bossLabel = chapter === 2 ? '銀河糖霜女皇' : '黑醋栗魔女布丁';
+      return [
+        [{ id: 'L1_0', layer: 0, type: 'battle',   label: '普通戰',   icon: '⚔️', next: ['L2_0', 'L2_1'] }],
+        [
+          { id: 'L2_0', layer: 1, type: 'battle',  label: '普通戰',   icon: '⚔️', next: ['L3_0', 'L3_1'] },
+          { id: 'L2_1', layer: 1, type: 'event',   label: '奇遇事件', icon: '❓', next: ['L3_1', 'L3_2'] }
+        ],
+        [
+          { id: 'L3_0', layer: 2, type: 'shop',    label: '糖果商店', icon: '🍬', next: ['L4_0'] },
+          { id: 'L3_1', layer: 2, type: 'battle',  label: '普通戰',   icon: '⚔️', next: ['L4_0', 'L4_1'] },
+          { id: 'L3_2', layer: 2, type: 'shop',    label: '糖果商店', icon: '🍬', next: ['L4_1'] }
+        ],
+        [
+          { id: 'L4_0', layer: 3, type: 'elite',   label: '菁英戰',   icon: '⭐', next: ['L5_0', 'L5_1'] },
+          { id: 'L4_1', layer: 3, type: 'campfire',label: '營火休憩', icon: '🔥', next: ['L5_1'] }
+        ],
+        [
+          { id: 'L5_0', layer: 4, type: 'battle',  label: '普通戰',   icon: '⚔️', next: ['L6_0'] },
+          { id: 'L5_1', layer: 4, type: 'shop',    label: '糖果商店', icon: '🍬', next: ['L6_0', 'L6_1'] }
+        ],
+        [
+          { id: 'L6_0', layer: 5, type: 'elite',   label: '菁英戰',   icon: '⭐', next: ['L7_0'] },
+          { id: 'L6_1', layer: 5, type: 'event',   label: '奇遇事件', icon: '❓', next: ['L7_0'] }
+        ],
+        [{ id: 'L7_0', layer: 6, type: 'campfire', label: 'Boss 前營火', icon: '🔥', next: ['L8_0'] }],
+        [{ id: 'L8_0', layer: 7, type: 'boss',     label: bossLabel, icon: '👑', next: [] }]
+      ];
+    }
+
+    function findNode(map, id) {
+      for (const row of map) {
+        const n = row.find(x => x.id === id);
+        if (n) return n;
+      }
+      return null;
+    }
 
     // =========================================================================
-    // 6. Game State (Strict Single-Zone Invariant)
+    // 6. Run State + localStorage Auto-Save
     // =========================================================================
+    const SAVE_KEY = 'starcandy_save_v2';
     let nextUid = 1;
     let state = null;
 
@@ -1531,52 +1773,186 @@
       return { uid: nextUid++, cardId, upgraded };
     }
 
-    function createStarterDeck() {
-      return [
-        makeCard('star_bonk'), makeCard('star_bonk'), makeCard('star_bonk'), makeCard('star_bonk'),
-        makeCard('mallow_shield'), makeCard('mallow_shield'), makeCard('mallow_shield'), makeCard('mallow_shield'),
-        makeCard('berry_double'), makeCard('sweet_wish')
-      ];
+    function createStarterDeck(heroId = 'witch') {
+      const hero = HEROES_DB[heroId] || HEROES_DB.witch;
+      return hero.starterDeck.map(id => makeCard(id));
     }
 
-    function initRun() {
+    function saveRun() {
+      if (!state) return;
+      const payload = {
+        seed: state.seed,
+        heroId: state.heroId || 'witch',
+        chapter: state.chapter || 1,
+        difficulty: state.difficulty || 1,
+        map: state.map,
+        currentNodeId: state.currentNodeId,
+        visitedIds: state.visitedIds,
+        gold: state.gold,
+        relics: state.relics,
+        usedEvents: state.usedEvents,
+        masterDeck: state.masterDeck,
+        hp: state.player.hp,
+        maxHp: state.player.maxHp,
+        nextUid
+      };
+      try { localStorage.setItem(SAVE_KEY, JSON.stringify(payload)); } catch (e) {}
+    }
+
+    function loadRun() {
+      try {
+        const raw = localStorage.getItem(SAVE_KEY);
+        if (!raw) return false;
+        const d = JSON.parse(raw);
+        if (!d || !d.map || !d.masterDeck) return false;
+        nextUid = d.nextUid || 100;
+        state = {
+          seed: d.seed,
+          heroId: d.heroId || 'witch',
+          chapter: d.chapter || 1,
+          difficulty: d.difficulty || 1,
+          rng: createRng(d.seed + (d.visitedIds ? d.visitedIds.length * 7919 : 0)),
+          view: 'map',
+          map: d.map,
+          currentNodeId: d.currentNodeId,
+          visitedIds: d.visitedIds || [],
+          gold: d.gold ?? 40,
+          relics: d.relics || [],
+          usedEvents: d.usedEvents || [],
+          masterDeck: d.masterDeck,
+          player: {
+            hp: d.hp ?? 60, maxHp: d.maxHp ?? 60, block: 0, energy: 3, maxEnergy: 3,
+            sweetness: 0, weak: 0, vulnerable: 0,
+            retainHalfBlock: false, bakerBlock: 0, macaronBlock: 0, supernovaCount: 0,
+            skillPlayedThisTurn: false, cardsPlayedThisTurn: 0, cardsPlayedCounter: 0
+          },
+          zones: { deck: [], hand: [], discard: [], exhaust: [] },
+          enemies: [],
+          currentBattleKind: 'battle',
+          turnNumber: 0,
+          phase: 'idle',
+          selectedCardUid: null
+        };
+        return true;
+      } catch (e) { return false; }
+    }
+
+    function initNewRun(difficulty = 1, heroId = 'witch') {
+      try { localStorage.removeItem(SAVE_KEY); } catch (e) {}
+      nextUid = 1;
+      const hero = HEROES_DB[heroId] || HEROES_DB.witch;
       const seed = Date.now() & 0xFFFFFFFF;
       state = {
+        seed,
+        heroId: hero.id,
+        chapter: 1,
+        difficulty,
         rng: createRng(seed),
-        stageIdx: 0,
-        gold: 0,
-        masterDeck: createStarterDeck(),
+        view: 'map',
+        map: createAdventureMap(1),
+        currentNodeId: null,
+        visitedIds: [],
+        gold: 45,
+        relics: [...hero.startRelics],
+        usedEvents: [],
+        masterDeck: createStarterDeck(hero.id),
         player: {
-          hp: 60, maxHp: 60, block: 0, energy: 3, maxEnergy: 3,
+          hp: hero.maxHp, maxHp: hero.maxHp, block: 0, energy: 3, maxEnergy: 3,
           sweetness: 0, weak: 0, vulnerable: 0,
-          retainHalfBlock: false, bakerBlock: 0, cardsPlayedThisTurn: 0, cardsPlayedCounter: 0
+          retainHalfBlock: false, bakerBlock: 0, macaronBlock: 0, supernovaCount: 0,
+          skillPlayedThisTurn: false, cardsPlayedThisTurn: 0, cardsPlayedCounter: 0
         },
         zones: { deck: [], hand: [], discard: [], exhaust: [] },
         enemies: [],
-        phase: 'idle', // 'turn_start' | 'main' | 'enemy_turn' | 'victory' | 'gameover'
+        currentBattleKind: 'battle',
+        turnNumber: 0,
+        phase: 'idle',
         selectedCardUid: null
       };
       closeModal();
-      enterStage(0);
+      saveRun();
+      showMapView();
+    }
+
+    function advanceToChapter2() {
+      state.chapter = 2;
+      state.map = createAdventureMap(2);
+      state.currentNodeId = null;
+      state.visitedIds = [];
+      state.player.hp = Math.min(state.player.maxHp, state.player.hp + 25);
+      closeModal();
+      saveRun();
+      showMapView();
+    }
+
+    function hasRelic(id) { return state.relics.includes(id); }
+
+    function grantRandomRelic() {
+      const unowned = Object.keys(RELIC_DB).filter(id => !state.relics.includes(id));
+      if (unowned.length === 0) return null;
+      const pick = unowned[Math.floor(state.rng() * unowned.length)];
+      state.relics.push(pick);
+      return RELIC_DB[pick];
     }
 
     // =========================================================================
-    // 7. Stage & Battle Lifecycle
+    // 7. Map Navigation & Node Entry
     // =========================================================================
-    function enterStage(idx) {
-      state.stageIdx = idx;
-      const stage = STAGES[idx];
-      if (stage.type === 'campfire') {
+    function showMapView() {
+      state.view = 'map';
+      state.phase = 'idle';
+      document.getElementById('map-view').classList.remove('hidden');
+      document.getElementById('battle-view').classList.add('hidden');
+      saveRun();
+      renderAll();
+      requestAnimationFrame(drawMapLines);
+    }
+
+    function showBattleView() {
+      state.view = 'battle';
+      document.getElementById('map-view').classList.add('hidden');
+      document.getElementById('battle-view').classList.remove('hidden');
+      renderAll();
+    }
+
+    function isNodeSelectable(node) {
+      if (!state.currentNodeId) return node.layer === 0;
+      const cur = findNode(state.map, state.currentNodeId);
+      return cur && cur.next.includes(node.id);
+    }
+
+    function enterMapNode(nodeId) {
+      const node = findNode(state.map, nodeId);
+      if (!node || !isNodeSelectable(node)) return;
+      state.currentNodeId = node.id;
+      if (!state.visitedIds.includes(node.id)) state.visitedIds.push(node.id);
+      saveRun();
+
+      if (node.type === 'battle' || node.type === 'elite' || node.type === 'boss') {
+        startBattle(node);
+      } else if (node.type === 'campfire') {
         renderAll();
         openCampfireModal();
-        return;
+      } else if (node.type === 'shop') {
+        renderAll();
+        openShopModal();
+      } else if (node.type === 'event') {
+        renderAll();
+        openEventModal();
       }
+    }
 
-      // Reset battle-only player state
+    // =========================================================================
+    // 8. Battle Lifecycle + Relic Hooks
+    // =========================================================================
+    function startBattle(node) {
+      state.currentBattleKind = node.type;
+      state.turnNumber = 0;
+
       const p = state.player;
       p.block = 0; p.sweetness = 0; p.weak = 0; p.vulnerable = 0;
-      p.retainHalfBlock = false; p.bakerBlock = 0;
-      p.cardsPlayedThisTurn = 0; p.cardsPlayedCounter = 0;
+      p.retainHalfBlock = false; p.bakerBlock = 0; p.macaronBlock = 0; p.supernovaCount = 0;
+      p.skillPlayedThisTurn = false; p.cardsPlayedThisTurn = 0; p.cardsPlayedCounter = 0;
 
       // Clone masterDeck into deck zone
       state.zones.deck = state.masterDeck.map(c => ({ ...c }));
@@ -1586,29 +1962,55 @@
       state.zones.exhaust = [];
       state.selectedCardUid = null;
 
-      // Spawn enemies
-      state.enemies = stage.enemies.map((e, i) => ({
-        id: i, name: e.name, sprite: e.sprite,
-        hp: e.maxHp, maxHp: e.maxHp, block: 0,
-        strength: 0, vulnerable: 0, weak: 0,
-        pattern: e.pattern, turnIdx: 0
-      }));
+      // Pick enemies by chapter
+      const ch = state.chapter || 1;
+      const nPacks = ch === 2 ? NORMAL_PACKS_CH2 : NORMAL_PACKS_CH1;
+      const ePacks = ch === 2 ? ELITE_PACKS_CH2 : ELITE_PACKS_CH1;
+      let pack;
+      if (node.type === 'boss') pack = [ch === 2 ? 'boss_queen' : 'boss_pudding'];
+      else if (node.type === 'elite') pack = ePacks[Math.floor(state.rng() * ePacks.length)];
+      else pack = nPacks[Math.floor(state.rng() * nPacks.length)];
 
-      setBanner(`✨ ${stage.label} 開始！觀察敵人頭頂意圖並出牌吧！`);
+      const diff = state.difficulty || 1;
+      const hpMult = 1 + (diff - 1) * 0.2;
+      state.enemies = pack.map((key, i) => {
+        const tmpl = ENEMIES_DB[key];
+        const scaledHp = Math.round(tmpl.maxHp * hpMult);
+        return {
+          id: i, name: tmpl.name, sprite: tmpl.sprite, icon: tmpl.icon,
+          hp: scaledHp, maxHp: scaledHp, block: 0,
+          strength: diff - 1, vulnerable: 0, weak: 0,
+          pattern: tmpl.pattern, turnIdx: 0
+        };
+      });
+
+      // Start-of-battle relics
+      if (hasRelic('bell')) p.block += 6;
+
+      showBattleView();
+      setBanner(`✨ ${node.icon} ${node.label} 開始！觀察敵人頭頂意圖並出牌吧！`);
       startPlayerTurn();
     }
 
     function startPlayerTurn() {
       state.phase = 'turn_start';
+      state.turnNumber++;
       const p = state.player;
-      p.energy = p.maxEnergy;
-      p.block = p.retainHalfBlock ? Math.floor(p.block / 2) : 0;
-      p.retainHalfBlock = false;
-      p.sweetness = 0;
+      p.energy = p.maxEnergy + (state.turnNumber === 1 && hasRelic('pocket_watch') ? 1 : 0) + (p.supernovaCount || 0);
+
+      if (state.turnNumber > 1) {
+        p.block = p.retainHalfBlock ? Math.floor(p.block / 2) : 0;
+        p.retainHalfBlock = false;
+      }
+      if (p.macaronBlock > 0) p.block += p.macaronBlock;
+
+      p.sweetness = ((state.turnNumber === 1 && hasRelic('lollipop')) ? 2 : 0) + (p.supernovaCount || 0) * 2;
       p.cardsPlayedThisTurn = 0;
+      p.skillPlayedThisTurn = false;
       state.selectedCardUid = null;
 
-      drawCards(5);
+      const drawCnt = 5 + (state.turnNumber === 1 && hasRelic('ribbon') ? 2 : 0);
+      drawCards(drawCnt);
       state.phase = 'main';
       renderAll();
     }
@@ -1628,7 +2030,7 @@
     }
 
     // =========================================================================
-    // 8. Atomic Card Play & Unified Effect Interpreter
+    // 9. Atomic Card Play & Unified Effect Interpreter
     // =========================================================================
     function calcDamage(baseAmt, attacker, defender) {
       let dmg = baseAmt + (attacker.sweetness || 0) + (attacker.strength || 0);
@@ -1648,8 +2050,10 @@
         target.hp = Math.max(0, target.hp - remaining);
         spawnFloat(targetElId, `-${remaining}`, 'fx-dmg');
         triggerHitShake(targetElId);
+        if (remaining >= 14) FX.shakeArena();
       } else {
         spawnFloat(targetElId, `🛡️ 格擋`, 'fx-blk');
+        FX.burstEl(targetElId, ['#64B5F6', '#B3E5FC', '#FFFFFF'], 12, 'bubble');
       }
     }
 
@@ -1662,15 +2066,12 @@
         setBanner('⚡ 星糖能量不足喔！可以按「結束回合」回復能量。');
         return;
       }
-
-      // Toggle deselect if clicking already selected card
       if (state.selectedCardUid === uid) {
         state.selectedCardUid = null;
         setBanner('🌸 已取消選取卡片。');
         renderAll();
         return;
       }
-
       const aliveEnemies = state.enemies.filter(e => e.hp > 0);
       if (spec.target === 'enemy' && aliveEnemies.length > 1) {
         state.selectedCardUid = uid;
@@ -1678,9 +2079,7 @@
         renderAll();
         return;
       }
-
-      const defaultTarget = spec.target === 'enemy' ? aliveEnemies[0] : null;
-      playCard(card, defaultTarget);
+      playCard(card, spec.target === 'enemy' ? aliveEnemies[0] : null);
     }
 
     function handleEnemyClick(enemyId) {
@@ -1694,54 +2093,65 @@
     function playCard(card, targetEnemy) {
       const spec = getCardSpec(card);
       const p = state.player;
-      // Validate atomically
       if (p.energy < spec.cost) return;
       if (spec.target === 'enemy' && (!targetEnemy || targetEnemy.hp <= 0)) return;
 
-      // Commit cost & move zone (strict single-zone invariant)
       p.energy -= spec.cost;
       state.selectedCardUid = null;
       const idx = state.zones.hand.findIndex(c => c.uid === card.uid);
       if (idx === -1) return;
       state.zones.hand.splice(idx, 1);
 
-      if (spec.type === 'power' || spec.exhaust) {
-        state.zones.exhaust.push(card);
+      if (spec.type === 'power' || spec.exhaust) state.zones.exhaust.push(card);
+      else state.zones.discard.push(card);
+
+      if (spec.type === 'attack') {
+        Sound.playAttack();
+        if (targetEnemy) FX.fireProjectile('player-unit', `enemy-${targetEnemy.id}`, '#FF8FAB');
+        else state.enemies.forEach(en => { if (en.hp > 0) FX.fireProjectile('player-unit', `enemy-${en.id}`, '#FFB74D'); });
+      } else if (spec.type === 'defense') {
+        Sound.playShield();
+        FX.burstEl('player-unit', ['#64B5F6', '#BBDEFB', '#FFFFFF'], 16, 'bubble');
+      } else if (spec.type === 'power') {
+        Sound.playPower();
+        FX.burstEl('player-unit', ['#FFD54F', '#FF8FAB', '#FFFDE7'], 24, 'star');
       } else {
-        state.zones.discard.push(card);
+        Sound.playSkill();
+        FX.burstEl('player-unit', ['#81C784', '#FFD54F', '#FFFFFF'], 14, 'star');
       }
+      Stats.data.cardsPlayed++;
+      Stats.save();
 
-      // Play SFX by card type
-      if (spec.type === 'attack') Sound.playAttack();
-      else if (spec.type === 'defense') Sound.playShield();
-      else if (spec.type === 'power') Sound.playPower();
-      else Sound.playSkill();
-
-      // Interpret effects in order
       for (const fx of spec.effects) {
         if (fx.op === 'damage') {
           const times = fx.times || 1;
           for (let t = 0; t < times; t++) {
             if (targetEnemy.hp <= 0) break;
-            const d = calcDamage(fx.amount, p, targetEnemy);
-            applyDamage(targetEnemy, d, `enemy-${targetEnemy.id}`);
+            applyDamage(targetEnemy, calcDamage(fx.amount, p, targetEnemy), `enemy-${targetEnemy.id}`);
           }
+        } else if (fx.op === 'damage_all') {
+          state.enemies.forEach(en => {
+            if (en.hp > 0) applyDamage(en, calcDamage(fx.amount, p, en), `enemy-${en.id}`);
+          });
         } else if (fx.op === 'damage_equal_block') {
-          const d = calcDamage(p.block, p, targetEnemy);
-          applyDamage(targetEnemy, d, `enemy-${targetEnemy.id}`);
+          applyDamage(targetEnemy, calcDamage(p.block, p, targetEnemy), `enemy-${targetEnemy.id}`);
         } else if (fx.op === 'damage_all_combo') {
           const raw = fx.base + p.cardsPlayedThisTurn * fx.perCard;
           state.enemies.forEach(en => {
-            if (en.hp > 0) {
-              const d = calcDamage(raw, p, en);
-              applyDamage(en, d, `enemy-${en.id}`);
-            }
+            if (en.hp > 0) applyDamage(en, calcDamage(raw, p, en), `enemy-${en.id}`);
           });
         } else if (fx.op === 'block') {
           p.block += fx.amount;
           spawnFloat('player-unit', `+${fx.amount} 🛡️`, 'fx-blk');
         } else if (fx.op === 'draw') {
           drawCards(fx.amount);
+        } else if (fx.op === 'draw_per_sweetness') {
+          const n = Math.min(fx.cap, p.sweetness);
+          if (n > 0) drawCards(n);
+        } else if (fx.op === 'heal') {
+          const healed = Math.min(p.maxHp - p.hp, fx.amount);
+          p.hp += healed;
+          if (healed > 0) spawnFloat('player-unit', `+${healed} ❤️`, 'fx-heal');
         } else if (fx.op === 'energy') {
           p.energy += fx.amount;
           spawnFloat('player-unit', `+${fx.amount} ⚡`, 'fx-buff');
@@ -1750,13 +2160,12 @@
           spawnFloat('player-unit', `甜度 +${fx.amount}`, 'fx-buff');
         } else if (fx.op === 'status_enemy') {
           targetEnemy[fx.status] = (targetEnemy[fx.status] || 0) + fx.amount;
-          const nm = fx.status === 'vulnerable' ? '糖霜' : '軟綿綿';
-          spawnFloat(`enemy-${targetEnemy.id}`, `${nm} +${fx.amount}`, 'fx-buff');
+          spawnFloat(`enemy-${targetEnemy.id}`, `${fx.status === 'vulnerable' ? '糖霜' : '軟綿綿'} +${fx.amount}`, 'fx-buff');
         } else if (fx.op === 'status_all_enemies') {
           state.enemies.forEach(en => {
             if (en.hp > 0) {
               en[fx.status] = (en[fx.status] || 0) + fx.amount;
-              spawnFloat(`enemy-${en.id}`, `糖霜 +${fx.amount}`, 'fx-buff');
+              spawnFloat(`enemy-${en.id}`, `${fx.status === 'vulnerable' ? '糖霜' : '軟綿綿'} +${fx.amount}`, 'fx-buff');
             }
           });
         } else if (fx.op === 'retain_half_block') {
@@ -1764,10 +2173,27 @@
         } else if (fx.op === 'power_baker') {
           p.bakerBlock += fx.amount;
           spawnFloat('player-unit', `👑 加護啟動`, 'fx-buff');
+        } else if (fx.op === 'power_macaron') {
+          p.macaronBlock += fx.amount;
+          spawnFloat('player-unit', `🏰 高塔啟動`, 'fx-buff');
+        } else if (fx.op === 'damage_double_if_vuln') {
+          const hits = targetEnemy.vulnerable > 0 ? 2 : 1;
+          for (let h = 0; h < hits; h++) {
+            if (targetEnemy.hp <= 0) break;
+            applyDamage(targetEnemy, calcDamage(fx.amount, p, targetEnemy), `enemy-${targetEnemy.id}`);
+          }
+        } else if (fx.op === 'power_supernova') {
+          p.supernovaCount = (p.supernovaCount || 0) + 1;
+          spawnFloat('player-unit', `🎂 超新星覺醒`, 'fx-buff');
         }
       }
 
-      // Passive trigger: Baker's Blessing (every 3 cards played -> gain block)
+      if (spec.type === 'skill' && !p.skillPlayedThisTurn && hasRelic('flask')) {
+        p.skillPlayedThisTurn = true;
+        p.sweetness += 1;
+        spawnFloat('player-unit', `🧪 甜度 +1`, 'fx-buff');
+      }
+
       p.cardsPlayedThisTurn++;
       p.cardsPlayedCounter++;
       if (p.bakerBlock > 0 && p.cardsPlayedCounter % 3 === 0) {
@@ -1781,18 +2207,15 @@
     }
 
     // =========================================================================
-    // 9. End Turn & Enemy AI Phase
+    // 10. End Turn & Enemy AI
     // =========================================================================
     function endPlayerTurn() {
       if (state.phase !== 'main') return;
       state.phase = 'enemy_turn';
       state.selectedCardUid = null;
-
-      // Discard remaining hand
       state.zones.discard.push(...state.zones.hand);
       state.zones.hand.length = 0;
 
-      // Decrement player debuffs
       if (state.player.weak > 0) state.player.weak--;
       if (state.player.vulnerable > 0) state.player.vulnerable--;
 
@@ -1809,31 +2232,27 @@
 
           if (act.type === 'atk') {
             Sound.playHit();
-            const d = calcDamage(act.val, en, state.player);
-            applyDamage(state.player, d, 'player-unit');
+            applyDamage(state.player, calcDamage(act.val, en, state.player), 'player-unit');
           } else if (act.type === 'multi_atk') {
             for (let t = 0; t < act.times; t++) {
               Sound.playHit();
-              const d = calcDamage(act.val, en, state.player);
-              applyDamage(state.player, d, 'player-unit');
+              applyDamage(state.player, calcDamage(act.val, en, state.player), 'player-unit');
             }
           } else if (act.type === 'def_atk') {
             en.block += act.blk;
             spawnFloat(`enemy-${en.id}`, `+${act.blk} 🛡️`, 'fx-blk');
             Sound.playHit();
-            const d = calcDamage(act.val, en, state.player);
-            applyDamage(state.player, d, 'player-unit');
+            applyDamage(state.player, calcDamage(act.val, en, state.player), 'player-unit');
           } else if (act.type === 'debuff') {
             Sound.playHit();
-            const d = calcDamage(act.atk, en, state.player);
-            applyDamage(state.player, d, 'player-unit');
+            applyDamage(state.player, calcDamage(act.atk, en, state.player), 'player-unit');
             state.player[act.status] += act.amt;
-            spawnFloat('player-unit', `軟綿綿 +${act.amt}`, 'fx-buff');
+            spawnFloat('player-unit', `${act.status === 'vulnerable' ? '糖霜' : '軟綿綿'} +${act.amt}`, 'fx-buff');
           } else if (act.type === 'debuff_def') {
             en.block += act.blk;
             spawnFloat(`enemy-${en.id}`, `+${act.blk} 🛡️`, 'fx-blk');
             state.player[act.status] += act.amt;
-            spawnFloat('player-unit', `軟綿綿 +${act.amt}`, 'fx-buff');
+            spawnFloat('player-unit', `${act.status === 'vulnerable' ? '糖霜' : '軟綿綿'} +${act.amt}`, 'fx-buff');
           } else if (act.type === 'buff') {
             if (act.blk) en.block += act.blk;
             if (act.str) en.strength += act.str;
@@ -1846,6 +2265,7 @@
 
           if (state.player.hp <= 0) {
             state.phase = 'gameover';
+            try { localStorage.removeItem(SAVE_KEY); } catch (e) {}
             openGameOverModal();
           } else if (idx === alive.length - 1) {
             setTimeout(() => {
@@ -1860,25 +2280,58 @@
     }
 
     function checkBattleOutcome() {
-      const allDead = state.enemies.every(e => e.hp <= 0);
-      if (!allDead) return;
+      if (!state.enemies.every(e => e.hp <= 0)) return;
       state.phase = 'victory';
       Sound.playWin();
-      const stage = STAGES[state.stageIdx];
-      state.gold += stage.gold || 0;
+      Stats.data.enemiesDefeated += state.enemies.length;
+      if (state.currentBattleKind === 'boss') {
+        FX.confetti(110);
+        if ((state.chapter || 1) === 2) {
+          Stats.data.wins++;
+          const diff = state.difficulty || 1;
+          const score = Math.round((state.player.hp * 15 + state.gold * 4 + state.relics.length * 140 + 1200) * (1 + (diff - 1) * 0.5));
+          if (score > Stats.data.bestScore) Stats.data.bestScore = score;
+          if (diff >= Stats.data.unlockedDiff && Stats.data.unlockedDiff < 3) Stats.data.unlockedDiff = diff + 1;
+          state.lastVictoryScore = score;
+        }
+      } else {
+        FX.confetti(40);
+      }
+      Stats.save();
+
+      // Base gold + Lucky Cookie relic
+      const baseGold = state.currentBattleKind === 'boss' ? 120 : (state.currentBattleKind === 'elite' ? 55 : 30);
+      const goldWon = hasRelic('cookie_luck') ? Math.round(baseGold * 1.35) : baseGold;
+      state.gold += goldWon;
+
+      // Honey Teapot relic heal
+      let teapotHeal = 0;
+      if (hasRelic('teapot')) {
+        teapotHeal = Math.min(state.player.maxHp - state.player.hp, 6);
+        state.player.hp += teapotHeal;
+      }
+
+      // Elite or Ch1 Boss relic drop
+      const droppedRelic = (state.currentBattleKind === 'elite' || (state.currentBattleKind === 'boss' && (state.chapter || 1) === 1))
+        ? grantRandomRelic() : null;
       renderAll();
 
       setTimeout(() => {
-        if (stage.isBoss) {
-          openVictoryModal();
+        if (state.currentBattleKind === 'boss') {
+          if ((state.chapter || 1) === 1) {
+            openChapterClearModal(droppedRelic);
+          } else {
+            try { localStorage.removeItem(SAVE_KEY); } catch (e) {}
+            openVictoryModal();
+          }
         } else {
-          openRewardModal(stage.gold);
+          openRewardModal(goldWon, droppedRelic, teapotHeal);
         }
       }, 520);
     }
 
     // =========================================================================
-    // 10. Modals: Reward (3-Pick-1), Campfire, Deck Viewer, Victory / Game Over
+    // 11. Modals: Reward, Campfire, Candy Shop, Mystery Events, Viewers
     // =========================================================================
     function openModal(html) {
       document.getElementById('modal-box').innerHTML = html;
@@ -1888,14 +2341,19 @@
       document.getElementById('modal').classList.remove('open');
     }
 
-    function openRewardModal(goldWon) {
+    function openRewardModal(goldWon, droppedRelic, teapotHeal) {
       const pool = [...REWARD_POOL];
       shuffle(pool, state.rng);
       const picks = pool.slice(0, 3).map(id => makeCard(id));
+      const relicHtml = droppedRelic
+        ? `<div class="event-box" style="margin:10px 0;">⭐ 菁英戰利品：獲得星糖護符 <b>${droppedRelic.icon} ${droppedRelic.name}</b>（${droppedRelic.desc}）</div>`
+        : '';
+      const healHtml = teapotHeal > 0 ? ` ｜ 🫖 蜂蜜茶壺回復 <b>+${teapotHeal} HP</b>` : '';
 
       openModal(`
         <h2 class="modal-title">🎉 戰鬥勝利！</h2>
-        <p class="modal-sub">獲得 🪙 <b>${goldWon}</b> 金幣！請從以下 3 張新卡牌中挑選 1 張加入牌組：</p>
+        <p class="modal-sub">獲得 🪙 <b>${goldWon}</b> 金幣${healHtml}！請從以下 3 張卡牌挑選 1 張加入牌組：</p>
+        ${relicHtml}
         <div class="modal-cards" id="reward-cards"></div>
         <button class="kawaii-btn cream" id="btn-skip-reward">跳過選卡（改拿 +15 🪙）</button>
       `);
@@ -1906,15 +2364,14 @@
         el.onclick = () => {
           state.masterDeck.push(c);
           closeModal();
-          enterStage(state.stageIdx + 1);
+          showMapView();
         };
         wrap.appendChild(el);
       });
-
       document.getElementById('btn-skip-reward').onclick = () => {
         state.gold += 15;
         closeModal();
-        enterStage(state.stageIdx + 1);
+        showMapView();
       };
     }
 
@@ -1928,38 +2385,275 @@
           <button class="kawaii-btn secondary" id="btn-camp-upgrade">✨ 鍛造升級（強化 1 張卡牌）</button>
         </div>
       `);
-
       document.getElementById('btn-camp-heal').onclick = () => {
+        Sound.playHeal();
         state.player.hp = Math.min(state.player.maxHp, state.player.hp + healAmt);
         closeModal();
-        enterStage(state.stageIdx + 1);
+        showMapView();
       };
+      document.getElementById('btn-camp-upgrade').onclick = () => openUpgradePicker(() => { closeModal(); showMapView(); });
+    }
 
-      document.getElementById('btn-camp-upgrade').onclick = () => {
-        const upgradable = state.masterDeck.filter(c => !c.upgraded);
-        if (upgradable.length === 0) {
-          closeModal();
-          enterStage(state.stageIdx + 1);
-          return;
-        }
+    function openUpgradePicker(onDone) {
+      const upgradable = state.masterDeck.filter(c => !c.upgraded);
+      if (upgradable.length === 0) { onDone(); return; }
+      openModal(`
+        <h2 class="modal-title">✨ 選擇 1 張卡牌升級</h2>
+        <p class="modal-sub">點擊想強化的卡牌，永久升級為「+」版本！</p>
+        <div class="modal-cards" id="upgrade-cards"></div>
+      `);
+      const wrap = document.getElementById('upgrade-cards');
+      upgradable.forEach(c => {
+        const el = createCardElement({ ...c, upgraded: true }, true);
+        el.onclick = () => {
+          c.upgraded = true;
+          Sound.playPower();
+          onDone();
+        };
+        wrap.appendChild(el);
+      });
+    }
+
+    // ----- Candy Shop -----
+    function openShopModal() {
+      const pool = [...REWARD_POOL];
+      shuffle(pool, state.rng);
+      const shopCards = pool.slice(0, 3).map(id => ({ card: makeCard(id), price: CARD_DB[id].price, sold: false }));
+      const unownedRelics = Object.keys(RELIC_DB).filter(id => !state.relics.includes(id));
+      const shopRelic = unownedRelics.length
+        ? { relic: RELIC_DB[unownedRelics[Math.floor(state.rng() * unownedRelics.length)]], price: 115, sold: false }
+        : null;
+      let removeUsed = false;
+
+      function renderShop() {
         openModal(`
-          <h2 class="modal-title">✨ 選擇 1 張卡牌升級</h2>
-          <p class="modal-sub">點擊想強化的卡牌，將永久變成「+」強化版本！</p>
-          <div class="modal-cards" id="upgrade-cards"></div>
+          <h2 class="modal-title">🍬 森林糖果商店</h2>
+          <p class="modal-sub">目前持有 🪙 <b>${state.gold}</b> 金幣！挑選喜歡的卡牌、護符，或精簡牌組吧～</p>
+          <div class="modal-cards" id="shop-cards"></div>
+          <div style="margin-top:8px;">
+            <button class="kawaii-btn orange" id="btn-shop-remove" ${(removeUsed || state.gold < 50 || state.masterDeck.length <= 5) ? 'disabled' : ''}>
+              ✂️ ${removeUsed ? '本次已精簡過' : '移除 1 張牌（50 🪙）'}
+            </button>
+            <button class="kawaii-btn cream" id="btn-shop-leave">🗺️ 離開商店，返回地圖</button>
+          </div>
         `);
-        const wrap = document.getElementById('upgrade-cards');
-        upgradable.forEach(c => {
-          const preview = { ...c, upgraded: true };
-          const el = createCardElement(preview, true);
-          el.onclick = () => {
-            c.upgraded = true;
-            Sound.playPower();
-            closeModal();
-            enterStage(state.stageIdx + 1);
+
+        const wrap = document.getElementById('shop-cards');
+        shopCards.forEach(item => {
+          const box = document.createElement('div');
+          box.className = 'shop-item' + (item.sold ? ' sold-out' : '');
+          const cardEl = createCardElement(item.card, true);
+          cardEl.onclick = () => {
+            if (item.sold || state.gold < item.price) return;
+            state.gold -= item.price;
+            item.sold = true;
+            state.masterDeck.push(item.card);
+            Sound.playCoin();
+            renderAll();
+            renderShop();
           };
-          wrap.appendChild(el);
+          box.appendChild(cardEl);
+          box.innerHTML += `<span class="price-tag">${item.sold ? '已售出' : `🪙 ${item.price}`}</span>`;
+          // Re-attach click since innerHTML += resets child listeners
+          box.firstChild.onclick = () => {
+            if (item.sold || state.gold < item.price) return;
+            state.gold -= item.price;
+            item.sold = true;
+            state.masterDeck.push(item.card);
+            Sound.playCoin();
+            renderAll();
+            renderShop();
+          };
+          wrap.appendChild(box);
         });
-      };
+
+        if (shopRelic) {
+          const box = document.createElement('div');
+          box.className = 'shop-item' + (shopRelic.sold ? ' sold-out' : '');
+          const rEl = document.createElement('div');
+          rEl.className = 'shop-relic-card';
+          rEl.innerHTML = `
+            <div class="big-ico">${shopRelic.relic.icon}</div>
+            <div class="r-name">${shopRelic.relic.name}</div>
+            <div class="r-desc">${shopRelic.relic.desc}</div>
+          `;
+          rEl.onclick = () => {
+            if (shopRelic.sold || state.gold < shopRelic.price) return;
+            state.gold -= shopRelic.price;
+            shopRelic.sold = true;
+            state.relics.push(shopRelic.relic.id);
+            Sound.playPower();
+            renderAll();
+            renderShop();
+          };
+          const tag = document.createElement('span');
+          tag.className = 'price-tag';
+          tag.textContent = shopRelic.sold ? '已售出' : `🪙 ${shopRelic.price}`;
+          box.appendChild(rEl);
+          box.appendChild(tag);
+          wrap.appendChild(box);
+        }
+
+        document.getElementById('btn-shop-remove').onclick = () => {
+          if (removeUsed || state.gold < 50) return;
+          openModal(`
+            <h2 class="modal-title">✂️ 選擇 1 張要移除的卡牌</h2>
+            <p class="modal-sub">精簡牌組能讓核心連擊更穩定！（花費 50 🪙）</p>
+            <div class="modal-cards" id="remove-cards"></div>
+            <button class="kawaii-btn cream" id="btn-cancel-remove">返回商店</button>
+          `);
+          const rWrap = document.getElementById('remove-cards');
+          state.masterDeck.forEach((c, idx) => {
+            const el = createCardElement(c, true);
+            el.onclick = () => {
+              state.gold -= 50;
+              state.masterDeck.splice(idx, 1);
+              removeUsed = true;
+              Sound.playCoin();
+              renderAll();
+              renderShop();
+            };
+            rWrap.appendChild(el);
+          });
+          document.getElementById('btn-cancel-remove').onclick = renderShop;
+        };
+
+        document.getElementById('btn-shop-leave').onclick = () => {
+          closeModal();
+          showMapView();
+        };
+      }
+      renderShop();
+    }
+
+    // ----- Mystery Events -----
+    const EVENTS = [
+      {
+        id: 'cream_fairy',
+        title: '🍰 迷路的奶油精靈',
+        text: '你在粉紅樹叢旁遇見一隻弄丟糖罐的奶油小精靈，牠正眼眶泛淚地望著你⋯⋯',
+        choices: [
+          {
+            label: '💝 冒險進荊棘幫牠找糖罐（消耗 8 HP → 獲得 1 個隨機星糖護符）',
+            cls: 'kawaii-btn',
+            run: () => {
+              state.player.hp = Math.max(1, state.player.hp - 8);
+              const r = grantRandomRelic();
+              Sound.playPower();
+              return r ? `小精靈開心地送給你【${r.icon} ${r.name}】！（${r.desc}）` : '小精靈送給你 60 🪙 金幣作為謝禮！' + ((state.gold += 60), '');
+            }
+          },
+          {
+            label: '🍵 分享溫暖的熱可可給牠（回復 12 HP）',
+            cls: 'kawaii-btn mint',
+            run: () => {
+              Sound.playHeal();
+              state.player.hp = Math.min(state.player.maxHp, state.player.hp + 12);
+              return '一起喝完熱可可後元氣滿滿，回復了 12 點生命值！';
+            }
+          }
+        ]
+      },
+      {
+        id: 'wish_fountain',
+        title: '⛲ 星糖許願池',
+        text: '森林深處閃耀著粉藍光芒的星糖噴泉，池底堆積著閃閃發亮的糖果硬幣。',
+        choices: [
+          {
+            label: '🪙 投入 30 金幣許願（獲得 1 張隨機史詩卡）',
+            cls: 'kawaii-btn orange',
+            can: () => state.gold >= 30,
+            run: () => {
+              state.gold -= 30;
+              const id = EPIC_POOL[Math.floor(state.rng() * EPIC_POOL.length)];
+              state.masterDeck.push(makeCard(id));
+              Sound.playPower();
+              return `池水綻放出彩虹光芒！你獲得了史詩卡牌【${CARD_DB[id].name}】！`;
+            }
+          },
+          {
+            label: '💧 掬一口甘甜泉水（回復 15 HP）',
+            cls: 'kawaii-btn secondary',
+            run: () => {
+              Sound.playHeal();
+              state.player.hp = Math.min(state.player.maxHp, state.player.hp + 15);
+              return '冰涼甜美的星糖泉水治癒了疲勞，回復 15 點生命值！';
+            }
+          }
+        ]
+      },
+      {
+        id: 'pastry_witch',
+        title: '🪄 神祕的甜點魔女',
+        text: '一位戴著巨大馬卡龍帽的微笑魔女攔住你的去路：「小魔法師，想來點特別的交換嗎？」',
+        choices: [
+          {
+            label: '✨ 請魔女免費強化 1 張卡牌',
+            cls: 'kawaii-btn secondary',
+            custom: () => openUpgradePicker(() => { closeModal(); showMapView(); })
+          },
+          {
+            label: '🪙 收下魔女的零用錢（獲得 50 金幣）',
+            cls: 'kawaii-btn orange',
+            run: () => {
+              state.gold += 50;
+              Sound.playCoin();
+              return '你禮貌地收下了 50 🪙 金幣，準備去糖果商店大買特買！';
+            }
+          }
+        ]
+      }
+    ];
+
+    function openEventModal() {
+      const avail = EVENTS.filter(e => !state.usedEvents.includes(e.id));
+      const ev = (avail.length ? avail : EVENTS)[Math.floor(state.rng() * (avail.length || EVENTS.length))];
+      if (!state.usedEvents.includes(ev.id)) state.usedEvents.push(ev.id);
+
+      openModal(`
+        <h2 class="modal-title">${ev.title}</h2>
+        <div class="event-box">${ev.text}</div>
+        <div id="event-choices" style="display:flex;flex-direction:column;gap:8px;align-items:center;"></div>
+      `);
+
+      const wrap = document.getElementById('event-choices');
+      ev.choices.forEach(ch => {
+        const btn = document.createElement('button');
+        btn.className = ch.cls;
+        btn.textContent = ch.label;
+        if (ch.can && !ch.can()) btn.disabled = true;
+        btn.onclick = () => {
+          if (ch.custom) { ch.custom(); return; }
+          const resultText = ch.run();
+          renderAll();
+          openModal(`
+            <h2 class="modal-title">${ev.title}</h2>
+            <div class="event-box">✨ ${resultText}</div>
+            <button class="kawaii-btn" id="btn-ev-done">🗺️ 繼續冒險</button>
+          `);
+          document.getElementById('btn-ev-done').onclick = () => { closeModal(); showMapView(); };
+        };
+        wrap.appendChild(btn);
+      });
+    }
+
+    function openRelicModal() {
+      const items = state.relics.map(id => RELIC_DB[id]);
+      openModal(`
+        <h2 class="modal-title">🌟 已持有的星糖護符（${items.length} / ${Object.keys(RELIC_DB).length}）</h2>
+        <p class="modal-sub">星糖護符會在冒險中永久提供強大被動效果！</p>
+        <div class="modal-cards">
+          ${items.length === 0 ? '<p style="color:#7A5C53;font-weight:700;">尚未獲得護符，去挑戰菁英戰、商店或奇遇事件收集吧！</p>' :
+            items.map(r => `
+              <div class="shop-relic-card" style="cursor:default;">
+                <div class="big-ico">${r.icon}</div>
+                <div class="r-name">${r.name}</div>
+                <div class="r-desc">${r.desc}</div>
+              </div>`).join('')}
+        </div>
+        <button class="kawaii-btn" id="btn-close-relics">關閉視窗</button>
+      `);
+      document.getElementById('btn-close-relics').onclick = closeModal;
     }
 
     function openDeckViewer(title, list) {
@@ -1970,32 +2664,126 @@
         <button class="kawaii-btn" id="btn-close-viewer">關閉視窗</button>
       `);
       const wrap = document.getElementById('viewer-cards');
-      if (list.length === 0) {
-        wrap.innerHTML = '<p style="color:#7A5C53;font-weight:700;">目前這裡是空的喔 🍃</p>';
-      } else {
-        list.forEach(c => wrap.appendChild(createCardElement(c, true)));
-      }
+      if (list.length === 0) wrap.innerHTML = '<p style="color:#7A5C53;font-weight:700;">目前這裡是空的喔 🍃</p>';
+      else list.forEach(c => wrap.appendChild(createCardElement(c, true)));
       document.getElementById('btn-close-viewer').onclick = closeModal;
     }
 
-    function openVictoryModal() {
+    function openChapterClearModal(droppedRelic) {
+      const relicLine = droppedRelic
+        ? `<div class="event-box">🌟 Boss 戰利品：獲得星糖護符 <b>${droppedRelic.icon} ${droppedRelic.name}</b>（${droppedRelic.desc}）</div>`
+        : '';
       openModal(`
-        <h2 class="modal-title">👑 恭喜通關！甜點之森恢復和平！</h2>
-        <p class="modal-sub">你成功淨化了黑醋栗魔女布丁！<br>剩餘血量 ❤️ ${state.player.hp}/${state.player.maxHp} ｜ 累積金幣 🪙 ${state.gold} ｜ 最終牌組 ${state.masterDeck.length} 張</p>
-        <button class="kawaii-btn" onclick="initRun()">🌸 再玩一局</button>
+        <h2 class="modal-title">✨ 第 1 章通關！前往《星河糖果塔》</h2>
+        <p class="modal-sub">你成功淨化了黑醋栗魔女布丁！<br>隊伍將自動回復 <b>+25 HP</b>，帶著目前牌組與護符挑戰第 2 章最終 Boss「銀河糖霜女皇」！</p>
+        ${relicLine}
+        <button class="kawaii-btn" onclick="advanceToChapter2()">🌌 進入第 2 章・星河糖果塔</button>
       `);
+    }
+
+    function openHeroSelectModal() {
+      const curDiff = (state && state.difficulty) || 1;
+      openModal(`
+        <h2 class="modal-title">✨ 選擇你的星糖冒險主角</h2>
+        <p class="modal-sub">兩位主角擁有截然不同的起始牌組與流派特色！</p>
+        <div class="modal-cards">
+          ${Object.values(HEROES_DB).map(h => `
+            <div class="hero-select-card" onclick="initNewRun(${curDiff}, '${h.id}')">
+              <img src="assets/${h.sprite}.png" alt="${h.name}">
+              <div style="font-weight:900;font-size:1.1rem;color:#FB6F92;">${h.icon} ${h.name}</div>
+              <div class="price-tag" style="background:#FFF0F5;border-color:#FF8FAB;color:#C2185B;">❤️ ${h.maxHp} HP ｜ ${h.tag}</div>
+              <div style="font-size:0.82rem;color:#7A5C53;font-weight:700;line-height:1.5;">${h.desc}</div>
+            </div>`).join('')}
+        </div>
+        ${state ? '<button class="kawaii-btn cream" onclick="closeModal()">返回目前冒險</button>' : ''}
+      `);
+    }
+
+    function openVictoryModal() {
+      const diff = state.difficulty || 1;
+      const stars = '⭐'.repeat(diff);
+      openModal(`
+        <h2 class="modal-title">👑 雙章全破！銀河與甜點之森恢復和平！</h2>
+        <p class="modal-sub">難度 ${stars} ｜ 本局分數 🏆 <b>${state.lastVictoryScore || 1800}</b> ｜ 目前稱號 <b>${Stats.rankTitle()}</b><br>剩餘血量 ❤️ ${state.player.hp}/${state.player.maxHp} ｜ 累積金幣 🪙 ${state.gold} ｜ 星糖護符 ${state.relics.length} 個 ｜ 牌組 ${state.masterDeck.length} 張</p>
+        <button class="kawaii-btn" onclick="openHeroSelectModal()">🌸 選擇主角再開新局</button>
+        <button class="kawaii-btn secondary" onclick="openCompendiumModal('stats')">🏆 查看戰績與圖鑑</button>
+      `);
+    }
+
+    function openCompendiumModal(tab = 'cards', showUpgraded = false) {
+      const tabsHtml = `
+        <div class="comp-tabs">
+          <button class="comp-tab ${tab === 'cards' ? 'active' : ''}" id="ctab-cards">🃏 卡牌圖鑑 (${Object.keys(CARD_DB).length})</button>
+          <button class="comp-tab ${tab === 'monsters' ? 'active' : ''}" id="ctab-monsters">👾 魔物圖鑑 (${Object.keys(ENEMIES_DB).length})</button>
+          <button class="comp-tab ${tab === 'relics' ? 'active' : ''}" id="ctab-relics">🌟 護符圖鑑 (${Object.keys(RELIC_DB).length})</button>
+          <button class="comp-tab ${tab === 'stats' ? 'active' : ''}" id="ctab-stats">🏆 冒險戰績</button>
+        </div>`;
+
+      let bodyHtml = '';
+      if (tab === 'cards') {
+        bodyHtml = `
+          <div style="margin-bottom:8px;">
+            <button class="kawaii-btn cream" id="btn-toggle-up" style="padding:6px 16px;font-size:0.84rem;">
+              ${showUpgraded ? '✨ 目前顯示：強化（+）版本（點此看一般版）' : '🔍 點此預覽全部「+」強化版本'}
+            </button>
+          </div>
+          <div class="modal-cards" id="comp-cards"></div>`;
+      } else if (tab === 'monsters') {
+        bodyHtml = `<div class="modal-cards">${Object.values(ENEMIES_DB).map(m => `
+          <div class="monster-dex-card">
+            <img src="assets/${m.sprite}.png" alt="${m.name}">
+            <div style="font-weight:900;font-size:0.98rem;">${m.name}</div>
+            <div style="font-size:0.8rem;color:#D8436A;font-weight:800;">❤️ 基礎血量 ${m.maxHp}</div>
+            <div style="font-size:0.74rem;color:#7A5C53;font-weight:700;">${m.pattern.map(p => p.label).join(' → ')}</div>
+          </div>`).join('')}</div>`;
+      } else if (tab === 'relics') {
+        bodyHtml = `<div class="modal-cards">${Object.values(RELIC_DB).map(r => `
+          <div class="shop-relic-card" style="cursor:default;">
+            <div class="big-ico">${r.icon}</div>
+            <div class="r-name">${r.name}</div>
+            <div class="r-desc">${r.desc}</div>
+          </div>`).join('')}</div>`;
+      } else {
+        bodyHtml = `
+          <div style="font-size:1.15rem;font-weight:900;color:#FB6F92;margin:8px 0;">目前稱號：${Stats.rankTitle()}</div>
+          <div class="stat-grid">
+            <div class="stat-box"><div class="s-val">${Stats.data.wins}</div><div class="s-lbl">👑 通關次數</div></div>
+            <div class="stat-box"><div class="s-val">${Stats.data.bestScore}</div><div class="s-lbl">🏆 最高分數</div></div>
+            <div class="stat-box"><div class="s-val">${Stats.data.enemiesDefeated}</div><div class="s-lbl">✨ 淨化魔物數</div></div>
+            <div class="stat-box"><div class="s-val">${Stats.data.cardsPlayed}</div><div class="s-lbl">🃏 累計出牌數</div></div>
+          </div>`;
+      }
+
+      openModal(`
+        <h2 class="modal-title">📖 甜點之森・冒險全圖鑑</h2>
+        ${tabsHtml}
+        ${bodyHtml}
+        <button class="kawaii-btn" id="btn-close-comp">關閉視窗</button>
+      `);
+
+      document.getElementById('ctab-cards').onclick = () => openCompendiumModal('cards', showUpgraded);
+      document.getElementById('ctab-monsters').onclick = () => openCompendiumModal('monsters', showUpgraded);
+      document.getElementById('ctab-relics').onclick = () => openCompendiumModal('relics', showUpgraded);
+      document.getElementById('ctab-stats').onclick = () => openCompendiumModal('stats', showUpgraded);
+      document.getElementById('btn-close-comp').onclick = closeModal;
+
+      if (tab === 'cards') {
+        document.getElementById('btn-toggle-up').onclick = () => openCompendiumModal('cards', !showUpgraded);
+        const wrap = document.getElementById('comp-cards');
+        Object.keys(CARD_DB).forEach(id => wrap.appendChild(createCardElement({ uid: -1, cardId: id, upgraded: showUpgraded }, true)));
+      }
     }
 
     function openGameOverModal() {
       openModal(`
         <h2 class="modal-title">💫 魔力耗盡了...</h2>
-        <p class="modal-sub">你在「${STAGES[state.stageIdx].label}」暫時退場，再試一次不同的牌組流派吧！</p>
-        <button class="kawaii-btn" onclick="initRun()">🔄 重新挑戰</button>
+        <p class="modal-sub">沒關係！每次冒險都能嘗試不同的路線與流派組合～</p>
+        <button class="kawaii-btn" onclick="initNewRun()">🔄 重新挑戰</button>
       `);
     }
 
     // =========================================================================
-    // 11. DOM Rendering & Visual FX Helpers
+    // 12. Rendering: Map, SVG Connector Lines, Battle Arena, Cards
     // =========================================================================
     function setBanner(text, isTargeting = false) {
       const el = document.getElementById('status-banner');
@@ -2023,12 +2811,12 @@
       sp.classList.add('hit-shake');
     }
 
-    function renderSpriteHtml(key) {
-      return `<img class="sprite-img" src="assets/${key}.png" alt="${key}" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"><span style="display:none;width:100%;height:100%;align-items:center;justify-content:center;">${SPRITES[key] || ''}</span>`;
+    function renderSpriteHtml(key, fallbackIcon) {
+      return `<img class="sprite-img" src="assets/${key}.png" alt="${key}" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"><span style="display:none;font-size:4rem;align-items:center;justify-content:center;">${fallbackIcon || '✨'}</span>`;
     }
 
     function renderCardArtHtml(cardId, fallbackIcon) {
-      return `<img class="art-img" src="assets/card_${cardId}.png" alt="${cardId}" onerror="this.style.display='none';this.nextElementSibling.style.display='block'"><span style="display:none;width:100%;height:100%;">${CARD_ART[cardId] || fallbackIcon}</span>`;
+      return `<img class="art-img" src="assets/card_${cardId}.png" alt="${cardId}" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"><span style="display:none;font-size:2.4rem;align-items:center;justify-content:center;">${fallbackIcon || '✨'}</span>`;
     }
 
     function createCardElement(inst, alwaysPlayable = false) {
@@ -2052,39 +2840,146 @@
       return div;
     }
 
+    function renderMap() {
+      const ch = state.chapter || 1;
+      const bannerImg = document.getElementById('banner-bg-img');
+      const bannerTitle = document.getElementById('banner-title');
+      if (bannerImg) bannerImg.src = ch === 2 ? 'assets/banner_galaxy.png' : 'assets/banner_forest.png';
+      if (bannerTitle) bannerTitle.textContent = ch === 2 ? '🌌 第 2 章・星河糖果塔' : '✨ 第 1 章・甜點之森';
+
+      // Difficulty selector pills (switchable before starting layer 1 of Ch 1)
+      const diffBar = document.getElementById('diff-bar');
+      if (diffBar) {
+        const curDiff = state.difficulty || 1;
+        const canSwitch = !state.currentNodeId && ch === 1;
+        const labels = ['⭐ 冒險模式', '⭐⭐ 甜蜜挑戰', '⭐⭐⭐ 魔女試煉'];
+        diffBar.innerHTML = labels.map((lbl, i) => {
+          const d = i + 1;
+          const unlocked = d <= Stats.data.unlockedDiff;
+          const active = d === curDiff;
+          return `<button class="diff-pill ${active ? 'active' : ''}" data-diff="${d}" ${(!unlocked || (!canSwitch && !active)) ? 'disabled' : ''} title="${unlocked ? (canSwitch ? '點此切換難度' : '開局後無法變更難度') : '通關前一難度即可解鎖'}">${unlocked ? lbl : '🔒 ' + lbl}</button>`;
+        }).join('');
+        diffBar.querySelectorAll('.diff-pill').forEach(btn => {
+          btn.onclick = () => {
+            const d = Number(btn.dataset.diff);
+            if (!state.currentNodeId && d <= Stats.data.unlockedDiff) {
+              state.difficulty = d;
+              saveRun();
+              renderMap();
+            }
+          };
+        });
+      }
+
+      const rowsEl = document.getElementById('map-rows');
+      rowsEl.innerHTML = '';
+      state.map.forEach((row, layerIdx) => {
+        const rowDiv = document.createElement('div');
+        rowDiv.className = 'map-row';
+        rowDiv.innerHTML = `<span class="layer-tag">第 ${layerIdx + 1} 層</span>`;
+        row.forEach(node => {
+          const btn = document.createElement('button');
+          const visited = state.visitedIds.includes(node.id);
+          const current = state.currentNodeId === node.id;
+          const selectable = isNodeSelectable(node);
+          btn.id = `map-node-${node.id}`;
+          btn.className = `map-node type-${node.type}` +
+            (visited ? ' visited' : '') +
+            (current ? ' current' : '') +
+            (selectable ? ' selectable' : '');
+          btn.textContent = `${visited ? '✅' : node.icon} ${node.label}`;
+          if (selectable) btn.onclick = () => enterMapNode(node.id);
+          rowDiv.appendChild(btn);
+        });
+        rowsEl.appendChild(rowDiv);
+      });
+      requestAnimationFrame(drawMapLines);
+    }
+
+    function drawMapLines() {
+      if (state.view !== 'map') return;
+      const canvas = document.getElementById('map-canvas');
+      const svg = document.getElementById('map-lines');
+      const rect = canvas.getBoundingClientRect();
+      if (rect.width === 0) return;
+
+      let paths = '';
+      state.map.forEach(row => {
+        row.forEach(node => {
+          const fromEl = document.getElementById(`map-node-${node.id}`);
+          if (!fromEl) return;
+          const r1 = fromEl.getBoundingClientRect();
+          const x1 = r1.left + r1.width / 2 - rect.left;
+          const y1 = r1.top + r1.height / 2 - rect.top;
+
+          node.next.forEach(nextId => {
+            const toEl = document.getElementById(`map-node-${nextId}`);
+            if (!toEl) return;
+            const r2 = toEl.getBoundingClientRect();
+            const x2 = r2.left + r2.width / 2 - rect.left;
+            const y2 = r2.top + r2.height / 2 - rect.top;
+            const activePath = state.currentNodeId === node.id || (state.visitedIds.includes(node.id) && state.visitedIds.includes(nextId));
+            const color = activePath ? '#FF8FAB' : '#E5C6D0';
+            const dash = activePath ? '' : 'stroke-dasharray="6 5"';
+            const cy = (y1 + y2) / 2;
+            paths += `<path d="M ${x1} ${y1} C ${x1} ${cy}, ${x2} ${cy}, ${x2} ${y2}" fill="none" stroke="${color}" stroke-width="${activePath ? 4 : 2.5}" ${dash} stroke-linecap="round"/>`;
+          });
+        });
+      });
+      svg.innerHTML = paths;
+    }
+
     function renderAll() {
       const p = state.player;
-      // HUD
       document.getElementById('hud-hp').textContent = `❤️ ${p.hp} / ${p.maxHp}`;
       document.getElementById('hud-gold').textContent = `🪙 ${state.gold}`;
-      document.getElementById('hud-stage').textContent = `📍 ${STAGES[state.stageIdx].label}`;
       document.getElementById('master-count').textContent = state.masterDeck.length;
+
+      const curNode = state.currentNodeId ? findNode(state.map, state.currentNodeId) : null;
+      document.getElementById('hud-stage').textContent = curNode
+        ? `📍 第 ${curNode.layer + 1}/8 層・${curNode.label}`
+        : '🗺️ 準備出發';
+
+      // Relics strip
+      const relicStrip = document.getElementById('hud-relics');
+      relicStrip.innerHTML = '';
+      state.relics.forEach(id => {
+        const r = RELIC_DB[id];
+        const chip = document.createElement('span');
+        chip.className = 'relic-chip';
+        chip.title = `${r.name}：${r.desc}`;
+        chip.textContent = r.icon;
+        chip.onclick = openRelicModal;
+        relicStrip.appendChild(chip);
+      });
+
+      if (state.view === 'map') {
+        renderMap();
+        return;
+      }
+
+      // Battle HUD
       document.getElementById('energy-val').textContent = `${p.energy}/${p.maxEnergy}`;
       document.getElementById('deck-count').textContent = state.zones.deck.length;
       document.getElementById('discard-count').textContent = state.zones.discard.length;
       document.getElementById('btn-end-turn').disabled = state.phase !== 'main';
 
-      // Progress Track
-      const track = document.getElementById('progress-track');
-      track.innerHTML = STAGES.map((st, i) => {
-        const cls = i < state.stageIdx ? 'done' : (i === state.stageIdx ? 'active' : '');
-        return `<span class="node-dot ${cls}">${st.label}</span>`;
-      }).join('');
-
-      // Player Unit
       const playerBadges = [];
       if (p.block > 0) playerBadges.push(`<span class="badge block">🛡️ ${p.block}</span>`);
       if (p.sweetness > 0) playerBadges.push(`<span class="badge sweet">🍓 甜度 ${p.sweetness}</span>`);
       if (p.retainHalfBlock) playerBadges.push(`<span class="badge block">🍰 留盾</span>`);
       if (p.bakerBlock > 0) playerBadges.push(`<span class="badge power">👑 3卡+${p.bakerBlock}盾</span>`);
+      if (p.macaronBlock > 0) playerBadges.push(`<span class="badge power">🏰 每回+${p.macaronBlock}盾</span>`);
       if (p.weak > 0) playerBadges.push(`<span class="badge weak">☁️ 軟綿綿 ${p.weak}</span>`);
       if (p.vulnerable > 0) playerBadges.push(`<span class="badge vuln">🧁 糖霜 ${p.vulnerable}</span>`);
 
+      const hero = HEROES_DB[state.heroId || 'witch'] || HEROES_DB.witch;
+      if (p.supernovaCount > 0) playerBadges.push(`<span class="badge power">🎂 超新星×${p.supernovaCount}</span>`);
       document.getElementById('player-side').innerHTML = `
         <div class="unit-card" id="player-unit">
           <div style="height:34px;margin-bottom:6px;"></div>
-          <div class="sprite-wrap ${p.block > 0 ? 'shielded' : ''}">${renderSpriteHtml('player')}</div>
-          <div class="unit-name">見習星糖魔法師</div>
+          <div class="sprite-wrap ${p.block > 0 ? 'shielded' : ''}">${renderSpriteHtml(hero.sprite, hero.icon)}</div>
+          <div class="unit-name">${hero.name}</div>
           <div class="hp-bar-wrap">
             <div class="hp-bar-fill player-hp" style="width:${(p.hp / p.maxHp) * 100}%"></div>
             <div class="hp-bar-text">${p.hp} / ${p.maxHp}</div>
@@ -2093,7 +2988,6 @@
         </div>
       `;
 
-      // Enemy Units
       const enemySide = document.getElementById('enemy-side');
       enemySide.innerHTML = '';
       state.enemies.forEach(en => {
@@ -2112,7 +3006,7 @@
           (state.selectedCardUid && en.hp > 0 ? ' targetable' : '');
         div.innerHTML = `
           <div class="intent-bubble ${intentCls}">${en.hp > 0 ? nextAct.label : '✨ 已淨化'}</div>
-          <div class="sprite-wrap ${en.block > 0 ? 'shielded' : ''}">${renderSpriteHtml(en.sprite)}</div>
+          <div class="sprite-wrap ${en.block > 0 ? 'shielded' : ''}">${renderSpriteHtml(en.sprite, en.icon)}</div>
           <div class="unit-name">${en.name}</div>
           <div class="hp-bar-wrap">
             <div class="hp-bar-fill" style="width:${(en.hp / en.maxHp) * 100}%"></div>
@@ -2124,7 +3018,6 @@
         enemySide.appendChild(div);
       });
 
-      // Hand
       const handEl = document.getElementById('hand-area');
       handEl.innerHTML = '';
       state.zones.hand.forEach(c => {
@@ -2135,10 +3028,14 @@
     }
 
     // =========================================================================
-    // 12. Wire Up Global Controls & Boot
+    // 13. Global Events & Boot
     // =========================================================================
     document.getElementById('btn-end-turn').onclick = endPlayerTurn;
-    document.getElementById('btn-restart').onclick = initRun;
+    document.getElementById('btn-compendium').onclick = () => openCompendiumModal('cards', false);
+    document.getElementById('btn-bgm').onclick = () => BGM.toggle();
+    document.getElementById('btn-restart').onclick = () => {
+      openHeroSelectModal();
+    };
     document.getElementById('btn-mute').onclick = () => {
       Sound.muted = !Sound.muted;
       document.getElementById('btn-mute').textContent = Sound.muted ? '🔇 音效關' : '🔊 音效開';
@@ -2146,15 +3043,28 @@
     document.getElementById('btn-view-master').onclick = () => openDeckViewer('📚 完整牌組', state.masterDeck);
     document.getElementById('btn-view-deck').onclick = () => openDeckViewer('🃏 抽牌堆', state.zones.deck);
     document.getElementById('btn-view-discard').onclick = () => openDeckViewer('🧺 棄牌堆', state.zones.discard);
+    window.addEventListener('resize', drawMapLines);
     window.addEventListener('keydown', e => {
-      if (e.key === 'Escape' && state.selectedCardUid) {
-        state.selectedCardUid = null;
-        setBanner('🌸 已取消選取卡片。');
-        renderAll();
+      if (e.key === 'Escape') {
+        if (document.getElementById('modal').classList.contains('open')) { closeModal(); return; }
+        if (state.selectedCardUid) {
+          state.selectedCardUid = null;
+          setBanner('🌸 已取消選取卡片。');
+          renderAll();
+        }
+      } else if (state.view === 'battle' && state.phase === 'main' && !document.getElementById('modal').classList.contains('open')) {
+        if (e.key >= '1' && e.key <= '9') {
+          const card = state.zones.hand[Number(e.key) - 1];
+          if (card) handleCardClick(card.uid);
+        } else if (e.key === 'e' || e.key === 'E') {
+          endPlayerTurn();
+        }
       }
     });
 
-    initRun();
+    FX.init();
+    if (loadRun()) showMapView();
+    else initNewRun(1);
   </script>
 </body>
 </html>

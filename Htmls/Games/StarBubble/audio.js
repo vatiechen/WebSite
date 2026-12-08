@@ -4,6 +4,10 @@
 window.SoundFX = (() => {
   let ctx = null;
   let enabled = true;
+  let bgmEnabled = true;
+  let bgmTimer = null;
+  let bgmStep = 0;
+  let bgmMode = "normal"; // "normal" | "phase2"
   let swapStep = 0;
 
   // Lydian / Pentatonic ascending scale frequencies for iconic PAD/TOS combo feel
@@ -297,9 +301,99 @@ window.SoundFX = (() => {
     });
   }
 
+  // Atmospheric Procedural Fantasy RPG BGM (D Minor / Dorian Harp Arpeggio + Pad)
+  const BGM_NORMAL = [
+    293.66, 349.23, 440.00, 523.25, 440.00, 349.23, 329.63, 440.00,
+    261.63, 329.63, 392.00, 523.25, 392.00, 329.63, 293.66, 349.23
+  ];
+  const BGM_PHASE2 = [
+    293.66, 440.00, 587.33, 523.25, 440.00, 587.33, 659.25, 587.33,
+    349.23, 523.25, 659.25, 587.33, 523.25, 440.00, 392.00, 440.00
+  ];
+  const BASS_ROOTS = [146.83, 146.83, 130.81, 116.54]; // D3, D3, C3, Bb2
+
+  function tickBgm() {
+    if (!bgmEnabled) return;
+    const c = ensureContext();
+    if (!c || c.state !== "running") return;
+
+    const now = c.currentTime;
+    const seq = bgmMode === "phase2" ? BGM_PHASE2 : BGM_NORMAL;
+    const freq = seq[bgmStep % seq.length];
+
+    // Delicate fantasy harp pluck
+    const osc = c.createOscillator();
+    const g = c.createGain();
+    osc.type = bgmMode === "phase2" ? "triangle" : "sine";
+    osc.frequency.setValueAtTime(freq, now);
+    g.gain.setValueAtTime(0.001, now);
+    g.gain.linearRampToValueAtTime(bgmMode === "phase2" ? 0.042 : 0.032, now + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.0008, now + 0.42);
+    osc.connect(g).connect(c.destination);
+    osc.start(now);
+    osc.stop(now + 0.45);
+
+    // Warm low fantasy pad on beat 0, 4, 8, 12
+    if (bgmStep % 4 === 0) {
+      const bassFreq = BASS_ROOTS[Math.floor(bgmStep / 4) % BASS_ROOTS.length];
+      const pad = c.createOscillator();
+      const pg = c.createGain();
+      const filt = c.createBiquadFilter();
+      filt.type = "lowpass";
+      filt.frequency.value = bgmMode === "phase2" ? 420 : 280;
+      pad.type = "sawtooth";
+      pad.frequency.setValueAtTime(bassFreq, now);
+      pg.gain.setValueAtTime(0.001, now);
+      pg.gain.linearRampToValueAtTime(0.026, now + 0.14);
+      pg.gain.exponentialRampToValueAtTime(0.0008, now + 1.15);
+      pad.connect(filt).connect(pg).connect(c.destination);
+      pad.start(now);
+      pad.stop(now + 1.2);
+    }
+
+    bgmStep = (bgmStep + 1) % seq.length;
+  }
+
+  function startBgm() {
+    if (!bgmEnabled) return;
+    ensureContext();
+    if (bgmTimer) clearInterval(bgmTimer);
+    const intervalMs = bgmMode === "phase2" ? 230 : 320;
+    bgmTimer = setInterval(tickBgm, intervalMs);
+  }
+
+  function stopBgm() {
+    if (bgmTimer) {
+      clearInterval(bgmTimer);
+      bgmTimer = null;
+    }
+  }
+
+  function setBgmEnabled(val) {
+    bgmEnabled = Boolean(val);
+    if (bgmEnabled) startBgm();
+    else stopBgm();
+    return bgmEnabled;
+  }
+
+  function isBgmEnabled() {
+    return bgmEnabled;
+  }
+
+  function setBgmMode(mode) {
+    if (bgmMode === mode) return;
+    bgmMode = mode;
+    if (bgmEnabled && bgmTimer) startBgm();
+  }
+
   return {
     setEnabled,
     isEnabled,
+    setBgmEnabled,
+    isBgmEnabled,
+    startBgm,
+    stopBgm,
+    setBgmMode,
     resetSwapPitch,
     playPickup,
     playSwap,
