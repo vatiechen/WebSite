@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>星輝神域：元素轉珠 | ASTRAL REALM</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="ambient-backdrop" aria-hidden="true">
+    <div class="ambient-nebula"></div>
+    <div class="ambient-stars"></div>
+  </div>
+
+  <main class="game-shell" id="gameShell">
+    <!-- Full-shell VFX overlay canvas (particles, homing energy, attack beams, slashes) -->
+    <canvas id="vfxCanvas" class="vfx-overlay" aria-hidden="true"></canvas>
+
+    <!-- TOP: BATTLE STAGE -->
+    <section class="battle-stage" id="battleStage" aria-label="戰鬥舞台">
+      <div class="stage-bg" id="stageBg"></div>
+      <div class="stage-vignette"></div>
+
+      <!-- Top HUD Bar -->
+      <header class="top-hud">
+        <div class="hud-left">
+          <button type="button" class="wave-pill wave-btn" id="waveBadge" title="切換關卡">WAVE 1 / 6 ▾</button>
+          <span class="turn-pill" id="turnBadge">TURN 1</span>
+        </div>
+        <div class="hud-center">
+          <span class="leader-pill" id="leaderSkillPill" title="隊長技：4 Combo ×2.5 / 6 Combo ×4.0 / 3屬以上 ×1.5">✦ 星輝共鳴</span>
+        </div>
+        <div class="hud-right">
+          <button type="button" class="icon-btn" id="btnSound" aria-label="切換音效" title="切換音效">🔊</button>
+          <button type="button" class="icon-btn" id="btnReduceFx" aria-label="切換震動與強烈特效" title="減弱震動特效">⚡</button>
+          <button type="button" class="icon-btn" id="btnHelp" aria-label="玩法說明" title="玩法說明">?</button>
+        </div>
+      </header>
+
+      <!-- Boss Info & Portrait -->
+      <div class="boss-arena" id="bossArena">
+        <div class="boss-status-row">
+          <div class="boss-nameplate">
+            <span class="elem-chip" id="bossElemChip" data-elem="fire">火</span>
+            <div class="boss-title-group">
+              <h2 class="boss-name" id="bossName">炎獄魔狼・芬里爾</h2>
+              <div class="boss-traits" id="bossTraits"></div>
+            </div>
+          </div>
+          <div class="boss-cd-badge" id="bossCdBadge" title="敵人行動倒數回合">
+            <span class="cd-label">CD</span>
+            <span class="cd-value" id="bossCdValue">2</span>
+          </div>
+        </div>
+
+        <!-- Boss Shield Rule Hint Banner -->
+        <div class="shield-banner" id="shieldBanner" hidden>
+          <span class="shield-icon" id="shieldIcon">🛡</span>
+          <span class="shield-text" id="shieldText">強化盾：消除至少 1 顆強化珠以破防</span>
+        </div>
+
+        <div class="boss-visual-wrap" id="bossVisualWrap">
+          <div class="boss-aura" id="bossAura"></div>
+          <img id="bossImg" class="boss-img" alt="首領立繪" />
+          <div class="boss-fallback" id="bossFallback" aria-hidden="true"></div>
+          <div class="boss-hit-flash" id="bossHitFlash"></div>
+        </div>
+
+        <!-- Boss HP Bar -->
+        <div class="boss-hp-wrap">
+          <div class="hp-bar-track boss-hp-track">
+            <div class="hp-bar-trail" id="bossHpTrail"></div>
+            <div class="hp-bar-fill" id="bossHpFill"></div>
+            <div class="hp-bar-gloss"></div>
+          </div>
+          <div class="boss-hp-meta">
+            <span class="boss-atk-preview" id="bossAtkPreview">⚔ 攻擊 4,200</span>
+            <span class="boss-hp-text" id="bossHpText">18,000 / 18,000</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Dramatic Combo & Multiplier Banner -->
+      <div class="combo-banner" id="comboBanner" aria-live="polite">
+        <div class="combo-main">
+          <span class="combo-num" id="comboNum">0</span>
+          <span class="combo-word">COMBO</span>
+        </div>
+        <div class="combo-sub" id="comboMultText">ATK ×1.00</div>
+      </div>
+
+      <!-- Floating Damage Numbers Container -->
+      <div class="float-layer" id="floatLayer" aria-hidden="true"></div>
+
+      <!-- Active Buffs Row -->
+      <div class="buffs-bar" id="buffsBar"></div>
+    </section>
+
+    <!-- MIDDLE: TEAM CARDS & PLAYER HP -->
+    <section class="team-section" aria-label="隊伍與生命值">
+      <div class="team-grid" id="teamGrid">
+        <!-- 5 Hero cards populated by JS -->
+      </div>
+
+      <div class="player-hp-row">
+        <div class="hp-heart-emblem" aria-hidden="true">♥</div>
+        <div class="hp-bar-track player-hp-track">
+          <div class="hp-bar-trail" id="playerHpTrail"></div>
+          <div class="hp-bar-fill player-hp-fill" id="playerHpFill"></div>
+          <div class="hp-bar-gloss"></div>
+          <span class="player-hp-text" id="playerHpText">18,000 / 18,000</span>
+        </div>
+        <div class="rcv-chip" id="rcvChip" title="回復力">RCV 2,400</div>
+      </div>
+
+      <!-- Drag Move Timer Gauge -->
+      <div class="timer-bar-wrap" id="timerBarWrap">
+        <div class="timer-track">
+          <div class="timer-fill" id="timerFill"></div>
+        </div>
+        <span class="timer-text" id="timerText">自由拖曳轉珠 • 6.5s</span>
+      </div>
+    </section>
+
+    <!-- BOTTOM: 6x5 RUNIC ORB BOARD -->
+    <section class="board-section" aria-label="元素轉珠盤面">
+      <div class="board-frame" id="boardFrame">
+        <canvas id="boardCanvas" class="board-canvas"></canvas>
+      </div>
+    </section>
+
+    <!-- SKILL PREVIEW DRAWER -->
+    <div class="skill-drawer" id="skillDrawer" hidden>
+      <div class="skill-drawer-card">
+        <div class="skill-drawer-head">
+          <img id="skillDrawerImg" class="skill-drawer-avatar" alt="" />
+          <div class="skill-drawer-info">
+            <div class="skill-drawer-title-row">
+              <span class="elem-chip" id="skillDrawerElem">火</span>
+              <h3 id="skillDrawerName">龍焰轉換</h3>
+            </div>
+            <p id="skillDrawerHero" class="skill-drawer-hero">熾焰龍騎士・伊格納</p>
+          </div>
+          <span class="skill-cd-pill" id="skillDrawerCd">READY</span>
+        </div>
+        <p id="skillDrawerDesc" class="skill-drawer-desc"></p>
+        <div class="skill-drawer-actions">
+          <button type="button" class="btn-secondary" id="btnSkillCancel">取消</button>
+          <button type="button" class="btn-primary" id="btnSkillCast">發動技能</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ANIME SKILL CUT-IN OVERLAY -->
+    <div class="skill-cutin" id="skillCutin" hidden aria-hidden="true">
+      <div class="cutin-band" id="cutinBand">
+        <img id="cutinPortrait" class="cutin-portrait" alt="" />
+        <div class="cutin-text">
+          <span class="cutin-sub" id="cutinHeroName">熾焰龍騎士・伊格納</span>
+          <strong class="cutin-title" id="cutinSkillName">龍焰轉換</strong>
+        </div>
+      </div>
+    </div>
+
+    <!-- TITLE / START OVERLAY -->
+    <div class="modal-backdrop" id="titleModal">
+      <div class="modal-card title-card">
+        <div class="title-crest">✦</div>
+        <p class="title-eyebrow">ASTRAL REALM : ORB CHRONICLES</p>
+        <h1 class="title-heading">星輝神域</h1>
+        <p class="title-subtitle">元素轉珠・神域討伐戰</p>
+
+        <div class="title-rules-box">
+          <div class="rule-row"><span class="rule-icon">👆</span><span>按住任一符石<strong>自由拖曳路徑</strong>，在時間內排列 3 顆以上同色珠消除！</span></div>
+          <div class="rule-row"><span class="rule-icon">🛡</span><span><strong>六大經典特殊盾</strong>：強化盾、三屬冰封盾、五連珠盾、拼圖盾、風化雷珠 5C 盾、終焉雙重神盾！</span></div>
+          <div class="rule-row"><span class="rule-icon">✨</span><span><strong>隊長技「星輝共鳴」</strong>：4C ×2.5、6C ×4.0、消除 3 種以上屬性再 ×1.5</span></div>
+        </div>
+
+        <div class="stage-select-wrap">
+          <p class="stage-select-label">選擇出擊關卡（共 6 關・含特殊盾挑戰）</p>
+          <div class="stage-select-grid" id="stageSelectGrid"></div>
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" class="btn-primary btn-large" id="btnStartGame">踏入星輝神域</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- HELP MODAL -->
+    <div class="modal-backdrop" id="helpModal" hidden>
+      <div class="modal-card">
+        <h2 class="modal-title">神域轉珠指南</h2>
+        <ul class="help-list">
+          <li><strong>自由轉珠</strong>：按住任意符石並拖曳，會與經過的符石交換位置。首次交換後才開始倒數 6.5 秒（放開即結算）。</li>
+          <li><strong>連鎖 Combo</strong>：每增加 1 Combo，全隊攻擊與回復額外 +25%；掉落天降也會自動連鎖！</li>
+          <li><strong>強化珠</strong>：單組消除 5 顆以上同色珠，會在盤面誕生閃耀的<strong>星輝強化珠</strong>，消除時該組傷害額外 +25%。</li>
+          <li><strong>屬性相剋</strong>：火剋木、木剋水、水剋火（1.5× / 0.65×）；光與暗互相剋制（1.5×）。心珠可回復隊伍生命。</li>
+          <li><strong>主動技能</strong>：每次轉珠結束會減少技能冷卻（CD）。頭像亮起金光時，點擊即可預覽並發動技能！</li>
+          <li><strong>六大首領特殊盾</strong>：強化盾（消強化珠）、三屬冰封盾（冰封珠不可起手但可推開）、五連珠盾（單組 ≥5 顆）、拼圖盾（同色填滿金框消除）、風化雷珠（拖曳不可觸碰否則扣血中斷，排 3 連可消除）、終焉雙重神盾（6C＋拼圖盾）！</li>
+        </ul>
+        <div class="modal-actions">
+          <button type="button" class="btn-primary" id="btnCloseHelp">明白了</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- STAGE SELECT MODAL (IN-GAME QUICK JUMP) -->
+    <div class="modal-backdrop" id="stageModal" hidden>
+      <div class="modal-card">
+        <h2 class="modal-title">選擇挑戰關卡</h2>
+        <p class="result-subtitle">隨時切換體驗不同首領與特殊盾機制</p>
+        <div class="stage-select-grid stage-select-modal-grid" id="stageModalGrid"></div>
+        <div class="modal-actions" style="margin-top: 14px;">
+          <button type="button" class="btn-secondary" id="btnCloseStageModal">返回戰鬥</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- RESULT MODAL (VICTORY / DEFEAT) -->
+    <div class="modal-backdrop" id="resultModal" hidden>
+      <div class="modal-card result-card">
+        <div class="result-rank" id="resultRank">S</div>
+        <h2 class="modal-title" id="resultTitle">神域制霸！</h2>
+        <p class="result-subtitle" id="resultSubtitle">你成功擊敗了終焉星神・阿斯特拉</p>
+
+        <div class="result-stats">
+          <div class="stat-box">
+            <span class="stat-label">最高連鎖</span>
+            <strong class="stat-val" id="statMaxCombo">0 C</strong>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">總造成傷害</span>
+            <strong class="stat-val" id="statTotalDmg">0</strong>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">通關回合</span>
+            <strong class="stat-val" id="statTurns">0</strong>
+          </div>
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" class="btn-primary btn-large" id="btnRestart">再次挑戰</button>
+          <button type="button" class="btn-secondary" id="btnEndless" hidden>挑戰無盡星神</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="audio.js"></script>
+  <script src="art.js"></script>
+  <script src="vfx.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>

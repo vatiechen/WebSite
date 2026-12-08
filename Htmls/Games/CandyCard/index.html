@@ -1,0 +1,2160 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>星糖精靈物語：甜點之森 ✨ 卡牌冒險</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-pink: #FFF0F5;
+      --bg-mint: #F0FFF4;
+      --bg-cream: #FFFDE7;
+      --bg-sky: #E3F2FD;
+      --text-main: #5D4037;
+      --text-sub: #7A5C53;
+      --accent-pink: #FF8FAB;
+      --accent-pink-deep: #FB6F92;
+      --accent-orange: #FFB74D;
+      --accent-blue: #64B5F6;
+      --accent-green: #66BB6A;
+      --accent-purple: #BA68C8;
+      --border-soft: #FADADD;
+      --shadow-pink: 0 8px 20px rgba(255, 143, 171, 0.28);
+      --shadow-card: 0 8px 18px rgba(93, 64, 55, 0.14);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: 'Nunito', 'M PLUS Rounded 1c', sans-serif;
+      color: var(--text-main);
+      line-height: 1.6;
+      background:
+        radial-gradient(circle at 20px 20px, rgba(255, 182, 193, 0.22) 2.5px, transparent 2.5px),
+        linear-gradient(155deg, var(--bg-pink) 0%, var(--bg-cream) 52%, var(--bg-sky) 100%);
+      background-size: 36px 36px, 100% 100%;
+      overflow-x: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ===== Top HUD ===== */
+    .hud {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 18px;
+      background: rgba(255, 255, 255, 0.85);
+      backdrop-filter: blur(8px);
+      border-bottom: 3px solid var(--border-soft);
+      box-shadow: 0 4px 14px rgba(255, 182, 193, 0.2);
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+
+    .hud-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .brand-title {
+      font-weight: 800;
+      font-size: 1.1rem;
+      color: var(--accent-pink-deep);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 14px;
+      border-radius: 50px;
+      background: #FFF;
+      border: 2.5px solid var(--border-soft);
+      font-weight: 800;
+      font-size: 0.92rem;
+      box-shadow: 0 3px 8px rgba(255, 182, 193, 0.22);
+    }
+
+    .pill.hp { border-color: #FFCDD2; color: #D8436A; }
+    .pill.gold { border-color: #FFE082; color: #C77C15; }
+    .pill.stage { border-color: #BBDEFB; color: #1E78C8; }
+
+    .hud-btn {
+      background: #FFF;
+      color: var(--text-main);
+      border: 2.5px solid var(--border-soft);
+      border-radius: 50px;
+      padding: 6px 14px;
+      font-family: inherit;
+      font-weight: 800;
+      font-size: 0.88rem;
+      cursor: pointer;
+      transition: transform 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+    }
+    .hud-btn:hover {
+      transform: scale(1.06);
+      background: var(--bg-pink);
+      box-shadow: var(--shadow-pink);
+    }
+
+    /* ===== Main Stage ===== */
+    .stage-container {
+      flex: 1;
+      width: 100%;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 14px 16px 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      position: relative;
+    }
+
+    /* Stage Progress Bar */
+    .progress-track {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .node-dot {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 12px;
+      border-radius: 50px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      background: rgba(255, 255, 255, 0.72);
+      border: 2px solid #F3DCE2;
+      color: var(--text-sub);
+      transition: all 0.25s ease;
+    }
+    .node-dot.active {
+      background: var(--accent-pink);
+      color: #FFF;
+      border-color: #FFF;
+      transform: scale(1.08);
+      box-shadow: var(--shadow-pink);
+    }
+    .node-dot.done {
+      background: var(--bg-mint);
+      border-color: #A5D6A7;
+      color: #2E7D32;
+    }
+
+    /* Status / Hint Banner */
+    .status-banner {
+      text-align: center;
+      min-height: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .banner-pill {
+      display: inline-block;
+      padding: 5px 18px;
+      border-radius: 50px;
+      background: rgba(255, 255, 255, 0.9);
+      border: 2.5px solid #FFE0B2;
+      color: var(--text-main);
+      font-weight: 700;
+      font-size: 0.94rem;
+      box-shadow: 0 4px 12px rgba(255, 183, 77, 0.25);
+      transition: all 0.2s ease;
+    }
+    .banner-pill.targeting {
+      background: #FFF0F5;
+      border-color: var(--accent-pink);
+      color: var(--accent-pink-deep);
+      animation: pulseSoft 1s infinite;
+    }
+
+    /* ===== Battle Arena ===== */
+    .arena {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-around;
+      gap: 20px;
+      padding: 18px 14px 12px;
+      min-height: 250px;
+      background: rgba(255, 255, 255, 0.56);
+      border: 3px solid #FFF;
+      border-radius: 30px;
+      box-shadow: 0 10px 26px rgba(255, 182, 193, 0.25);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .arena::before {
+      content: "";
+      position: absolute;
+      inset: auto 0 0 0;
+      height: 54px;
+      background: linear-gradient(180deg, rgba(240, 255, 244, 0) 0%, rgba(200, 240, 215, 0.45) 100%);
+      pointer-events: none;
+    }
+
+    .fighter-side {
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 24px;
+      flex-wrap: wrap;
+      z-index: 2;
+    }
+
+    .unit-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 175px;
+      padding: 10px;
+      border-radius: 24px;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .unit-card.enemy-unit {
+      cursor: pointer;
+    }
+
+    .unit-card.enemy-unit.targetable {
+      background: rgba(255, 240, 245, 0.9);
+      box-shadow: 0 0 0 4px var(--accent-pink), 0 10px 24px rgba(255, 143, 171, 0.45);
+      transform: translateY(-6px) scale(1.03);
+    }
+    .unit-card.enemy-unit.targetable:hover {
+      transform: translateY(-10px) scale(1.07);
+    }
+
+    .unit-card.dead {
+      opacity: 0.25;
+      filter: grayscale(0.7);
+      pointer-events: none;
+      transform: scale(0.9);
+    }
+
+    /* Intent Bubble */
+    .intent-bubble {
+      min-height: 34px;
+      margin-bottom: 6px;
+      padding: 4px 13px;
+      border-radius: 50px;
+      background: #FFF;
+      border: 2.5px solid #FFCDD2;
+      font-weight: 800;
+      font-size: 0.88rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      box-shadow: 0 4px 10px rgba(255, 143, 171, 0.25);
+      animation: floatY 2.4s ease-in-out infinite;
+    }
+    .intent-bubble.atk { border-color: #FF8FAB; color: #D8436A; background: #FFF0F5; }
+    .intent-bubble.def { border-color: #64B5F6; color: #1976D2; background: #E3F2FD; }
+    .intent-bubble.buff { border-color: #FFB74D; color: #C77C15; background: #FFFDE7; }
+    .intent-bubble.debuff { border-color: #CE93D8; color: #7B1FA2; background: #F8EAFD; }
+
+    /* Sprite Wrapper */
+    .sprite-wrap {
+      width: 122px;
+      height: 122px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      animation: bobIdle 2.8s ease-in-out infinite;
+    }
+
+    .sprite-wrap.shielded::after {
+      content: "";
+      position: absolute;
+      inset: 2px;
+      border-radius: 50%;
+      border: 4px solid rgba(100, 181, 246, 0.75);
+      background: radial-gradient(circle, rgba(227, 242, 253, 0.1) 50%, rgba(100, 181, 246, 0.28) 100%);
+      box-shadow: 0 0 18px rgba(100, 181, 246, 0.45);
+      pointer-events: none;
+    }
+
+    .unit-name {
+      font-weight: 800;
+      font-size: 0.96rem;
+      margin-top: 4px;
+      text-align: center;
+    }
+
+    /* HP Bar */
+    .hp-bar-wrap {
+      width: 100%;
+      height: 20px;
+      background: #F5E6EA;
+      border: 2.5px solid #FFF;
+      border-radius: 50px;
+      overflow: hidden;
+      position: relative;
+      margin-top: 4px;
+      box-shadow: inset 0 2px 4px rgba(93, 64, 55, 0.1);
+    }
+    .hp-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #FF8FAB, #FF6B93);
+      border-radius: 50px;
+      transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .hp-bar-fill.player-hp {
+      background: linear-gradient(90deg, #81C784, #66BB6A);
+    }
+    .hp-bar-text {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.78rem;
+      font-weight: 900;
+      color: var(--text-main);
+      text-shadow: 0 1px 2px rgba(255,255,255,0.9);
+    }
+
+    /* Status Badges */
+    .status-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 4px;
+      margin-top: 6px;
+      min-height: 24px;
+    }
+    .badge {
+      font-size: 0.75rem;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 50px;
+      background: #FFF;
+      border: 2px solid var(--border-soft);
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+    }
+    .badge.block { background: #E3F2FD; border-color: #64B5F6; color: #1565C0; }
+    .badge.sweet { background: #FFF0F5; border-color: #FF8FAB; color: #C2185B; }
+    .badge.vuln { background: #FFF3E0; border-color: #FFB74D; color: #E65100; }
+    .badge.weak { background: #F3E5F5; border-color: #CE93D8; color: #6A1B9A; }
+    .badge.power { background: #FFFDE7; border-color: #FFD54F; color: #B26A00; }
+
+    /* ===== Bottom Hand & Controls ===== */
+    .controls-bar {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 14px;
+      padding-top: 6px;
+    }
+
+    .side-dock {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      min-width: 112px;
+    }
+
+    /* Energy Orb */
+    .energy-orb {
+      width: 78px;
+      height: 78px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 28%, #FFFDE7 0%, #FFD54F 55%, #FFB74D 100%);
+      border: 4px solid #FFF;
+      box-shadow: 0 8px 18px rgba(255, 183, 77, 0.5);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      color: var(--text-main);
+      line-height: 1.1;
+      transition: transform 0.2s ease;
+    }
+    .energy-orb .val { font-size: 1.45rem; }
+    .energy-orb .lbl { font-size: 0.7rem; opacity: 0.85; }
+
+    .pile-btn {
+      width: 104px;
+      padding: 8px 10px;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.92);
+      border: 2.5px solid var(--border-soft);
+      font-family: inherit;
+      font-weight: 800;
+      font-size: 0.84rem;
+      color: var(--text-main);
+      cursor: pointer;
+      box-shadow: 0 4px 10px rgba(255, 182, 193, 0.25);
+      transition: transform 0.18s ease;
+    }
+    .pile-btn:hover { transform: scale(1.06); background: #FFF0F5; }
+
+    .end-turn-btn {
+      width: 118px;
+      padding: 14px 12px;
+      border-radius: 50px;
+      background: linear-gradient(135deg, #FF8FAB, #FFB74D);
+      color: #FFF;
+      border: 3px solid #FFF;
+      font-family: inherit;
+      font-weight: 900;
+      font-size: 0.98rem;
+      cursor: pointer;
+      box-shadow: 0 8px 18px rgba(255, 143, 171, 0.45);
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+    .end-turn-btn:hover:not(:disabled) {
+      transform: scale(1.08);
+      box-shadow: 0 10px 22px rgba(255, 143, 171, 0.6);
+    }
+    .end-turn-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    /* ===== Hand Area ===== */
+    .hand-area {
+      flex: 1;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      min-height: 256px;
+      padding: 14px 6px 6px;
+    }
+
+    .card {
+      width: 164px;
+      min-height: 236px;
+      border-radius: 22px;
+      border: 3.5px solid #FFF;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      cursor: pointer;
+      box-shadow: var(--shadow-card);
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease, opacity 0.2s ease;
+    }
+
+    .card::before {
+      content: "";
+      position: absolute;
+      inset: 3px;
+      border-radius: 17px;
+      border: 1.5px dashed rgba(255, 255, 255, 0.85);
+      pointer-events: none;
+    }
+
+    .card.type-attack  { background: linear-gradient(165deg, #FFF5F8 0%, #FFD6E5 100%); box-shadow: 0 10px 20px rgba(255, 143, 171, 0.36); }
+    .card.type-defense { background: linear-gradient(165deg, #F0F8FF 0%, #CFE8FF 100%); box-shadow: 0 10px 20px rgba(100, 181, 246, 0.34); }
+    .card.type-skill   { background: linear-gradient(165deg, #F2FFF6 0%, #CEF2D8 100%); box-shadow: 0 10px 20px rgba(102, 187, 106, 0.32); }
+    .card.type-power   { background: linear-gradient(165deg, #FFFDF0 0%, #FFE4A8 100%); box-shadow: 0 10px 20px rgba(255, 183, 77, 0.38); }
+
+    /* Rarity & Upgraded Frame Flair */
+    .card.rarity-rare {
+      border-color: #B3E5FC;
+      box-shadow: 0 0 0 2px #FFF, 0 10px 22px rgba(100, 181, 246, 0.45);
+    }
+    .card.rarity-epic {
+      border-color: #FFE082;
+      box-shadow: 0 0 0 2px #FFF, 0 10px 26px rgba(255, 143, 171, 0.55);
+    }
+    .card.rarity-epic::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: 20px;
+      background: linear-gradient(125deg, transparent 20%, rgba(255,255,255,0.55) 45%, rgba(255,224,130,0.35) 55%, transparent 78%);
+      background-size: 220% 220%;
+      animation: holoShimmer 3.2s linear infinite;
+      pointer-events: none;
+    }
+    .card.upgraded {
+      box-shadow: 0 0 0 3px #FFD54F, 0 12px 24px rgba(255, 183, 77, 0.5);
+    }
+
+    .card:hover:not(.unplayable) {
+      transform: translateY(-20px) scale(1.09);
+      z-index: 15;
+    }
+    .card.selected {
+      transform: translateY(-26px) scale(1.11);
+      box-shadow: 0 0 0 4px var(--accent-pink), 0 16px 30px rgba(255, 143, 171, 0.6);
+      z-index: 20;
+    }
+    .card.unplayable {
+      opacity: 0.55;
+      filter: saturate(0.6);
+      cursor: not-allowed;
+    }
+
+    .card-cost {
+      position: absolute;
+      top: -11px;
+      left: -11px;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 28%, #FFFDE7 0%, #FFD54F 58%, #FB8C00 100%);
+      border: 3px solid #FFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 1.05rem;
+      color: var(--text-main);
+      box-shadow: 0 4px 10px rgba(255, 167, 38, 0.5);
+      z-index: 4;
+    }
+
+    .card-header {
+      border-radius: 12px;
+      padding: 4px 6px 4px 20px;
+      font-weight: 800;
+      font-size: 0.82rem;
+      color: #FFF;
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      text-shadow: 0 1px 2px rgba(93, 64, 55, 0.25);
+      position: relative;
+      z-index: 2;
+    }
+    .type-attack .card-header  { background: linear-gradient(90deg, #FF8FAB, #FB6F92); }
+    .type-defense .card-header { background: linear-gradient(90deg, #64B5F6, #42A5F5); }
+    .type-skill .card-header   { background: linear-gradient(90deg, #66BB6A, #43A047); }
+    .type-power .card-header   { background: linear-gradient(90deg, #FFB74D, #FB8C00); }
+
+    .card-art {
+      height: 94px;
+      margin: 7px 0;
+      border-radius: 14px;
+      background: #FFF;
+      border: 2.5px solid #FFF;
+      overflow: hidden;
+      box-shadow: inset 0 2px 6px rgba(93, 64, 55, 0.12), 0 3px 8px rgba(93, 64, 55, 0.1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      z-index: 2;
+    }
+    .card-art svg, .card-art img.art-img {
+      width: 100%;
+      height: 100%;
+      display: block;
+      object-fit: cover;
+    }
+    .sprite-wrap img.sprite-img {
+      width: 118px;
+      height: 118px;
+      border-radius: 26px;
+      object-fit: cover;
+      border: 3px solid #FFF;
+      box-shadow: 0 8px 18px rgba(255, 143, 171, 0.32);
+      background: #FFFDF9;
+      display: block;
+    }
+
+    .card-desc {
+      flex: 1;
+      background: rgba(255, 255, 255, 0.92);
+      border: 1.5px solid rgba(255, 255, 255, 0.98);
+      border-radius: 12px;
+      padding: 6px 8px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      line-height: 1.44;
+      color: var(--text-main);
+      text-align: center;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      z-index: 2;
+    }
+    .kw { color: var(--accent-pink-deep); font-weight: 900; }
+
+    .card-footer {
+      margin-top: 5px;
+      text-align: center;
+      font-size: 0.69rem;
+      font-weight: 800;
+      color: var(--text-sub);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      position: relative;
+      z-index: 2;
+    }
+    .rarity-rare .card-footer { color: #1976D2; }
+    .rarity-epic .card-footer { color: #D8436A; }
+    @keyframes holoShimmer {
+      0% { background-position: 180% 0%; }
+      100% { background-position: -80% 100%; }
+    }
+
+    /* ===== Floating FX ===== */
+    .fx-float {
+      position: absolute;
+      left: 50%;
+      top: 18%;
+      transform: translateX(-50%);
+      font-weight: 900;
+      font-size: 1.45rem;
+      pointer-events: none;
+      z-index: 40;
+      text-shadow: 0 2px 0 #FFF, 0 -2px 0 #FFF, 2px 0 0 #FFF, -2px 0 0 #FFF;
+      animation: floatUpFade 0.95s ease-out forwards;
+    }
+    .fx-dmg { color: #E91E63; }
+    .fx-blk { color: #1E88E5; }
+    .fx-heal { color: #43A047; }
+    .fx-buff { color: #F57C00; }
+
+    .hit-shake {
+      animation: hitWobble 0.38s ease !important;
+    }
+
+    /* ===== Modals (Reward / Campfire / Deck Viewer / End Screen) ===== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(93, 64, 55, 0.38);
+      backdrop-filter: blur(5px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 60;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .modal-box {
+      width: 100%;
+      max-width: 720px;
+      max-height: 88vh;
+      overflow-y: auto;
+      background: #FFFDF9;
+      border: 4px solid #FFF;
+      border-radius: 30px;
+      padding: 24px 22px;
+      box-shadow: 0 18px 40px rgba(93, 64, 55, 0.25);
+      text-align: center;
+    }
+    .modal-title {
+      margin: 0 0 6px;
+      font-size: 1.45rem;
+      color: var(--accent-pink-deep);
+    }
+    .modal-sub {
+      margin: 0 0 18px;
+      font-size: 0.95rem;
+      color: var(--text-sub);
+    }
+    .modal-cards {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 14px;
+      margin: 14px 0 18px;
+    }
+    .kawaii-btn {
+      background: var(--accent-pink);
+      color: #FFF;
+      border: 3px solid #FFF;
+      border-radius: 50px;
+      padding: 11px 26px;
+      font-family: inherit;
+      font-weight: 800;
+      font-size: 0.96rem;
+      cursor: pointer;
+      box-shadow: var(--shadow-pink);
+      transition: transform 0.18s ease;
+      margin: 4px;
+    }
+    .kawaii-btn:hover { transform: scale(1.06); }
+    .kawaii-btn.secondary { background: var(--accent-blue); }
+    .kawaii-btn.mint { background: var(--accent-green); }
+    .kawaii-btn.cream { background: #FFF; color: var(--text-main); border-color: var(--border-soft); }
+
+    /* ===== Animations ===== */
+    @keyframes bobIdle {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+    }
+    @keyframes floatY {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-4px); }
+    }
+    @keyframes pulseSoft {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.04); }
+    }
+    @keyframes hitWobble {
+      0% { transform: scale(1, 1); }
+      25% { transform: scale(1.18, 0.82) translateX(-8px); }
+      55% { transform: scale(0.9, 1.12) translateX(8px); }
+      100% { transform: scale(1, 1); }
+    }
+    @keyframes floatUpFade {
+      0% { opacity: 1; transform: translate(-50%, 0) scale(0.9); }
+      30% { opacity: 1; transform: translate(-50%, -18px) scale(1.12); }
+      100% { opacity: 0; transform: translate(-50%, -56px) scale(0.95); }
+    }
+
+    /* ===== Responsive ===== */
+    @media (max-width: 760px) {
+      .arena { flex-direction: column; align-items: center; gap: 14px; }
+      .controls-bar { flex-wrap: wrap; justify-content: center; }
+      .side-dock { flex-direction: row; width: 100%; justify-content: space-around; }
+      .card { width: 126px; min-height: 184px; }
+      .unit-card { width: 148px; }
+      .sprite-wrap { width: 98px; height: 98px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top HUD -->
+  <header class="hud">
+    <div class="hud-group">
+      <span class="brand-title">✨ 星糖精靈物語</span>
+      <span class="pill hp" id="hud-hp">❤️ 60 / 60</span>
+      <span class="pill gold" id="hud-gold">🪙 0</span>
+      <span class="pill stage" id="hud-stage">📍 第 1 關</span>
+    </div>
+    <div class="hud-group">
+      <button class="hud-btn" id="btn-view-master">📚 牌組 (<span id="master-count">10</span>)</button>
+      <button class="hud-btn" id="btn-mute">🔊 音效開</button>
+      <button class="hud-btn" id="btn-restart">🔄 重新開局</button>
+    </div>
+  </header>
+
+  <main class="stage-container">
+    <!-- 4-Stage Mini-Adventure Progress -->
+    <div class="progress-track" id="progress-track"></div>
+
+    <!-- Contextual Hint Banner -->
+    <div class="status-banner">
+      <div class="banner-pill" id="status-banner">🌸 歡迎來到甜點之森！點選卡片即可出牌～</div>
+    </div>
+
+    <!-- Battle Arena -->
+    <section class="arena" id="arena">
+      <div class="fighter-side" id="player-side"></div>
+      <div class="fighter-side" id="enemy-side"></div>
+    </section>
+
+    <!-- Bottom Hand & Controls -->
+    <section class="controls-bar">
+      <div class="side-dock">
+        <div class="energy-orb" id="energy-orb">
+          <span class="val" id="energy-val">3/3</span>
+          <span class="lbl">星糖能量</span>
+        </div>
+        <button class="pile-btn" id="btn-view-deck">🃏 抽牌堆：<span id="deck-count">0</span></button>
+      </div>
+
+      <div class="hand-area" id="hand-area"></div>
+
+      <div class="side-dock">
+        <button class="end-turn-btn" id="btn-end-turn">結束回合 ▶</button>
+        <button class="pile-btn" id="btn-view-discard">🧺 棄牌堆：<span id="discard-count">0</span></button>
+      </div>
+    </section>
+  </main>
+
+  <!-- Universal Modal -->
+  <div class="modal-backdrop" id="modal">
+    <div class="modal-box" id="modal-box"></div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. Seeded PRNG (mulberry32) + Fisher-Yates Shuffle
+    // =========================================================================
+    function createRng(seed) {
+      let a = seed >>> 0;
+      return function() {
+        a |= 0; a = (a + 0x6D2B79F5) | 0;
+        let t = Math.imul(a ^ (a >>> 15), 1 | a);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+
+    function shuffle(arr, rng) {
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(rng() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
+    // =========================================================================
+    // 2. Cute Web Audio Synthesizer (No External Assets Needed)
+    // =========================================================================
+    const Sound = {
+      ctx: null,
+      muted: false,
+      ensure() {
+        if (this.muted) return null;
+        if (!this.ctx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) this.ctx = new AC();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+        return this.ctx;
+      },
+      tone(freq, dur = 0.12, type = 'sine', gain = 0.12, delay = 0) {
+        const ctx = this.ensure();
+        if (!ctx) return;
+        const now = ctx.currentTime + delay;
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        g.gain.setValueAtTime(gain, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + dur);
+        osc.connect(g);
+        g.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + dur);
+      },
+      playAttack() { this.tone(520, 0.08, 'triangle', 0.14); this.tone(780, 0.12, 'sine', 0.12, 0.06); },
+      playShield() { this.tone(420, 0.12, 'sine', 0.12); this.tone(620, 0.16, 'sine', 0.11, 0.07); },
+      playSkill()  { this.tone(587, 0.09, 'sine', 0.11); this.tone(880, 0.14, 'triangle', 0.10, 0.06); },
+      playPower()  { [523, 659, 784, 1046].forEach((f, i) => this.tone(f, 0.16, 'triangle', 0.11, i * 0.06)); },
+      playHit()    { this.tone(190, 0.16, 'sawtooth', 0.09); },
+      playWin()    { [523, 659, 784, 1046].forEach((f, i) => this.tone(f, 0.22, 'sine', 0.13, i * 0.09)); }
+    };
+
+    // =========================================================================
+    // 3. Data-Driven Card Catalog (12 Core Cards with Upgraded '+' Versions)
+    // =========================================================================
+    const CARD_DB = {
+      star_bonk: {
+        id: 'star_bonk', name: '星糖敲擊', icon: '🌟', type: 'attack', rarity: '基礎',
+        cost: 1, target: 'enemy',
+        effects: [{ op: 'damage', amount: 6 }],
+        up: { name: '星糖敲擊+', cost: 1, effects: [{ op: 'damage', amount: 9 }] }
+      },
+      mallow_shield: {
+        id: 'mallow_shield', name: '棉花糖護盾', icon: '☁️', type: 'defense', rarity: '基礎',
+        cost: 1, target: 'self',
+        effects: [{ op: 'block', amount: 5 }],
+        up: { name: '棉花糖護盾+', cost: 1, effects: [{ op: 'block', amount: 8 }] }
+      },
+      berry_double: {
+        id: 'berry_double', name: '草莓雙重敲擊', icon: '🍓', type: 'attack', rarity: '基礎',
+        cost: 1, target: 'enemy',
+        effects: [
+          { op: 'damage', amount: 4, times: 2 },
+          { op: 'status_self', status: 'sweetness', amount: 1 }
+        ],
+        up: {
+          name: '草莓雙重敲擊+', cost: 1,
+          effects: [
+            { op: 'damage', amount: 5, times: 2 },
+            { op: 'status_self', status: 'sweetness', amount: 1 }
+          ]
+        }
+      },
+      sweet_wish: {
+        id: 'sweet_wish', name: '甜蜜祈願', icon: '🎀', type: 'skill', rarity: '基礎',
+        cost: 1, target: 'self',
+        effects: [
+          { op: 'draw', amount: 2 },
+          { op: 'status_self', status: 'sweetness', amount: 1 }
+        ],
+        up: {
+          name: '甜蜜祈願+', cost: 1,
+          effects: [
+            { op: 'draw', amount: 3 },
+            { op: 'status_self', status: 'sweetness', amount: 1 }
+          ]
+        }
+      },
+      frosting_bomb: {
+        id: 'frosting_bomb', name: '糖霜炸彈', icon: '🧁', type: 'attack', rarity: '普通',
+        cost: 1, target: 'enemy',
+        effects: [
+          { op: 'damage', amount: 7 },
+          { op: 'status_enemy', status: 'vulnerable', amount: 2 }
+        ],
+        up: {
+          name: '糖霜炸彈+', cost: 1,
+          effects: [
+            { op: 'damage', amount: 9 },
+            { op: 'status_enemy', status: 'vulnerable', amount: 3 }
+          ]
+        }
+      },
+      bubble_bounce: {
+        id: 'bubble_bounce', name: '泡泡反彈', icon: '🫧', type: 'defense', rarity: '普通',
+        cost: 1, target: 'enemy',
+        effects: [
+          { op: 'block', amount: 6 },
+          { op: 'status_enemy', status: 'weak', amount: 1 }
+        ],
+        up: {
+          name: '泡泡反彈+', cost: 1,
+          effects: [
+            { op: 'block', amount: 8 },
+            { op: 'status_enemy', status: 'weak', amount: 2 }
+          ]
+        }
+      },
+      zero_macaron: {
+        id: 'zero_macaron', name: '零卡馬卡龍', icon: '🍬', type: 'skill', rarity: '普通',
+        cost: 0, target: 'self', exhaust: true,
+        effects: [
+          { op: 'energy', amount: 1 },
+          { op: 'status_self', status: 'sweetness', amount: 1 }
+        ],
+        up: {
+          name: '零卡馬卡龍+', cost: 0, exhaust: true,
+          effects: [
+            { op: 'energy', amount: 2 },
+            { op: 'status_self', status: 'sweetness', amount: 2 }
+          ]
+        }
+      },
+      pudding_slam: {
+        id: 'pudding_slam', name: '布丁衝撞', icon: '🍮', type: 'attack', rarity: '稀有',
+        cost: 1, target: 'enemy',
+        effects: [{ op: 'damage_equal_block' }],
+        up: { name: '布丁衝撞+', cost: 0, effects: [{ op: 'damage_equal_block' }] }
+      },
+      cream_barrier: {
+        id: 'cream_barrier', name: '鮮奶油結界', icon: '🍰', type: 'defense', rarity: '稀有',
+        cost: 2, target: 'self',
+        effects: [
+          { op: 'block', amount: 14 },
+          { op: 'retain_half_block' }
+        ],
+        up: {
+          name: '鮮奶油結界+', cost: 2,
+          effects: [
+            { op: 'block', amount: 18 },
+            { op: 'retain_half_block' }
+          ]
+        }
+      },
+      star_chain: {
+        id: 'star_chain', name: '星糖連星陣', icon: '🌠', type: 'attack', rarity: '稀有',
+        cost: 2, target: 'all_enemies',
+        effects: [{ op: 'damage_all_combo', base: 8, perCard: 2 }],
+        up: {
+          name: '星糖連星陣+', cost: 2,
+          effects: [{ op: 'damage_all_combo', base: 11, perCard: 2 }]
+        }
+      },
+      baker_blessing: {
+        id: 'baker_blessing', name: '甜點師的加護', icon: '👑', type: 'power', rarity: '史詩',
+        cost: 1, target: 'self',
+        effects: [{ op: 'power_baker', amount: 4 }],
+        up: {
+          name: '甜點師的加護+', cost: 1,
+          effects: [{ op: 'power_baker', amount: 6 }]
+        }
+      },
+      meteor_sundae: {
+        id: 'meteor_sundae', name: '流星聖代', icon: '🍨', type: 'attack', rarity: '史詩',
+        cost: 3, target: 'enemy', exhaust: true,
+        effects: [
+          { op: 'damage', amount: 22 },
+          { op: 'status_all_enemies', status: 'vulnerable', amount: 2 }
+        ],
+        up: {
+          name: '流星聖代+', cost: 3, exhaust: true,
+          effects: [
+            { op: 'damage', amount: 30 },
+            { op: 'status_all_enemies', status: 'vulnerable', amount: 2 }
+          ]
+        }
+      }
+    };
+
+    const REWARD_POOL = [
+      'frosting_bomb', 'bubble_bounce', 'zero_macaron',
+      'pudding_slam', 'cream_barrier', 'star_chain',
+      'baker_blessing', 'meteor_sundae', 'berry_double', 'sweet_wish'
+    ];
+
+    function getCardSpec(inst) {
+      const base = CARD_DB[inst.cardId];
+      if (!inst.upgraded) return base;
+      return { ...base, ...base.up };
+    }
+
+    function describeCard(inst) {
+      const spec = getCardSpec(inst);
+      const parts = [];
+      for (const fx of spec.effects) {
+        if (fx.op === 'damage') {
+          const times = fx.times && fx.times > 1 ? ` ${fx.times} 次` : '';
+          parts.push(`造成 <b>${fx.amount}</b> 點傷害${times}`);
+        } else if (fx.op === 'block') {
+          parts.push(`獲得 <b>${fx.amount}</b> 點<span class="kw">護盾</span>`);
+        } else if (fx.op === 'draw') {
+          parts.push(`抽 <b>${fx.amount}</b> 張牌`);
+        } else if (fx.op === 'energy') {
+          parts.push(`獲得 <b>+${fx.amount}</b> 能量`);
+        } else if (fx.op === 'status_self' && fx.status === 'sweetness') {
+          parts.push(`獲得 <b>${fx.amount}</b> 層<span class="kw">甜度</span>`);
+        } else if (fx.op === 'status_enemy') {
+          const nm = fx.status === 'vulnerable' ? '糖霜' : '軟綿綿';
+          parts.push(`給予 <b>${fx.amount}</b> 層<span class="kw">${nm}</span>`);
+        } else if (fx.op === 'status_all_enemies') {
+          parts.push(`全體敵人 <b>${fx.amount}</b> 層<span class="kw">糖霜</span>`);
+        } else if (fx.op === 'damage_equal_block') {
+          parts.push(`造成等同目前<span class="kw">護盾</span>值的傷害`);
+        } else if (fx.op === 'retain_half_block') {
+          parts.push(`下回合保留一半護盾`);
+        } else if (fx.op === 'damage_all_combo') {
+          parts.push(`全體 <b>${fx.base}</b> 傷害（本回合每打 1 張牌 +${fx.perCard}）`);
+        } else if (fx.op === 'power_baker') {
+          parts.push(`本場每出 3 張牌自動獲得 <b>${fx.amount}</b> 護盾`);
+        }
+      }
+      if (spec.exhaust) parts.push(`<span class="kw">星塵化</span>`);
+      return parts.join('，') + '。';
+    }
+
+    // =========================================================================
+    // 4. High-Detail Kawaii Vector Card Art (12 Cards) & Character Sprites (5)
+    // =========================================================================
+    const CARD_ART = {
+      star_bonk: `
+        <svg viewBox="0 0 180 112" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="sb-bg" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#FFE4EF"/><stop offset="100%" stop-color="#FFF4C2"/>
+            </linearGradient>
+            <radialGradient id="sb-glow" cx="62%" cy="42%" r="48%">
+              <stop offset="0%" stop-color="#FFFDE7" stop-opacity="0.95"/>
+              <stop offset="60%" stop-color="#FFB3C6" stop-opacity="0.4"/>
+              <stop offset="100%" stop-color="#FF8FAB" stop-opacity="0"/>
+            </radialGradient>
+          </defs>
+          <rect width="180" height="112" fill="url(#sb-bg)"/>
+          <circle cx="112" cy="46" r="52" fill="url(#sb-glow)"/>
+          <!-- Magic Swing Arc -->
+          <path d="M22 96 Q78 88 124 38" fill="none" stroke="#FF8FAB" stroke-width="14" stroke-linecap="round" opacity="0.35"/>
+          <path d="M28 92 Q80 82 122 36" fill="none" stroke="#FFF" stroke-width="5" stroke-linecap="round" opacity="0.85"/>
+          <!-- Wand -->
+          <line x1="36" y1="98" x2="108" y2="46" stroke="#8D6E63" stroke-width="8" stroke-linecap="round"/>
+          <line x1="36" y1="98" x2="108" y2="46" stroke="#D7A892" stroke-width="3" stroke-linecap="round"/>
+          <path d="M88 54 Q96 42 106 54 Q96 64 88 54 Z" fill="#FF8FAB" stroke="#5D4037" stroke-width="2"/>
+          <!-- Big Star Candy -->
+          <polygon points="116,16 124,34 144,36 129,49 133,68 116,58 99,68 103,49 88,36 108,34" fill="#FFD54F" stroke="#5D4037" stroke-width="2.6" stroke-linejoin="round"/>
+          <polygon points="116,24 121,36 134,38 124,46 127,58 116,52 105,58 108,46 98,38 111,36" fill="#FFF8E1"/>
+          <!-- Mini Konpeito Candies -->
+          <circle cx="152" cy="24" r="6" fill="#FF8FAB" stroke="#5D4037" stroke-width="1.8"/>
+          <circle cx="156" cy="70" r="7" fill="#81D4FA" stroke="#5D4037" stroke-width="1.8"/>
+          <circle cx="64" cy="30" r="5" fill="#A5D6A7" stroke="#5D4037" stroke-width="1.8"/>
+          <path d="M148 48 L153 53 L148 58 L143 53 Z" fill="#FFF"/>
+          <path d="M74 52 L78 56 L74 60 L70 56 Z" fill="#FFF"/>
+        </svg>`,
+      mallow_shield: `
+        <svg viewBox="0 0 180 112" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="ms-bg" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#D7EEFF"/><stop offset="100%" stop-color="#F2FAFF"/>
+            </linearGradient>
+            <radialGradient id="ms-halo" cx="50%" cy="52%" r="48%">
+              <stop offset="0%" stop-color="#FFFFFF"/><stop offset="70%" stop-color="#90CAF9" stop-opacity="0.45"/><stop offset="100%" stop-color="#64B5F6" stop-opacity="0"/>
+            </radialGradient>
+          </defs>
+          <rect width="180" height="112" fill="url(#ms-bg)"/>
+          <circle cx="90" cy="56" r="52" fill="url(#ms-halo)"/>
+          <circle cx="90" cy="56" r="42" fill="none" stroke="#64B5F6" stroke-width="2.5" stroke-dasharray="6 5" opacity="0.7"/>
+          <!-- Fluffy Cloud Shield -->
+          <path d="M52 44 C40 44 36 62 48 68 C48 84 72 96 90 100 C108 96 132 84 132 68 C144 62 140 44 128 44 C126 26 106 20 90 26 C74 20 54 26 52 44 Z" fill="#FFFFFF" stroke="#42A5F5" stroke-width="3" stroke-linejoin="round"/>
+          <path d="M62 46 C58 34 74 28 90 34 C106 28 122 34 118 46" fill="none" stroke="#BBDEFB" stroke-width="4" stroke-linecap="round"/>
+          <!-- Cute Center Emblem -->
+          <path d="M90 42 L106 50 V66 C106 76 90 84 90 84 C90 84 74 76 74 66 V50 Z" fill="#90CAF9" stroke="#5D4037" stroke-width="2.2"/>
+          <polygon points="90,52 93,59 100,60 95,64 96,71 90,67 84,71 85,64 80,60 87,59" fill="#FFFDE7"/>
+          <!-- Bubbles -->
+          <circle cx="30" cy="30" r="8" fill="#FFF" fill-opacity="0.7" stroke="#64B5F6" stroke-width="1.8"/>
+          <circle cx="152" cy="34" r="6" fill="#FFF" fill-opacity="0.7" stroke="#64B5F6" stroke-width="1.8"/>
+          <circle cx="146" cy="86" r="9" fill="#FFF" fill-opacity="0.7" stroke="#64B5F6" stroke-width="1.8"/>
+        </svg>`,
+      berry_double: `
+        <svg viewBox="0 0 180 112" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="bd-bg" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#FFD6E7"/><stop offset="100%" stop-color="#FFF0F5"/>
+            </linearGradient>
+          </defs>
+          <rect width="180" height="112" fill="url(#bd-bg)"/>
+          <!-- Twin Slash Arcs -->
+          <path d="M16 90 Q86 14 166 28" fill="none" stroke="#FB6F92" stroke-width="10" stroke-linecap="round" opacity="0.45"/>
+          <path d="M24 102 Q104 42 164 78" fill="none" stroke="#FF8FAB" stroke-width="10" stroke-linecap="round" opacity="0.45"/>
+          <path d="M18 88 Q86 16 164 28" fill="none" stroke="#FFF" stroke-width="3.5" stroke-linecap="round"/>
+          <path d="M26 100 Q104 44 162 78" fill="none" stroke="#FFF" stroke-width="3.5" stroke-linecap="round"/>
+          <!-- Strawberry 1 -->
+          <g transform="translate(58,48) rotate(-18)">
+            <path d="M0 -22 C18 -22 22 -2 0 24 C-22 -2 -18 -22 0 -22 Z" fill="#FF5C8A" stroke="#5D4037" stroke-width="2.5"/>
+            <path d="M-12 -18 Q0 -28 12 -18 Q0 -12 -12 -18 Z" fill="#66BB6A" stroke="#5D4037" stroke-width="2"/>
+            <circle cx="-6" cy="-4" r="1.8" fill="#FFFDE7"/><circle cx="6" cy="-4" r="1.8" fill="#FFFDE7"/><circle cx="0" cy="7" r="1.8" fill="#FFFDE7"/>
+          </g>
+          <!-- Strawberry 2 -->
+          <g transform="translate(124,62) rotate(20)">
+            <path d="M0 -20 C16 -20 20 -2 0 22 C-20 -2 -16 -20 0 -20 Z" fill="#FF8FAB" stroke="#5D4037" stroke-width="2.5"/>
+            <path d="M-11 -16 Q0 -26 11 -16 Q0 -10 -11 -16 Z" fill="#81C784" stroke="#5D4037" stroke-width="2"/>
+            <circle cx="-5" cy="-3" r="1.8" fill="#FFFDE7"/><circle cx="5" cy="-3" r="1.8" fill="#FFFDE7"/><circle cx="0" cy="7" r="1.8" fill="#FFFDE7"/>
+          </g>
+          <!-- Sparkle Hearts -->
+          <path d="M92 22 C92 17 85 17 85 22 C85 27 92 31 92 31 C92 31 99 27 99 22 C99 17 92 17 92 22 Z" fill="#FFD54F" stroke="#5D4037" stroke-width="1.5"/>
+        </svg>`,
+      sweet_wish: `
+        <svg viewBox="0 0 180 112" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="sw-bg" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#D8F8E3"/><stop offset="100%" stop-color="#FFFDE7"/>
+            </linearGradient>
+            <radialGradient id="sw-glow" cx="50%" cy="54%" r="44%">
+              <stop offset="0%" stop-color="#FFF9C4"/><stop offset="100%" stop-color="#A5D6A7" stop-opacity="0"/>
+            </radialGradient>
+          </defs>
+          <rect width="180" height="112" fill="url(#sw-bg)"/>
+          <circle cx="90" cy="60" r="52" fill="url(#sw-glow)"/>
+          <!-- Wish Potion Bottle -->
+          <rect x="78" y="18" width="24" height="10" rx="4" fill="#D7A892" stroke="#5D4037" stroke-width="2.4"/>
+          <path d="M74 28 H106 L102 42 C118 48 124 66 118 82 C114 94 102 98 90 98 C78 98 66 94 62 82 C56 66 62 48 78 42 Z" fill="#FFFDF9" fill-opacity="0.88" stroke="#5D4037" stroke-width="2.6"/>
+          <!-- Glowing Liquid Inside -->
+          <path d="M64 68 Q90 60 116 68 C118 84 106 94 90 94 C74 94 62 84 64 68 Z" fill="#A5D6A7"/>
+          <polygon points="90,54 93,61 101,62 95,67 97,75 90,71 83,75 85,67 79,62 87,61" fill="#FFD54F" stroke="#5D4037" stroke-width="1.6"/>
+          <!-- Pink Ribbon -->
+          <path d="M76 38 Q90 44 104 38" fill="none" stroke="#FF8FAB" stroke-width="5" stroke-linecap="round"/>
+          <ellipse cx="70" cy="40" rx="8" ry="5" fill="#FF8FAB" stroke="#5D4037" stroke-width="1.8"/>
+          <ellipse cx="110" cy="40" rx="8" ry="5" fill="#FF8FAB" stroke="#5D4037" stroke-width="1.8"/>
+          <!-- Floating Mini Cards & Stars -->
+          <rect x="24" y="28" width="18" height="24" rx="4" fill="#FFF0F5" stroke="#FF8FAB" stroke-width="2" transform="rotate(-14 33 40)"/>
+          <rect x="138" y="24" width="18" height="24" rx="4" fill="#E3F2FD" stroke="#64B5F6" stroke-width="2" transform="rotate(14 147 36)"/>
+          <circle cx="40" cy="82" r="4" fill="#FFD54F"/><circle cx="144" cy="78" r="5" fill="#FF8FAB"/>
+        </svg>`,
+      frosting_bomb: `
+        <svg viewBox="0 0 180 112" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <radialGradient id="fb-bg" cx="50%" cy="50%" r="60%">
+              <stop offset="0%" stop-color="#FFFDE7"/><stop offset="100%" stop-color="#FFD1E3"/>
+            </radialGradient>
+          </defs>
+          <rect width="180" height="112" fill="url(#fb-bg)"/>
+          <!-- Explosion Starburst -->
+          <polygon points="90,6 102,28 130,18 124,42 154,48 132,66 150,90 120,86 112,106 90,90 68,106 60,86 30,90 48,66 26,48 56,42 50,18 78,28" fill="#FFB3C6" opacity="0.45"/>
+          <!-- Cupcake Base -->
+          <path d="M62 68 H118 L110 98 H70 Z" fill="#FFAB91" stroke="#5D4037" stroke-width="2.6"/>
+          <line x1="78" y1="68" x2="80" y2="98" stroke="#5D4037" stroke-width="1.8" opacity="0.5"/>
+          <line x1="90" y1="68" x2="90" y2="98" stroke="#5D4037" stroke-width="1.8" opacity="0.5"/>
+          <line x1="102" y1="68" x2="100" y2="98" stroke="#5D4037" stroke-width="1.8" opacity="0.5"/>
+          <!-- Swirled Frosting -->
+          <path d="M54 68 C50 52 68 46 72 44 C72 30 108 30 108 44 C112 46 130 52 126 68 Z" fill="#FFF0F5" stroke="#5D4037" stroke-width="2.6"/>
+          <!-- Sparking Fuse & Cherry -->
+          <circle cx="90" cy="30" r="9" fill="#FF5C8A" stroke="#5D4037" stroke-width="2.2"/>
+          <path d="M94 22 Q108 10 122 18" fill="none" stroke="#5D4037" stroke-width="2.5" stroke-linecap="round"/>
+          <polygon points="126,10 129,16 136,16 130,20 132,26 126,22 120,26 122,20 116,16 123,16" fill="#FFD54F"/>
+          <!-- Rainbow Sprinkles -->
+          <rect x="70" y="54" width="8" height="3.5" rx="2" fill="#64B5F6" transform="rotate(-20 74 56)"/>
+          <rect x="96" y="52" width="8" height="3.5" rx="2" fill="#FFD54F" transform="rotate(24 100 54)"/>
+          <rect x="84" y="42" width="8" height="3.5" rx="2" fill="#81C784" transform="rotate(-10 88 44)"/>
+        </svg>`,
+      bubble_bounce: `
+        <svg viewBox="0 0 180 112" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="bb-bg" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#E1F5FE"/><stop offset="100%" stop-color="#F3E5F5"/>
+            </linearGradient>
+            <radialGradient id="bb-orb" cx="35%" cy="30%" r="65%">
+              <stop offset="0%" stop-color="#FFFFFF"/><stop offset="55%" stop-color="#B3E5FC" stop-opacity="0.65"/><stop offset="100%" stop-color="#CE93D8" stop-opacity="0.75"/>
+            </radialGradient>
+          </defs>
+          <rect width="180" height="112" fill="url(#bb-bg)"/>
+          <!-- Big Iridescent Bubble -->
+          <circle cx="90" cy="58" r="38" fill="url(#bb-orb)" stroke="#64B5F6" stroke-width="3"/>
+          <ellipse cx="75" cy="40" rx="11" ry="6" fill="#FFF" opacity="0.9" transform="rotate(-28 75 40)"/>
+          <circle cx="65" cy="52" r="3" fill="#FFF"/>
+          <!-- Bounce Ripple -->
+          <path d="M126 30 Q144 58 126 86" fill="none" stroke="#BA68C8" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="5 5"/>
+          <path d="M54 30 Q36 58 54 86" fill="none" stroke="#64B5F6" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="5 5"/>
+          <!-- Mini Bubbles -->
+          <circle cx="34" cy="34" r="10" fill="url(#bb-orb)" stroke="#64B5F6" stroke-width="2"/>
+          <circle cx="148" cy="36" r="12" fill="url(#bb-orb)" stroke="#CE93D8" stroke-width="2"/>
+          <circle cx="142" cy="84" r="7" fill="url(#bb-orb)" stroke="#64B5F6" stroke-width="2"/>
+          <circle cx="38" cy="84" r="8" fill="url(#bb-orb)" stroke="#CE93D8" stroke-width="2"/>
+        </svg>`,
+      zero_macaron: `
+        <svg viewBox="0 0 180 112" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="zm-bg" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#E8F8EC"/><stop offset="100%" stop-color="#FFF9C4"/>
+            </linearGradient>
+          </defs>
+          <rect width="180" height="112" fill="url(#zm-bg)"/>
+          <!-- Energy Aura Rings -->
+          <ellipse cx="90" cy="60" rx="64" ry="34" fill="none" stroke="#FFD54F" stroke-width="3" stroke-dasharray="8 6"/>
+          <circle cx="90" cy="58" r="40" fill="#FFFDE7" opacity="0.8"/>
+          <!-- Macaron -->
+          <path d="M50 54 C50 32 130 32 130 54 Z" fill="#FF8FAB" stroke="#5D4037" stroke-width="2.6"/>
+          <rect x="46" y="54" width="88" height="12" rx="6" fill="#FFFDE7" stroke="#5D4037" stroke-width="2.4"/>
+          <path d="M50 66 C50 86 130 86 130 66 Z" fill="#81D4FA" stroke="#5D4037" stroke-width="2.6"/>
+          <ellipse cx="76" cy="42" rx="14" ry="4" fill="#FFF" opacity="0.65"/>
+          <!-- Energy Lightning Stars -->
+          <polygon points="34,26 42,26 37,38 45,38 31,54 35,41 27,41" fill="#FFB74D" stroke="#5D4037" stroke-width="1.6"/>
+          <polygon points="144,24 152,24 147,36 155,36 141,52 145,39 137,39" fill="#FFB74D" stroke="#5D4037" stroke-width="1.6"/>
+          <circle cx="146" cy="84" r="5" fill="#66BB6A"/><circle cx="34" cy="82" r="5" fill="#FF8FAB"/>
+        </svg>`,
+      pudding_slam: `
+        <svg viewBox="0 0 180 112" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="ps-bg" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#E3F2FD"/><stop offset="100%" stop-color="#FFE0B2"/>
+            </linearGradient>
+          </defs>
+          <rect width="180" height="112" fill="url(#ps-bg)"/>
+          <!-- Anime Speed Lines -->
+          <line x1="8" y1="26" x2="66" y2="26" stroke="#64B5F6" stroke-width="4" stroke-linecap="round"/>
+          <line x1="16" y1="54" x2="54" y2="54" stroke="#FFF" stroke-width="5" stroke-linecap="round"/>
+          <line x1="6" y1="82" x2="62" y2="82" stroke="#FFB74D" stroke-width="4" stroke-linecap="round"/>
+          <!-- Shield Aura Cone -->
+          <path d="M126 16 Q166 56 126 96" fill="none" stroke="#42A5F5" stroke-width="8" stroke-linecap="round" opacity="0.7"/>
+          <path d="M134 26 Q158 56 134 86" fill="none" stroke="#FFF" stroke-width="3.5" stroke-linecap="round"/>
+          <!-- Charging Pudding -->
+          <g transform="translate(8,0)">
+            <path d="M58 88 L68 38 Q94 30 120 38 L130 88 Q94 98 58 88 Z" fill="#FFE082" stroke="#5D4037" stroke-width="2.8"/>
+            <path d="M66 42 Q94 28 122 42 L124 52 Q110 58 98 50 Q86 60 64 52 Z" fill="#A1622C" stroke="#5D4037" stroke-width="2.4"/>
+            <circle cx="88" cy="66" r="3.5" fill="#5D4037"/><circle cx="108" cy="66" r="3.5" fill="#5D4037"/>
+            <path d="M94 74 Q98 78 102 74" fill="none" stroke="#5D4037" stroke-width="2.2" stroke-linecap="round"/>
+          </g>
+        </svg>`,
+      cream_barrier: `
+        <svg viewBox="0 0 180 112" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="cb-bg" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#BBDEFB"/><stop offset="100%" stop-color="#FFF0F5"/>
+            </linearGradient>
+          </defs>
+          <rect width="180" height="112" fill="url(#cb-bg)"/>
+          <!-- Grand Cream Dome -->
+          <path d="M24 98 C24 38 156 38 156 98 Z" fill="#FFFFFF" stroke="#64B5F6" stroke-width="3.5"/>
+          <path d="M40 98 C40 54 140 54 140 98 Z" fill="#E3F2FD" stroke="#90CAF9" stroke-width="2.5"/>
+          <!-- Swirling Cream Layers -->
+          <path d="M36 74 Q64 60 90 74 Q116 60 144 74" fill="none" stroke="#FF8FAB" stroke-width="4" stroke-linecap="round"/>
+          <!-- Top Strawberry Crown -->
+          <path d="M90 14 C104 14 106 30 90 44 C74 30 76 14 90 14 Z" fill="#FF5C8A" stroke="#5D4037" stroke-width="2.4"/>
+          <path d="M80 18 Q90 8 100 18 Q90 22 80 18 Z" fill="#66BB6A" stroke="#5D4037" stroke-width="1.8"/>
+          <!-- Sugar Crystals -->
+          <polygon points="34,34 40,44 34,54 28,44" fill="#FFF" stroke="#64B5F6" stroke-width="2"/>
+          <polygon points="146,34 152,44 146,54 140,44" fill="#FFF" stroke="#64B5F6" stroke-width="2"/>
+        </svg>`,
+      star_chain: `
+        <svg viewBox="0 0 180 112" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="sc-bg" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#3F3D73"/><stop offset="55%" stop-color="#8E6BBF"/><stop offset="100%" stop-color="#FF9EBB"/>
+            </linearGradient>
+          </defs>
+          <rect width="180" height="112" fill="url(#sc-bg)"/>
+          <!-- Constellation Lines -->
+          <polyline points="28,76 62,32 98,66 132,26 156,74" fill="none" stroke="#FFFDE7" stroke-width="3" stroke-dasharray="5 4"/>
+          <path d="M20 26 Q90 8 164 42" fill="none" stroke="#FFD54F" stroke-width="2" opacity="0.65"/>
+          <!-- Glowing Constellation Stars -->
+          <g fill="#FFD54F" stroke="#FFF" stroke-width="1.5">
+            <polygon points="28,64 31,72 40,73 33,78 35,86 28,82 21,86 23,78 16,73 25,72"/>
+            <polygon points="62,18 66,28 76,29 68,35 70,45 62,40 54,45 56,35 48,29 58,28"/>
+            <polygon points="98,52 102,62 112,63 104,69 106,79 98,74 90,79 92,69 84,63 94,62" fill="#FF8FAB"/>
+            <polygon points="132,12 136,22 146,23 138,29 140,39 132,34 124,39 126,29 118,23 128,22"/>
+            <polygon points="156,62 159,70 168,71 161,76 163,84 156,80 149,84 151,76 144,71 153,70" fill="#81D4FA"/>
+          </g>
+        </svg>`,
+      baker_blessing: `
+        <svg viewBox="0 0 180 112" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <radialGradient id="bk-bg" cx="50%" cy="50%" r="58%">
+              <stop offset="0%" stop-color="#FFFDE7"/><stop offset="65%" stop-color="#FFE082"/><stop offset="100%" stop-color="#FFCCBC"/>
+            </radialGradient>
+          </defs>
+          <rect width="180" height="112" fill="url(#bk-bg)"/>
+          <!-- Sacred Golden Halo -->
+          <circle cx="90" cy="56" r="44" fill="none" stroke="#FFF" stroke-width="4" opacity="0.85"/>
+          <circle cx="90" cy="56" r="35" fill="none" stroke="#FFB74D" stroke-width="2.5" stroke-dasharray="6 4"/>
+          <!-- Royal Patissier Crown -->
+          <path d="M54 78 L46 40 L72 56 L90 28 L108 56 L134 40 L126 78 Z" fill="#FFD54F" stroke="#5D4037" stroke-width="2.8" stroke-linejoin="round"/>
+          <rect x="54" y="76" width="72" height="12" rx="6" fill="#FF8FAB" stroke="#5D4037" stroke-width="2.5"/>
+          <circle cx="90" cy="60" r="6" fill="#FF5C8A" stroke="#FFF" stroke-width="2"/>
+          <circle cx="46" cy="36" r="5" fill="#FFF" stroke="#5D4037" stroke-width="2"/>
+          <circle cx="90" cy="24" r="6" fill="#FFF" stroke="#5D4037" stroke-width="2"/>
+          <circle cx="134" cy="36" r="5" fill="#FFF" stroke="#5D4037" stroke-width="2"/>
+          <!-- Floating Hearts -->
+          <circle cx="28" cy="30" r="5" fill="#FFF"/><circle cx="152" cy="84" r="5" fill="#FFF"/>
+        </svg>`,
+      meteor_sundae: `
+        <svg viewBox="0 0 180 112" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="mt-bg" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#4A3F7A"/><stop offset="55%" stop-color="#D17BB8"/><stop offset="100%" stop-color="#FFD54F"/>
+            </linearGradient>
+          </defs>
+          <rect width="180" height="112" fill="url(#mt-bg)"/>
+          <!-- Rainbow Comet Tail -->
+          <path d="M10 10 L114 54 L94 84 L10 38 Z" fill="#FF8FAB" opacity="0.65"/>
+          <path d="M16 4 L120 48 L108 66 L10 24 Z" fill="#FFFDE7" opacity="0.7"/>
+          <!-- Cosmic Sundae Meteor -->
+          <g transform="translate(116,64) rotate(-32)">
+            <polygon points="-24,6 24,6 0,40" fill="#FFCC80" stroke="#5D4037" stroke-width="2.6"/>
+            <circle cx="-12" cy="-2" r="14" fill="#FFF0F5" stroke="#5D4037" stroke-width="2.4"/>
+            <circle cx="12" cy="-2" r="14" fill="#A5D6A7" stroke="#5D4037" stroke-width="2.4"/>
+            <circle cx="0" cy="-14" r="15" fill="#FF8FAB" stroke="#5D4037" stroke-width="2.4"/>
+            <circle cx="0" cy="-30" r="7" fill="#FF3D71" stroke="#5D4037" stroke-width="2"/>
+          </g>
+          <!-- Explosion Stars -->
+          <polygon points="154,22 157,29 164,30 159,34 160,41 154,37 148,41 149,34 144,30 151,29" fill="#FFFDE7"/>
+          <polygon points="44,82 47,89 54,90 49,94 50,101 44,97 38,101 39,94 34,90 41,89" fill="#FFD54F"/>
+        </svg>`
+    };
+
+    const SPRITES = {
+      player: `
+        <svg viewBox="0 0 130 130" width="122" height="122">
+          <defs>
+            <linearGradient id="sp-pl-hat" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#FFB3C6"/><stop offset="100%" stop-color="#FB6F92"/></linearGradient>
+            <linearGradient id="sp-pl-cape" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#E3F2FD"/><stop offset="100%" stop-color="#90CAF9"/></linearGradient>
+          </defs>
+          <ellipse cx="64" cy="118" rx="34" ry="7" fill="rgba(93,64,55,0.14)"/>
+          <!-- Hair Back -->
+          <path d="M34 62 Q30 96 42 102 H86 Q98 96 94 62 Z" fill="#FFE0B2" stroke="#5D4037" stroke-width="2.8"/>
+          <!-- Cape & Body -->
+          <path d="M40 84 Q64 76 88 84 L96 112 Q64 120 32 112 Z" fill="url(#sp-pl-cape)" stroke="#5D4037" stroke-width="2.8"/>
+          <path d="M46 86 Q64 96 82 86" fill="none" stroke="#FFF" stroke-width="4" stroke-linecap="round"/>
+          <circle cx="64" cy="96" r="6.5" fill="#FF8FAB" stroke="#5D4037" stroke-width="2"/>
+          <!-- Face -->
+          <circle cx="64" cy="66" r="23" fill="#FFF3E0" stroke="#5D4037" stroke-width="2.8"/>
+          <!-- Bangs -->
+          <path d="M41 62 Q52 44 64 56 Q76 44 87 62 Q76 54 64 60 Q52 54 41 62 Z" fill="#FFE0B2" stroke="#5D4037" stroke-width="2.2"/>
+          <!-- Anime Eyes -->
+          <ellipse cx="54" cy="68" rx="4.2" ry="5.2" fill="#5D4037"/>
+          <ellipse cx="74" cy="68" rx="4.2" ry="5.2" fill="#5D4037"/>
+          <circle cx="52.5" cy="66" r="1.8" fill="#FFF"/><circle cx="72.5" cy="66" r="1.8" fill="#FFF"/>
+          <circle cx="55.5" cy="70" r="1" fill="#FFB3C6"/><circle cx="75.5" cy="70" r="1" fill="#FFB3C6"/>
+          <ellipse cx="47" cy="74" rx="5" ry="2.8" fill="#FF8FAB" opacity="0.65"/>
+          <ellipse cx="81" cy="74" rx="5" ry="2.8" fill="#FF8FAB" opacity="0.65"/>
+          <path d="M60 75 Q64 79 68 75" fill="none" stroke="#5D4037" stroke-width="2.3" stroke-linecap="round"/>
+          <!-- Witch Hat -->
+          <path d="M22 49 Q64 31 106 49 Q64 60 22 49 Z" fill="url(#sp-pl-hat)" stroke="#5D4037" stroke-width="2.8"/>
+          <path d="M38 45 Q60 6 82 18 Q90 26 88 45 Z" fill="url(#sp-pl-hat)" stroke="#5D4037" stroke-width="2.8"/>
+          <polygon points="65,22 68,29 76,29 70,34 72,41 65,37 58,41 60,34 54,29 62,29" fill="#FFFDE7" stroke="#FFB74D" stroke-width="1.8"/>
+          <!-- Star Wand -->
+          <line x1="98" y1="92" x2="112" y2="54" stroke="#8D6E63" stroke-width="4.5" stroke-linecap="round"/>
+          <polygon points="113,40 116,48 125,48 118,53 120,61 113,56 106,61 108,53 101,48 110,48" fill="#FFD54F" stroke="#5D4037" stroke-width="2"/>
+        </svg>`,
+      slime: `
+        <svg viewBox="0 0 130 130" width="116" height="116">
+          <defs>
+            <radialGradient id="sp-sl-body" cx="42%" cy="35%" r="65%"><stop offset="0%" stop-color="#FFE082"/><stop offset="100%" stop-color="#FFA726"/></radialGradient>
+          </defs>
+          <ellipse cx="65" cy="112" rx="40" ry="8" fill="rgba(93,64,55,0.14)"/>
+          <path d="M22 94 Q20 44 65 36 Q110 44 108 94 Q104 112 65 112 Q26 112 22 94 Z" fill="url(#sp-sl-body)" stroke="#5D4037" stroke-width="3"/>
+          <!-- Caramel Glaze -->
+          <path d="M32 54 Q65 34 98 54 Q88 68 78 58 Q65 72 52 58 Q42 68 32 54 Z" fill="#8D4E2A" stroke="#5D4037" stroke-width="2.4"/>
+          <ellipse cx="48" cy="48" rx="10" ry="4" fill="#FFF" opacity="0.55" transform="rotate(-18 48 48)"/>
+          <!-- Face -->
+          <ellipse cx="50" cy="80" rx="5" ry="6" fill="#5D4037"/><ellipse cx="80" cy="80" rx="5" ry="6" fill="#5D4037"/>
+          <circle cx="48.5" cy="78" r="2" fill="#FFF"/><circle cx="78.5" cy="78" r="2" fill="#FFF"/>
+          <ellipse cx="40" cy="89" rx="6" ry="3.2" fill="#FF8FAB" opacity="0.75"/>
+          <ellipse cx="90" cy="89" rx="6" ry="3.2" fill="#FF8FAB" opacity="0.75"/>
+          <path d="M59 87 Q65 93 71 87" fill="none" stroke="#5D4037" stroke-width="2.6" stroke-linecap="round"/>
+        </svg>`,
+      bat: `
+        <svg viewBox="0 0 130 130" width="116" height="116">
+          <defs>
+            <radialGradient id="sp-bt-body" cx="45%" cy="35%" r="60%"><stop offset="0%" stop-color="#A1887F"/><stop offset="100%" stop-color="#6D4C41"/></radialGradient>
+          </defs>
+          <ellipse cx="65" cy="112" rx="28" ry="6" fill="rgba(93,64,55,0.12)"/>
+          <!-- Cookie Wings -->
+          <path d="M10 60 Q28 30 50 56 Q36 74 22 76 Q16 68 10 60 Z" fill="#BCAAA4" stroke="#5D4037" stroke-width="2.8"/>
+          <path d="M120 60 Q102 30 80 56 Q94 74 108 76 Q114 68 120 60 Z" fill="#BCAAA4" stroke="#5D4037" stroke-width="2.8"/>
+          <!-- Body -->
+          <circle cx="65" cy="66" r="27" fill="url(#sp-bt-body)" stroke="#5D4037" stroke-width="3"/>
+          <polygon points="46,44 39,22 57,39" fill="#8D6E63" stroke="#5D4037" stroke-width="2.8"/>
+          <polygon points="84,44 91,22 73,39" fill="#8D6E63" stroke="#5D4037" stroke-width="2.8"/>
+          <!-- Eyes -->
+          <circle cx="55" cy="64" r="5.5" fill="#FFFDE7"/><circle cx="75" cy="64" r="5.5" fill="#FFFDE7"/>
+          <circle cx="55" cy="64" r="2.8" fill="#5D4037"/><circle cx="75" cy="64" r="2.8" fill="#5D4037"/>
+          <circle cx="54" cy="62.5" r="1.2" fill="#FFF"/><circle cx="74" cy="62.5" r="1.2" fill="#FFF"/>
+          <path d="M57 76 L60 82 L63 76 L67 76 L70 82 L73 76" fill="#FFF" stroke="#5D4037" stroke-width="2"/>
+          <circle cx="96" cy="34" r="4" fill="#FFD54F"/>
+        </svg>`,
+      cookie: `
+        <svg viewBox="0 0 130 130" width="118" height="118">
+          <defs>
+            <linearGradient id="sp-ck-body" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#FFF3E0"/><stop offset="100%" stop-color="#FFCC80"/></linearGradient>
+          </defs>
+          <ellipse cx="65" cy="114" rx="36" ry="7" fill="rgba(93,64,55,0.14)"/>
+          <!-- Knight Helmet Crest -->
+          <path d="M54 24 Q65 6 76 24 Z" fill="#64B5F6" stroke="#5D4037" stroke-width="2.5"/>
+          <!-- Pastry Armor Body -->
+          <rect x="28" y="24" width="74" height="84" rx="24" fill="url(#sp-ck-body)" stroke="#5D4037" stroke-width="3"/>
+          <rect x="28" y="48" width="74" height="10" fill="#FFB74D" stroke="#5D4037" stroke-width="2"/>
+          <!-- Determined Eyes -->
+          <circle cx="50" cy="39" r="4.2" fill="#5D4037"/><circle cx="80" cy="39" r="4.2" fill="#5D4037"/>
+          <circle cx="49" cy="37.5" r="1.5" fill="#FFF"/><circle cx="79" cy="37.5" r="1.5" fill="#FFF"/>
+          <path d="M42 32 L54 35" stroke="#5D4037" stroke-width="2.6" stroke-linecap="round"/>
+          <path d="M88 32 L76 35" stroke="#5D4037" stroke-width="2.6" stroke-linecap="round"/>
+          <!-- Icing Shield Emblem -->
+          <path d="M52 68 H78 V84 C78 94 65 100 65 100 C65 100 52 94 52 84 Z" fill="#64B5F6" stroke="#5D4037" stroke-width="2.6"/>
+          <polygon points="65,74 68,80 74,81 69,85 70,91 65,88 60,91 61,85 56,81 62,80" fill="#FFFDE7"/>
+          <circle cx="40" cy="76" r="4" fill="#8D6E63"/><circle cx="90" cy="80" r="4" fill="#8D6E63"/>
+        </svg>`,
+      boss_pudding: `
+        <svg viewBox="0 0 130 130" width="126" height="126">
+          <defs>
+            <linearGradient id="sp-bs-body" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#FFF9C4"/><stop offset="100%" stop-color="#FFD54F"/></linearGradient>
+            <linearGradient id="sp-bs-glaze" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#CE93D8"/><stop offset="100%" stop-color="#7B1FA2"/></linearGradient>
+          </defs>
+          <!-- Magic Aura -->
+          <ellipse cx="65" cy="112" rx="46" ry="9" fill="rgba(171,71,188,0.25)"/>
+          <circle cx="22" cy="46" r="6" fill="#CE93D8" opacity="0.65"/><circle cx="110" cy="40" r="7" fill="#CE93D8" opacity="0.65"/>
+          <!-- Crown -->
+          <polygon points="44,32 50,12 65,24 80,12 86,32" fill="#FFD54F" stroke="#5D4037" stroke-width="2.8" stroke-linejoin="round"/>
+          <circle cx="65" cy="24" r="3.5" fill="#FF5C8A"/>
+          <!-- Pudding Body -->
+          <path d="M22 102 L34 38 Q65 26 96 38 L108 102 Q65 116 22 102 Z" fill="url(#sp-bs-body)" stroke="#5D4037" stroke-width="3"/>
+          <!-- Blackcurrant Glaze -->
+          <path d="M32 42 Q65 24 98 42 L100 58 Q88 68 78 56 Q65 72 52 56 Q42 68 30 58 Z" fill="url(#sp-bs-glaze)" stroke="#5D4037" stroke-width="2.8"/>
+          <ellipse cx="52" cy="42" rx="11" ry="4" fill="#FFF" opacity="0.45" transform="rotate(-14 52 42)"/>
+          <!-- Playful Wicked Face -->
+          <ellipse cx="50" cy="76" rx="5" ry="6" fill="#5D4037"/><ellipse cx="80" cy="76" rx="5" ry="6" fill="#5D4037"/>
+          <circle cx="48.5" cy="74" r="2" fill="#FFF"/><circle cx="78.5" cy="74" r="2" fill="#FFF"/>
+          <path d="M54 88 Q65 98 76 88" fill="none" stroke="#5D4037" stroke-width="3" stroke-linecap="round"/>
+          <ellipse cx="38" cy="83" rx="6" ry="3.2" fill="#FF8FAB" opacity="0.85"/>
+          <ellipse cx="92" cy="83" rx="6" ry="3.2" fill="#FF8FAB" opacity="0.85"/>
+        </svg>`
+    };
+
+    // =========================================================================
+    // 5. Encounters (4-Stage Mini-Adventure)
+    // =========================================================================
+    const STAGES = [
+      {
+        label: '⚔️ 第 1 關・普通戰', type: 'battle', gold: 25,
+        enemies: [
+          {
+            name: '焦糖史萊姆', sprite: 'slime', maxHp: 26,
+            pattern: [
+              { type: 'atk', val: 7, label: '⚔️ 衝撞 7' },
+              { type: 'debuff', atk: 5, status: 'weak', amt: 1, label: '⚔️ 5 + 軟綿綿' }
+            ]
+          },
+          {
+            name: '苦可可蝙蝠', sprite: 'bat', maxHp: 22,
+            pattern: [
+              { type: 'atk', val: 6, label: '⚔️ 音波 6' },
+              { type: 'def_atk', blk: 6, val: 4, label: '🛡️ 6 + ⚔️ 4' }
+            ]
+          }
+        ]
+      },
+      { label: '🔥 第 2 關・營火休憩', type: 'campfire' },
+      {
+        label: '⭐ 第 3 關・菁英戰', type: 'battle', gold: 45,
+        enemies: [
+          {
+            name: '酥皮鎧甲餅乾', sprite: 'cookie', maxHp: 52,
+            pattern: [
+              { type: 'buff', blk: 10, str: 2, label: '🛡️ 10 + 強化' },
+              { type: 'atk', val: 14, label: '⚔️ 重錘 14' },
+              { type: 'multi_atk', val: 5, times: 2, label: '⚔️ 連打 5×2' }
+            ]
+          }
+        ]
+      },
+      {
+        label: '👑 第 4 關・章節 Boss', type: 'battle', gold: 100, isBoss: true,
+        enemies: [
+          {
+            name: '黑醋栗魔女布丁', sprite: 'boss_pudding', maxHp: 95,
+            pattern: [
+              { type: 'debuff_def', blk: 10, status: 'weak', amt: 2, label: '🛡️ 10 + 軟綿綿×2' },
+              { type: 'multi_atk', val: 8, times: 2, label: '⚔️ 風暴 8×2' },
+              { type: 'buff', blk: 6, str: 3, label: '✨ 甜笑蓄力 (+3攻)' },
+              { type: 'atk', val: 20, label: '💥 黑霧大爆發 20' }
+            ]
+          }
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // 6. Game State (Strict Single-Zone Invariant)
+    // =========================================================================
+    let nextUid = 1;
+    let state = null;
+
+    function makeCard(cardId, upgraded = false) {
+      return { uid: nextUid++, cardId, upgraded };
+    }
+
+    function createStarterDeck() {
+      return [
+        makeCard('star_bonk'), makeCard('star_bonk'), makeCard('star_bonk'), makeCard('star_bonk'),
+        makeCard('mallow_shield'), makeCard('mallow_shield'), makeCard('mallow_shield'), makeCard('mallow_shield'),
+        makeCard('berry_double'), makeCard('sweet_wish')
+      ];
+    }
+
+    function initRun() {
+      const seed = Date.now() & 0xFFFFFFFF;
+      state = {
+        rng: createRng(seed),
+        stageIdx: 0,
+        gold: 0,
+        masterDeck: createStarterDeck(),
+        player: {
+          hp: 60, maxHp: 60, block: 0, energy: 3, maxEnergy: 3,
+          sweetness: 0, weak: 0, vulnerable: 0,
+          retainHalfBlock: false, bakerBlock: 0, cardsPlayedThisTurn: 0, cardsPlayedCounter: 0
+        },
+        zones: { deck: [], hand: [], discard: [], exhaust: [] },
+        enemies: [],
+        phase: 'idle', // 'turn_start' | 'main' | 'enemy_turn' | 'victory' | 'gameover'
+        selectedCardUid: null
+      };
+      closeModal();
+      enterStage(0);
+    }
+
+    // =========================================================================
+    // 7. Stage & Battle Lifecycle
+    // =========================================================================
+    function enterStage(idx) {
+      state.stageIdx = idx;
+      const stage = STAGES[idx];
+      if (stage.type === 'campfire') {
+        renderAll();
+        openCampfireModal();
+        return;
+      }
+
+      // Reset battle-only player state
+      const p = state.player;
+      p.block = 0; p.sweetness = 0; p.weak = 0; p.vulnerable = 0;
+      p.retainHalfBlock = false; p.bakerBlock = 0;
+      p.cardsPlayedThisTurn = 0; p.cardsPlayedCounter = 0;
+
+      // Clone masterDeck into deck zone
+      state.zones.deck = state.masterDeck.map(c => ({ ...c }));
+      shuffle(state.zones.deck, state.rng);
+      state.zones.hand = [];
+      state.zones.discard = [];
+      state.zones.exhaust = [];
+      state.selectedCardUid = null;
+
+      // Spawn enemies
+      state.enemies = stage.enemies.map((e, i) => ({
+        id: i, name: e.name, sprite: e.sprite,
+        hp: e.maxHp, maxHp: e.maxHp, block: 0,
+        strength: 0, vulnerable: 0, weak: 0,
+        pattern: e.pattern, turnIdx: 0
+      }));
+
+      setBanner(`✨ ${stage.label} 開始！觀察敵人頭頂意圖並出牌吧！`);
+      startPlayerTurn();
+    }
+
+    function startPlayerTurn() {
+      state.phase = 'turn_start';
+      const p = state.player;
+      p.energy = p.maxEnergy;
+      p.block = p.retainHalfBlock ? Math.floor(p.block / 2) : 0;
+      p.retainHalfBlock = false;
+      p.sweetness = 0;
+      p.cardsPlayedThisTurn = 0;
+      state.selectedCardUid = null;
+
+      drawCards(5);
+      state.phase = 'main';
+      renderAll();
+    }
+
+    function drawCards(count) {
+      const z = state.zones;
+      for (let i = 0; i < count; i++) {
+        if (z.hand.length >= 10) break;
+        if (z.deck.length === 0) {
+          if (z.discard.length === 0) break;
+          z.deck.push(...z.discard);
+          z.discard.length = 0;
+          shuffle(z.deck, state.rng);
+        }
+        z.hand.push(z.deck.pop());
+      }
+    }
+
+    // =========================================================================
+    // 8. Atomic Card Play & Unified Effect Interpreter
+    // =========================================================================
+    function calcDamage(baseAmt, attacker, defender) {
+      let dmg = baseAmt + (attacker.sweetness || 0) + (attacker.strength || 0);
+      if (attacker.weak > 0) dmg = Math.floor(dmg * 0.75);
+      if (defender.vulnerable > 0) dmg = Math.floor(dmg * 1.5);
+      return Math.max(0, dmg);
+    }
+
+    function applyDamage(target, dmg, targetElId) {
+      let remaining = dmg;
+      if (target.block > 0) {
+        const blocked = Math.min(target.block, remaining);
+        target.block -= blocked;
+        remaining -= blocked;
+      }
+      if (remaining > 0) {
+        target.hp = Math.max(0, target.hp - remaining);
+        spawnFloat(targetElId, `-${remaining}`, 'fx-dmg');
+        triggerHitShake(targetElId);
+      } else {
+        spawnFloat(targetElId, `🛡️ 格擋`, 'fx-blk');
+      }
+    }
+
+    function handleCardClick(uid) {
+      if (state.phase !== 'main') return;
+      const card = state.zones.hand.find(c => c.uid === uid);
+      if (!card) return;
+      const spec = getCardSpec(card);
+      if (state.player.energy < spec.cost) {
+        setBanner('⚡ 星糖能量不足喔！可以按「結束回合」回復能量。');
+        return;
+      }
+
+      // Toggle deselect if clicking already selected card
+      if (state.selectedCardUid === uid) {
+        state.selectedCardUid = null;
+        setBanner('🌸 已取消選取卡片。');
+        renderAll();
+        return;
+      }
+
+      const aliveEnemies = state.enemies.filter(e => e.hp > 0);
+      if (spec.target === 'enemy' && aliveEnemies.length > 1) {
+        state.selectedCardUid = uid;
+        setBanner(`👆 已選取【${spec.name}】，請點選要攻擊的敵人！`, true);
+        renderAll();
+        return;
+      }
+
+      const defaultTarget = spec.target === 'enemy' ? aliveEnemies[0] : null;
+      playCard(card, defaultTarget);
+    }
+
+    function handleEnemyClick(enemyId) {
+      if (state.phase !== 'main' || !state.selectedCardUid) return;
+      const enemy = state.enemies.find(e => e.id === enemyId && e.hp > 0);
+      const card = state.zones.hand.find(c => c.uid === state.selectedCardUid);
+      if (!enemy || !card) return;
+      playCard(card, enemy);
+    }
+
+    function playCard(card, targetEnemy) {
+      const spec = getCardSpec(card);
+      const p = state.player;
+      // Validate atomically
+      if (p.energy < spec.cost) return;
+      if (spec.target === 'enemy' && (!targetEnemy || targetEnemy.hp <= 0)) return;
+
+      // Commit cost & move zone (strict single-zone invariant)
+      p.energy -= spec.cost;
+      state.selectedCardUid = null;
+      const idx = state.zones.hand.findIndex(c => c.uid === card.uid);
+      if (idx === -1) return;
+      state.zones.hand.splice(idx, 1);
+
+      if (spec.type === 'power' || spec.exhaust) {
+        state.zones.exhaust.push(card);
+      } else {
+        state.zones.discard.push(card);
+      }
+
+      // Play SFX by card type
+      if (spec.type === 'attack') Sound.playAttack();
+      else if (spec.type === 'defense') Sound.playShield();
+      else if (spec.type === 'power') Sound.playPower();
+      else Sound.playSkill();
+
+      // Interpret effects in order
+      for (const fx of spec.effects) {
+        if (fx.op === 'damage') {
+          const times = fx.times || 1;
+          for (let t = 0; t < times; t++) {
+            if (targetEnemy.hp <= 0) break;
+            const d = calcDamage(fx.amount, p, targetEnemy);
+            applyDamage(targetEnemy, d, `enemy-${targetEnemy.id}`);
+          }
+        } else if (fx.op === 'damage_equal_block') {
+          const d = calcDamage(p.block, p, targetEnemy);
+          applyDamage(targetEnemy, d, `enemy-${targetEnemy.id}`);
+        } else if (fx.op === 'damage_all_combo') {
+          const raw = fx.base + p.cardsPlayedThisTurn * fx.perCard;
+          state.enemies.forEach(en => {
+            if (en.hp > 0) {
+              const d = calcDamage(raw, p, en);
+              applyDamage(en, d, `enemy-${en.id}`);
+            }
+          });
+        } else if (fx.op === 'block') {
+          p.block += fx.amount;
+          spawnFloat('player-unit', `+${fx.amount} 🛡️`, 'fx-blk');
+        } else if (fx.op === 'draw') {
+          drawCards(fx.amount);
+        } else if (fx.op === 'energy') {
+          p.energy += fx.amount;
+          spawnFloat('player-unit', `+${fx.amount} ⚡`, 'fx-buff');
+        } else if (fx.op === 'status_self') {
+          p[fx.status] = (p[fx.status] || 0) + fx.amount;
+          spawnFloat('player-unit', `甜度 +${fx.amount}`, 'fx-buff');
+        } else if (fx.op === 'status_enemy') {
+          targetEnemy[fx.status] = (targetEnemy[fx.status] || 0) + fx.amount;
+          const nm = fx.status === 'vulnerable' ? '糖霜' : '軟綿綿';
+          spawnFloat(`enemy-${targetEnemy.id}`, `${nm} +${fx.amount}`, 'fx-buff');
+        } else if (fx.op === 'status_all_enemies') {
+          state.enemies.forEach(en => {
+            if (en.hp > 0) {
+              en[fx.status] = (en[fx.status] || 0) + fx.amount;
+              spawnFloat(`enemy-${en.id}`, `糖霜 +${fx.amount}`, 'fx-buff');
+            }
+          });
+        } else if (fx.op === 'retain_half_block') {
+          p.retainHalfBlock = true;
+        } else if (fx.op === 'power_baker') {
+          p.bakerBlock += fx.amount;
+          spawnFloat('player-unit', `👑 加護啟動`, 'fx-buff');
+        }
+      }
+
+      // Passive trigger: Baker's Blessing (every 3 cards played -> gain block)
+      p.cardsPlayedThisTurn++;
+      p.cardsPlayedCounter++;
+      if (p.bakerBlock > 0 && p.cardsPlayedCounter % 3 === 0) {
+        p.block += p.bakerBlock;
+        spawnFloat('player-unit', `👑 +${p.bakerBlock} 🛡️`, 'fx-blk');
+      }
+
+      setBanner(`✨ 打出了【${spec.name}】！`);
+      renderAll();
+      checkBattleOutcome();
+    }
+
+    // =========================================================================
+    // 9. End Turn & Enemy AI Phase
+    // =========================================================================
+    function endPlayerTurn() {
+      if (state.phase !== 'main') return;
+      state.phase = 'enemy_turn';
+      state.selectedCardUid = null;
+
+      // Discard remaining hand
+      state.zones.discard.push(...state.zones.hand);
+      state.zones.hand.length = 0;
+
+      // Decrement player debuffs
+      if (state.player.weak > 0) state.player.weak--;
+      if (state.player.vulnerable > 0) state.player.vulnerable--;
+
+      setBanner('👾 敵人回合開始...');
+      renderAll();
+
+      const alive = state.enemies.filter(e => e.hp > 0);
+      alive.forEach((en, idx) => {
+        setTimeout(() => {
+          if (state.phase !== 'enemy_turn' || state.player.hp <= 0) return;
+          en.block = 0;
+          const act = en.pattern[en.turnIdx % en.pattern.length];
+          en.turnIdx++;
+
+          if (act.type === 'atk') {
+            Sound.playHit();
+            const d = calcDamage(act.val, en, state.player);
+            applyDamage(state.player, d, 'player-unit');
+          } else if (act.type === 'multi_atk') {
+            for (let t = 0; t < act.times; t++) {
+              Sound.playHit();
+              const d = calcDamage(act.val, en, state.player);
+              applyDamage(state.player, d, 'player-unit');
+            }
+          } else if (act.type === 'def_atk') {
+            en.block += act.blk;
+            spawnFloat(`enemy-${en.id}`, `+${act.blk} 🛡️`, 'fx-blk');
+            Sound.playHit();
+            const d = calcDamage(act.val, en, state.player);
+            applyDamage(state.player, d, 'player-unit');
+          } else if (act.type === 'debuff') {
+            Sound.playHit();
+            const d = calcDamage(act.atk, en, state.player);
+            applyDamage(state.player, d, 'player-unit');
+            state.player[act.status] += act.amt;
+            spawnFloat('player-unit', `軟綿綿 +${act.amt}`, 'fx-buff');
+          } else if (act.type === 'debuff_def') {
+            en.block += act.blk;
+            spawnFloat(`enemy-${en.id}`, `+${act.blk} 🛡️`, 'fx-blk');
+            state.player[act.status] += act.amt;
+            spawnFloat('player-unit', `軟綿綿 +${act.amt}`, 'fx-buff');
+          } else if (act.type === 'buff') {
+            if (act.blk) en.block += act.blk;
+            if (act.str) en.strength += act.str;
+            spawnFloat(`enemy-${en.id}`, `✨ 強化！`, 'fx-buff');
+          }
+
+          if (en.weak > 0) en.weak--;
+          if (en.vulnerable > 0) en.vulnerable--;
+          renderAll();
+
+          if (state.player.hp <= 0) {
+            state.phase = 'gameover';
+            openGameOverModal();
+          } else if (idx === alive.length - 1) {
+            setTimeout(() => {
+              if (state.player.hp > 0 && state.phase === 'enemy_turn') {
+                setBanner('🌸 輪到你了！請選擇卡牌出招～');
+                startPlayerTurn();
+              }
+            }, 420);
+          }
+        }, 480 * (idx + 1));
+      });
+    }
+
+    function checkBattleOutcome() {
+      const allDead = state.enemies.every(e => e.hp <= 0);
+      if (!allDead) return;
+      state.phase = 'victory';
+      Sound.playWin();
+      const stage = STAGES[state.stageIdx];
+      state.gold += stage.gold || 0;
+      renderAll();
+
+      setTimeout(() => {
+        if (stage.isBoss) {
+          openVictoryModal();
+        } else {
+          openRewardModal(stage.gold);
+        }
+      }, 520);
+    }
+
+    // =========================================================================
+    // 10. Modals: Reward (3-Pick-1), Campfire, Deck Viewer, Victory / Game Over
+    // =========================================================================
+    function openModal(html) {
+      document.getElementById('modal-box').innerHTML = html;
+      document.getElementById('modal').classList.add('open');
+    }
+    function closeModal() {
+      document.getElementById('modal').classList.remove('open');
+    }
+
+    function openRewardModal(goldWon) {
+      const pool = [...REWARD_POOL];
+      shuffle(pool, state.rng);
+      const picks = pool.slice(0, 3).map(id => makeCard(id));
+
+      openModal(`
+        <h2 class="modal-title">🎉 戰鬥勝利！</h2>
+        <p class="modal-sub">獲得 🪙 <b>${goldWon}</b> 金幣！請從以下 3 張新卡牌中挑選 1 張加入牌組：</p>
+        <div class="modal-cards" id="reward-cards"></div>
+        <button class="kawaii-btn cream" id="btn-skip-reward">跳過選卡（改拿 +15 🪙）</button>
+      `);
+
+      const wrap = document.getElementById('reward-cards');
+      picks.forEach(c => {
+        const el = createCardElement(c, true);
+        el.onclick = () => {
+          state.masterDeck.push(c);
+          closeModal();
+          enterStage(state.stageIdx + 1);
+        };
+        wrap.appendChild(el);
+      });
+
+      document.getElementById('btn-skip-reward').onclick = () => {
+        state.gold += 15;
+        closeModal();
+        enterStage(state.stageIdx + 1);
+      };
+    }
+
+    function openCampfireModal() {
+      const healAmt = Math.floor(state.player.maxHp * 0.35);
+      openModal(`
+        <h2 class="modal-title">🔥 甜點營火休憩</h2>
+        <p class="modal-sub">暖呼呼的棉花糖營火！請選擇一項整備動作：</p>
+        <div style="margin: 18px 0;">
+          <button class="kawaii-btn mint" id="btn-camp-heal">❤️ 休息回血（回復 ${healAmt} HP）</button>
+          <button class="kawaii-btn secondary" id="btn-camp-upgrade">✨ 鍛造升級（強化 1 張卡牌）</button>
+        </div>
+      `);
+
+      document.getElementById('btn-camp-heal').onclick = () => {
+        state.player.hp = Math.min(state.player.maxHp, state.player.hp + healAmt);
+        closeModal();
+        enterStage(state.stageIdx + 1);
+      };
+
+      document.getElementById('btn-camp-upgrade').onclick = () => {
+        const upgradable = state.masterDeck.filter(c => !c.upgraded);
+        if (upgradable.length === 0) {
+          closeModal();
+          enterStage(state.stageIdx + 1);
+          return;
+        }
+        openModal(`
+          <h2 class="modal-title">✨ 選擇 1 張卡牌升級</h2>
+          <p class="modal-sub">點擊想強化的卡牌，將永久變成「+」強化版本！</p>
+          <div class="modal-cards" id="upgrade-cards"></div>
+        `);
+        const wrap = document.getElementById('upgrade-cards');
+        upgradable.forEach(c => {
+          const preview = { ...c, upgraded: true };
+          const el = createCardElement(preview, true);
+          el.onclick = () => {
+            c.upgraded = true;
+            Sound.playPower();
+            closeModal();
+            enterStage(state.stageIdx + 1);
+          };
+          wrap.appendChild(el);
+        });
+      };
+    }
+
+    function openDeckViewer(title, list) {
+      openModal(`
+        <h2 class="modal-title">${title}（共 ${list.length} 張）</h2>
+        <p class="modal-sub">檢視目前區域中的所有卡牌。</p>
+        <div class="modal-cards" id="viewer-cards"></div>
+        <button class="kawaii-btn" id="btn-close-viewer">關閉視窗</button>
+      `);
+      const wrap = document.getElementById('viewer-cards');
+      if (list.length === 0) {
+        wrap.innerHTML = '<p style="color:#7A5C53;font-weight:700;">目前這裡是空的喔 🍃</p>';
+      } else {
+        list.forEach(c => wrap.appendChild(createCardElement(c, true)));
+      }
+      document.getElementById('btn-close-viewer').onclick = closeModal;
+    }
+
+    function openVictoryModal() {
+      openModal(`
+        <h2 class="modal-title">👑 恭喜通關！甜點之森恢復和平！</h2>
+        <p class="modal-sub">你成功淨化了黑醋栗魔女布丁！<br>剩餘血量 ❤️ ${state.player.hp}/${state.player.maxHp} ｜ 累積金幣 🪙 ${state.gold} ｜ 最終牌組 ${state.masterDeck.length} 張</p>
+        <button class="kawaii-btn" onclick="initRun()">🌸 再玩一局</button>
+      `);
+    }
+
+    function openGameOverModal() {
+      openModal(`
+        <h2 class="modal-title">💫 魔力耗盡了...</h2>
+        <p class="modal-sub">你在「${STAGES[state.stageIdx].label}」暫時退場，再試一次不同的牌組流派吧！</p>
+        <button class="kawaii-btn" onclick="initRun()">🔄 重新挑戰</button>
+      `);
+    }
+
+    // =========================================================================
+    // 11. DOM Rendering & Visual FX Helpers
+    // =========================================================================
+    function setBanner(text, isTargeting = false) {
+      const el = document.getElementById('status-banner');
+      el.textContent = text;
+      el.classList.toggle('targeting', isTargeting);
+    }
+
+    function spawnFloat(unitElId, text, cls) {
+      const host = document.getElementById(unitElId);
+      if (!host) return;
+      const fx = document.createElement('div');
+      fx.className = `fx-float ${cls}`;
+      fx.textContent = text;
+      host.appendChild(fx);
+      setTimeout(() => fx.remove(), 950);
+    }
+
+    function triggerHitShake(unitElId) {
+      const host = document.getElementById(unitElId);
+      if (!host) return;
+      const sp = host.querySelector('.sprite-wrap');
+      if (!sp) return;
+      sp.classList.remove('hit-shake');
+      void sp.offsetWidth;
+      sp.classList.add('hit-shake');
+    }
+
+    function renderSpriteHtml(key) {
+      return `<img class="sprite-img" src="assets/${key}.png" alt="${key}" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"><span style="display:none;width:100%;height:100%;align-items:center;justify-content:center;">${SPRITES[key] || ''}</span>`;
+    }
+
+    function renderCardArtHtml(cardId, fallbackIcon) {
+      return `<img class="art-img" src="assets/card_${cardId}.png" alt="${cardId}" onerror="this.style.display='none';this.nextElementSibling.style.display='block'"><span style="display:none;width:100%;height:100%;">${CARD_ART[cardId] || fallbackIcon}</span>`;
+    }
+
+    function createCardElement(inst, alwaysPlayable = false) {
+      const spec = getCardSpec(inst);
+      const canPlay = alwaysPlayable || (state.phase === 'main' && state.player.energy >= spec.cost);
+      const rarityCls = spec.rarity === '史詩' ? ' rarity-epic' : (spec.rarity === '稀有' ? ' rarity-rare' : '');
+      const stars = spec.rarity === '史詩' ? '★★★' : (spec.rarity === '稀有' ? '★★' : '★');
+      const div = document.createElement('div');
+      div.className = `card type-${spec.type}${rarityCls}` +
+        (inst.upgraded ? ' upgraded' : '') +
+        (!canPlay ? ' unplayable' : '') +
+        (state.selectedCardUid === inst.uid ? ' selected' : '');
+
+      div.innerHTML = `
+        <div class="card-cost">${spec.cost}</div>
+        <div class="card-header">${spec.name}</div>
+        <div class="card-art">${renderCardArtHtml(spec.id, spec.icon)}</div>
+        <div class="card-desc"><div>${describeCard(inst)}</div></div>
+        <div class="card-footer">${stars} ${spec.rarity}${inst.upgraded ? '・✨強化' : ''}</div>
+      `;
+      return div;
+    }
+
+    function renderAll() {
+      const p = state.player;
+      // HUD
+      document.getElementById('hud-hp').textContent = `❤️ ${p.hp} / ${p.maxHp}`;
+      document.getElementById('hud-gold').textContent = `🪙 ${state.gold}`;
+      document.getElementById('hud-stage').textContent = `📍 ${STAGES[state.stageIdx].label}`;
+      document.getElementById('master-count').textContent = state.masterDeck.length;
+      document.getElementById('energy-val').textContent = `${p.energy}/${p.maxEnergy}`;
+      document.getElementById('deck-count').textContent = state.zones.deck.length;
+      document.getElementById('discard-count').textContent = state.zones.discard.length;
+      document.getElementById('btn-end-turn').disabled = state.phase !== 'main';
+
+      // Progress Track
+      const track = document.getElementById('progress-track');
+      track.innerHTML = STAGES.map((st, i) => {
+        const cls = i < state.stageIdx ? 'done' : (i === state.stageIdx ? 'active' : '');
+        return `<span class="node-dot ${cls}">${st.label}</span>`;
+      }).join('');
+
+      // Player Unit
+      const playerBadges = [];
+      if (p.block > 0) playerBadges.push(`<span class="badge block">🛡️ ${p.block}</span>`);
+      if (p.sweetness > 0) playerBadges.push(`<span class="badge sweet">🍓 甜度 ${p.sweetness}</span>`);
+      if (p.retainHalfBlock) playerBadges.push(`<span class="badge block">🍰 留盾</span>`);
+      if (p.bakerBlock > 0) playerBadges.push(`<span class="badge power">👑 3卡+${p.bakerBlock}盾</span>`);
+      if (p.weak > 0) playerBadges.push(`<span class="badge weak">☁️ 軟綿綿 ${p.weak}</span>`);
+      if (p.vulnerable > 0) playerBadges.push(`<span class="badge vuln">🧁 糖霜 ${p.vulnerable}</span>`);
+
+      document.getElementById('player-side').innerHTML = `
+        <div class="unit-card" id="player-unit">
+          <div style="height:34px;margin-bottom:6px;"></div>
+          <div class="sprite-wrap ${p.block > 0 ? 'shielded' : ''}">${renderSpriteHtml('player')}</div>
+          <div class="unit-name">見習星糖魔法師</div>
+          <div class="hp-bar-wrap">
+            <div class="hp-bar-fill player-hp" style="width:${(p.hp / p.maxHp) * 100}%"></div>
+            <div class="hp-bar-text">${p.hp} / ${p.maxHp}</div>
+          </div>
+          <div class="status-row">${playerBadges.join('')}</div>
+        </div>
+      `;
+
+      // Enemy Units
+      const enemySide = document.getElementById('enemy-side');
+      enemySide.innerHTML = '';
+      state.enemies.forEach(en => {
+        const nextAct = en.pattern[en.turnIdx % en.pattern.length];
+        const intentCls = nextAct.type.includes('atk') ? 'atk' : (nextAct.type.includes('buff') ? 'buff' : 'debuff');
+        const badges = [];
+        if (en.block > 0) badges.push(`<span class="badge block">🛡️ ${en.block}</span>`);
+        if (en.strength > 0) badges.push(`<span class="badge power">💪 強化 +${en.strength}</span>`);
+        if (en.vulnerable > 0) badges.push(`<span class="badge vuln">🧁 糖霜 ${en.vulnerable}</span>`);
+        if (en.weak > 0) badges.push(`<span class="badge weak">☁️ 軟綿綿 ${en.weak}</span>`);
+
+        const div = document.createElement('div');
+        div.id = `enemy-${en.id}`;
+        div.className = 'unit-card enemy-unit' +
+          (en.hp <= 0 ? ' dead' : '') +
+          (state.selectedCardUid && en.hp > 0 ? ' targetable' : '');
+        div.innerHTML = `
+          <div class="intent-bubble ${intentCls}">${en.hp > 0 ? nextAct.label : '✨ 已淨化'}</div>
+          <div class="sprite-wrap ${en.block > 0 ? 'shielded' : ''}">${renderSpriteHtml(en.sprite)}</div>
+          <div class="unit-name">${en.name}</div>
+          <div class="hp-bar-wrap">
+            <div class="hp-bar-fill" style="width:${(en.hp / en.maxHp) * 100}%"></div>
+            <div class="hp-bar-text">${en.hp} / ${en.maxHp}</div>
+          </div>
+          <div class="status-row">${badges.join('')}</div>
+        `;
+        div.onclick = () => handleEnemyClick(en.id);
+        enemySide.appendChild(div);
+      });
+
+      // Hand
+      const handEl = document.getElementById('hand-area');
+      handEl.innerHTML = '';
+      state.zones.hand.forEach(c => {
+        const el = createCardElement(c, false);
+        el.onclick = () => handleCardClick(c.uid);
+        handEl.appendChild(el);
+      });
+    }
+
+    // =========================================================================
+    // 12. Wire Up Global Controls & Boot
+    // =========================================================================
+    document.getElementById('btn-end-turn').onclick = endPlayerTurn;
+    document.getElementById('btn-restart').onclick = initRun;
+    document.getElementById('btn-mute').onclick = () => {
+      Sound.muted = !Sound.muted;
+      document.getElementById('btn-mute').textContent = Sound.muted ? '🔇 音效關' : '🔊 音效開';
+    };
+    document.getElementById('btn-view-master').onclick = () => openDeckViewer('📚 完整牌組', state.masterDeck);
+    document.getElementById('btn-view-deck').onclick = () => openDeckViewer('🃏 抽牌堆', state.zones.deck);
+    document.getElementById('btn-view-discard').onclick = () => openDeckViewer('🧺 棄牌堆', state.zones.discard);
+    window.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && state.selectedCardUid) {
+        state.selectedCardUid = null;
+        setBanner('🌸 已取消選取卡片。');
+        renderAll();
+      }
+    });
+
+    initRun();
+  </script>
+</body>
+</html>
