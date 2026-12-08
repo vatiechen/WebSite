@@ -202,6 +202,29 @@
   ];
   const DC_BY_ID = Object.fromEntries(DRAGON_CRAFTS.map((d) => [d.id, d]));
 
+  // 4 Legendary Friend Support Leaders (雙隊長疊加)
+  const FRIEND_LEADERS = [
+    { id: "apollo",  name: "⚔ 烈陽・阿波羅", desc: "全隊 ×1.5，5C 再 ×1.25", atkBase: 1.5, combo5Bonus: 1.25, hpMult: 1.0, moveMs: 0, autoHealPct: 0, crystalMult: 1.0 },
+    { id: "chronos", name: "⏱ 時光・克洛諾斯", desc: "轉珠 +2.0s，全隊 ×1.35", atkBase: 1.35, combo5Bonus: 1.0, hpMult: 1.0, moveMs: 2000, autoHealPct: 0, crystalMult: 1.0 },
+    { id: "gaia",    name: "💚 生命・蓋亞", desc: "生命 ×1.35，每回自回 10%", atkBase: 1.3, combo5Bonus: 1.0, hpMult: 1.35, moveMs: 0, autoHealPct: 0.1, crystalMult: 1.0 },
+    { id: "freya",   name: "✨ 幸運・芙蕾雅", desc: "全隊 ×1.3，結晶掉落 +35%", atkBase: 1.3, combo5Bonus: 1.0, hpMult: 1.0, moveMs: 0, autoHealPct: 0, crystalMult: 1.35 }
+  ];
+  const FRIEND_BY_ID = Object.fromEntries(FRIEND_LEADERS.map((f) => [f.id, f]));
+
+  // 10 Achievements with Claimable Rewards
+  const ACHIEVEMENTS = [
+    { id: "c5",       title: "初試啼聲",   desc: "單回合達成 5 Combo 以上",           crystals: 150, stones: 0 },
+    { id: "c8",       title: "轉珠大師",   desc: "單回合達成 8 Combo 以上",           crystals: 300, stones: 1 },
+    { id: "c10",      title: "神域連擊王", desc: "單回合達成 10 Combo 以上",          crystals: 500, stones: 2 },
+    { id: "dmg100k",  title: "十萬重擊",   desc: "單次戰鬥累計造成 100,000 以上傷害", crystals: 250, stones: 0 },
+    { id: "puzzle",   title: "拼圖破陣者", desc: "成功擊破「神域拼圖盾」1 次",        crystals: 250, stones: 1 },
+    { id: "dcmax",    title: "龍脈覺醒",   desc: "星輝龍刻小遊戲達成 T3 MAX (6000分)", crystals: 350, stones: 1 },
+    { id: "pull10",   title: "星輝召喚師", desc: "累計進行 10 次星輝召喚",            crystals: 300, stones: 1 },
+    { id: "getssr",   title: "神話降臨",   desc: "召喚獲得任一位 SSR 或 UR 英雄",     crystals: 300, stones: 0 },
+    { id: "evo1",     title: "神化之路",   desc: "將任一位英雄進化至 ★6 或 ★7",       crystals: 400, stones: 2 },
+    { id: "clear10",  title: "終焉制霸者", desc: "擊敗最終首領「終焉星神・阿斯特拉」", crystals: 1000, stones: 3 }
+  ];
+
   // 10-Stage Boss Gauntlet across 3 Chapters
   const WAVE_DEFS = [
     {
@@ -221,9 +244,17 @@
     {
       chapter: "第一章・元素試煉", code: "1-3", name: "翠嵐森獄獸・伊格德拉", elem: "wood",
       img: "assets/boss-wood.jpg", fallbackImg: "assets/boss-wood.jpg", aura: "rgba(52, 211, 107, 0.44)",
-      hp: 42000, atk: 5000, cd: 2, reward: { crystals: 230, evoStones: 1 },
+      hp: 42000, atk: 5000, cd: 2, reward: { crystals: 260, evoStones: 1 },
       shield: { type: "minCluster", required: 5, shortLabel: "⛓ 五連珠盾", icon: "⛓", ruleText: "五連珠盾：單組消除 5 顆以上同色珠（5連／L／T／十字）才可破防！", tip: "火屬「龍焰轉換」或 SSR 翡翠龍姬隊長技可輕鬆打出超暴力五連爆發！" },
-      hazard: null, traits: ["⛓ 單組 5+ 連珠盾"]
+      hazard: null, traits: ["⛓ 單組 5+ 連珠盾"],
+      phase2: {
+        nameSuffix: "【狂暴二階】",
+        hpRatio: 0.65,
+        atkMult: 1.15,
+        shield: { type: "combo", required: 5, shortLabel: "🛡 5+ COMBO 盾", icon: "🔥", ruleText: "狂暴二階・5+ Combo 盾：達成 5 Combo 以上即可徹底擊殺！" },
+        hazard: null,
+        traits: ["🔥 狂暴二階", "🛡 5+ COMBO 盾"]
+      }
     },
     {
       chapter: "第二章・聖殿審判", code: "2-1", name: "熾日審判者・索拉里斯", elem: "light",
@@ -242,16 +273,32 @@
     {
       chapter: "第二章・聖殿審判", code: "2-3", name: "熔岩毀滅巨龍・巴哈姆特", elem: "fire",
       img: "assets/boss-dragon-fire.jpg", fallbackImg: "assets/boss-fire.jpg", aura: "rgba(255, 96, 36, 0.52)",
-      hp: 76000, atk: 6100, cd: 2, reward: { crystals: 380, evoStones: 1 },
+      hp: 76000, atk: 6100, cd: 2, reward: { crystals: 440, evoStones: 1 },
       shield: { type: "elemPairCombo", requiredElems: ["fire", "water"], requiredCombo: 4, shortLabel: "🔥💧 水火同消 4C 盾", icon: "🔥", ruleText: "水火同消 4C 盾：同時消除「火珠＋水珠」且達 4 Combo 以上才可破防！", tip: "確保盤面各有一組 3 連火珠與水珠，並堆到 4C 破防！" },
-      hazard: null, traits: ["🔥💧 水火同消", "🛡 4+ COMBO 盾"]
+      hazard: null, traits: ["🔥💧 水火同消", "🛡 4+ COMBO 盾"],
+      phase2: {
+        nameSuffix: "【熔岩覺醒】",
+        hpRatio: 0.65,
+        atkMult: 1.18,
+        shield: { type: "minCluster", required: 5, shortLabel: "⚡ 風化五連盾", icon: "🔥", ruleText: "熔岩覺醒：避開風化雷珠並單組消除 ≥5 顆破防！" },
+        hazard: "weathered",
+        traits: ["🔥 熔岩覺醒", "⛓ 五連珠盾", "⚡ 風化雷珠"]
+      }
     },
     {
       chapter: "第二章・聖殿審判", code: "2-4", name: "深淵海皇・利維坦", elem: "water",
       img: "assets/boss-leviathan.jpg", fallbackImg: "assets/boss-water.jpg", aura: "rgba(24, 198, 255, 0.52)",
-      hp: 88000, atk: 6400, cd: 3, reward: { crystals: 450, evoStones: 1 },
+      hp: 88000, atk: 6400, cd: 3, reward: { crystals: 520, evoStones: 1 },
       shield: { type: "combo", required: 6, shortLabel: "❄ 冰封 6C 盾", icon: "❄", ruleText: "冰封 6C 盾：每回合冰封符石，須達成 6 Combo 以上才可破防！", tip: "CD 3 給予充裕準備回合，搭配木屬延時或滄瀾劍豪輕鬆 6C！" },
-      hazard: "freeze", traits: ["🛡 6+ COMBO 盾", "❄ 冰封符石"]
+      hazard: "freeze", traits: ["🛡 6+ COMBO 盾", "❄ 冰封符石"],
+      phase2: {
+        nameSuffix: "【深淵覺醒】",
+        hpRatio: 0.65,
+        atkMult: 1.15,
+        shield: { type: "puzzle", shortLabel: "🌊 深淵拼圖盾", icon: "🧩", ruleText: "深淵覺醒：以同色珠填滿金色拼圖框並消除破防！" },
+        hazard: "freeze",
+        traits: ["🌊 深淵覺醒", "🧩 拼圖盾", "❄ 冰封符石"]
+      }
     },
     {
       chapter: "第三章・終焉星域", code: "3-1", name: "永恆聖龍・塞拉菲姆", elem: "light",
@@ -263,16 +310,32 @@
     {
       chapter: "第三章・終焉星域", code: "3-2", name: "虛空夜神・尼克斯", elem: "dark",
       img: "assets/boss-nyx.jpg", fallbackImg: "assets/boss-dark.jpg", aura: "rgba(188, 72, 255, 0.54)",
-      hp: 122000, atk: 7200, cd: 2, reward: { crystals: 600, evoStones: 2 },
+      hp: 122000, atk: 7200, cd: 2, reward: { crystals: 680, evoStones: 2 },
       shield: { type: "puzzle", shortLabel: "⚡ 風化拼圖盾", icon: "🧩", ruleText: "風化拼圖盾：避開風化雷珠並用同色填滿金色拼圖框消除，破防且 1.15× 暴擊！", tip: "若風化珠擋路，直接開賽蓮／諾克斯淨化，或用 UR 露米娜「創世星輝」直接無視護盾！" },
-      hazard: "weathered", traits: ["🧩 4格拼圖盾", "⚡ 風化雷珠"]
+      hazard: "weathered", traits: ["🧩 4格拼圖盾", "⚡ 風化雷珠"],
+      phase2: {
+        nameSuffix: "【夜神狂暴】",
+        hpRatio: 0.65,
+        atkMult: 1.15,
+        shield: { type: "combo", required: 6, shortLabel: "⚡ 狂暴 6C 盾", icon: "⚡", ruleText: "夜神狂暴：避開風化雷珠並達成 6 Combo 以上破防！" },
+        hazard: "weathered",
+        traits: ["🌙 夜神狂暴", "🛡 6+ COMBO 盾", "⚡ 風化雷珠"]
+      }
     },
     {
       chapter: "第三章・終焉星域", code: "3-3", name: "終焉星神・阿斯特拉", elem: "dark",
       img: "assets/boss-dark.jpg", fallbackImg: "assets/boss-dark.jpg", aura: "rgba(224, 138, 255, 0.58)",
-      hp: 150000, atk: 7600, cd: 2, reward: { crystals: 900, evoStones: 3 },
-      shield: { type: "dualComboPuzzle", requiredCombo: 6, shortLabel: "✦ 終焉雙重神盾", icon: "✦", ruleText: "雙重神盾：達成「6+ Combo」或「拼圖盾」擇一削盾 75%，兩項全達 1.35× 破防暴擊！", tip: "帶上抽到的 SSR/UR 英雄並進化神化，開「創世星輝」或「聖輝增幅＋時空凝滯」一舉轟殺！" },
-      hazard: null, traits: ["🛡 6+ COMBO 盾", "🧩 星域拼圖盾"]
+      hp: 150000, atk: 7600, cd: 2, reward: { crystals: 1100, evoStones: 3 },
+      shield: { type: "dualComboPuzzle", requiredCombo: 6, shortLabel: "✦ 終焉雙重神盾", icon: "✦", ruleText: "雙重神盾：達成「6+ Combo」或「拼圖盾」擇一削盾 75%，兩項全達 1.35× 破防暴擊！", tip: "帶上抽到的 SSR/UR 英雄並進化神化，開「創世星輝」或「星輝龍刻」一舉轟殺！" },
+      hazard: null, traits: ["🛡 6+ COMBO 盾", "🧩 星域拼圖盾"],
+      phase2: {
+        nameSuffix: "【終焉真身】",
+        hpRatio: 0.72,
+        atkMult: 1.2,
+        shield: { type: "combo", required: 7, shortLabel: "✦ 終焉 7C 審判盾", icon: "✦", ruleText: "終焉真身降臨！須達成 7 Combo 以上（或開龍刻／無視護盾技）才可徹底擊破！" },
+        hazard: "weathered",
+        traits: ["✦ 終焉真身", "🛡 7+ COMBO 盾", "⚡ 風化雷珠"]
+      }
     }
   ];
 
@@ -294,12 +357,16 @@
     btnOpenGacha: document.getElementById("btnOpenGacha"),
     btnOpenHeroes: document.getElementById("btnOpenHeroes"),
     hudCrystalMini: document.getElementById("hudCrystalMini"),
+    btnAchieve: document.getElementById("btnAchieve"),
+    achieveDot: document.getElementById("achieveDot"),
+    btnBgm: document.getElementById("btnBgm"),
     btnSound: document.getElementById("btnSound"),
     btnReduceFx: document.getElementById("btnReduceFx"),
     btnHelp: document.getElementById("btnHelp"),
     btnInspectBoss: document.getElementById("btnInspectBoss"),
     bossElemChip: document.getElementById("bossElemChip"),
     bossName: document.getElementById("bossName"),
+    bossPhaseGems: document.getElementById("bossPhaseGems"),
     bossTraits: document.getElementById("bossTraits"),
     bossCdBadge: document.getElementById("bossCdBadge"),
     bossCdValue: document.getElementById("bossCdValue"),
@@ -329,6 +396,7 @@
     dcBtnFill: document.getElementById("dcBtnFill"),
     dcBtnText: document.getElementById("dcBtnText"),
     dcEquipRow: document.getElementById("dcEquipRow"),
+    friendRow: document.getElementById("friendRow"),
     dragonCraftOverlay: document.getElementById("dragonCraftOverlay"),
     dcOverlayName: document.getElementById("dcOverlayName"),
     dcChainText: document.getElementById("dcChainText"),
@@ -341,6 +409,14 @@
     dcCanvas: document.getElementById("dcCanvas"),
     timerFill: document.getElementById("timerFill"),
     timerText: document.getElementById("timerText"),
+    btnBoardHint: document.getElementById("btnBoardHint"),
+    synergyBox: document.getElementById("synergyBox"),
+    practiceBar: document.getElementById("practiceBar"),
+    btnPracUndo: document.getElementById("btnPracUndo"),
+    btnPracShuffle: document.getElementById("btnPracShuffle"),
+    btnPracInfTime: document.getElementById("btnPracInfTime"),
+    btnPracPuzzle: document.getElementById("btnPracPuzzle"),
+    btnPracExit: document.getElementById("btnPracExit"),
     boardCanvas: document.getElementById("boardCanvas"),
     skillDrawer: document.getElementById("skillDrawer"),
     skillDrawerImg: document.getElementById("skillDrawerImg"),
@@ -361,6 +437,26 @@
     btnTitleStages: document.getElementById("btnTitleStages"),
     btnTitleGacha: document.getElementById("btnTitleGacha"),
     btnTitleHeroes: document.getElementById("btnTitleHeroes"),
+    btnTitlePractice: document.getElementById("btnTitlePractice"),
+    btnTitleDaily: document.getElementById("btnTitleDaily"),
+    btnTitleAchieve: document.getElementById("btnTitleAchieve"),
+    btnTitleCompendium: document.getElementById("btnTitleCompendium"),
+    btnHeroToCompendium: document.getElementById("btnHeroToCompendium"),
+    compendiumModal: document.getElementById("compendiumModal"),
+    compBonusBanner: document.getElementById("compBonusBanner"),
+    tabCompHeroes: document.getElementById("tabCompHeroes"),
+    tabCompBosses: document.getElementById("tabCompBosses"),
+    compList: document.getElementById("compList"),
+    btnExportSave: document.getElementById("btnExportSave"),
+    btnImportSave: document.getElementById("btnImportSave"),
+    btnCloseCompendium: document.getElementById("btnCloseCompendium"),
+    achieveModal: document.getElementById("achieveModal"),
+    achieveSummary: document.getElementById("achieveSummary"),
+    achieveList: document.getElementById("achieveList"),
+    btnClaimAllAchieve: document.getElementById("btnClaimAllAchieve"),
+    btnCloseAchieve: document.getElementById("btnCloseAchieve"),
+    achieveToast: document.getElementById("achieveToast"),
+    achieveToastTitle: document.getElementById("achieveToastTitle"),
     enemyModal: document.getElementById("enemyModal"),
     enemyDossierImg: document.getElementById("enemyDossierImg"),
     enemyDossierElem: document.getElementById("enemyDossierElem"),
@@ -438,9 +534,13 @@
       crystals: 600, // Starter crystals so players can try gacha immediately!
       evoStones: 1,
       pityCount: 0,
+      totalPulls: 0,
       gachaBonusClaimed: true,
       dragonCraftId: "eternal",
+      friendId: "apollo",
       clearedStages: [],
+      achievements: {},
+      dailyBest: {},
       team: ["fire", "water", "wood", "light", "dark"],
       heroes: {
         fire:  { owned: true, lv: 1, evo: 5, lb: 0 },
@@ -470,9 +570,13 @@
         crystals: typeof parsed.crystals === "number" ? parsed.crystals : def.crystals,
         evoStones: typeof parsed.evoStones === "number" ? parsed.evoStones : def.evoStones,
         pityCount: typeof parsed.pityCount === "number" ? parsed.pityCount : 0,
+        totalPulls: typeof parsed.totalPulls === "number" ? parsed.totalPulls : 0,
         gachaBonusClaimed: Boolean(parsed.gachaBonusClaimed),
         dragonCraftId: parsed.dragonCraftId && DC_BY_ID[parsed.dragonCraftId] ? parsed.dragonCraftId : "eternal",
+        friendId: parsed.friendId && FRIEND_BY_ID[parsed.friendId] ? parsed.friendId : "apollo",
         clearedStages: Array.isArray(parsed.clearedStages) ? parsed.clearedStages : [],
+        achievements: parsed.achievements && typeof parsed.achievements === "object" ? parsed.achievements : {},
+        dailyBest: parsed.dailyBest && typeof parsed.dailyBest === "object" ? parsed.dailyBest : {},
         team: Array.isArray(parsed.team) && parsed.team.length === 5 ? parsed.team : def.team,
         heroes: mergedHeroes
       };
@@ -494,6 +598,19 @@
     el.hudCrystalMini.textContent = fmt(saveData.crystals);
   }
 
+  function getCompendiumBonuses() {
+    const ownedHeroes = Object.values(saveData.heroes || {}).filter((h) => h && h.owned).length;
+    const clearedBosses = (saveData.clearedStages || []).length;
+    return {
+      ownedHeroes,
+      clearedBosses,
+      atkPct: ownedHeroes * 4,
+      hpPct: clearedBosses * 3,
+      atkMult: 1 + ownedHeroes * 0.04,
+      hpMult: 1 + clearedBosses * 0.03
+    };
+  }
+
   function computeHeroRuntimeStats(heroId) {
     const def = HERO_BY_ID[heroId] || HERO_CATALOG[0];
     const prog = saveData.heroes[def.id] || { owned: false, lv: 1, evo: 5, lb: 0 };
@@ -502,7 +619,8 @@
     const lb = prog.lb || 0;
     const evoAtkMult = evo === 7 ? 1.75 : (evo === 6 ? 1.35 : 1.0);
     const lbMult = 1 + lb * 0.08;
-    const atk = Math.round((def.baseAtk + (lv - 1) * 95) * evoAtkMult * lbMult);
+    const compBonus = getCompendiumBonuses();
+    const atk = Math.round((def.baseAtk + (lv - 1) * 95) * evoAtkMult * lbMult * compBonus.atkMult);
     const maxCd = Math.max(2, def.baseCd - (evo - 5));
     const activeImg = evo >= 6 ? def.evoImg : def.img;
     return {
@@ -519,6 +637,45 @@
     };
   }
 
+  function computeTeamSynergy() {
+    const teamDefs = saveData.team.map((id) => HERO_BY_ID[id]).filter(Boolean);
+    const elemCounts = { fire: 0, water: 0, wood: 0, light: 0, dark: 0 };
+    let highRarityCount = 0;
+    teamDefs.forEach((d) => {
+      if (elemCounts[d.elem] !== undefined) elemCounts[d.elem]++;
+      if (d.rarity === "SSR" || d.rarity === "UR") highRarityCount++;
+    });
+
+    const tags = [];
+    let allAtkMult = 1.0;
+    let rcvMult = 1.0;
+    let turnDcBonus = 0;
+    let startCdReduction = 0;
+    const elemAtkMult = { fire: 1, water: 1, wood: 1, light: 1, dark: 1 };
+
+    if (Object.values(elemCounts).every((n) => n >= 1)) {
+      allAtkMult *= 1.2;
+      turnDcBonus += 8;
+      tags.push("🌈 五色創世陣（全攻+20%・每回龍刻+8%）");
+    }
+    if (elemCounts.fire >= 2) {
+      elemAtkMult.fire *= 1.35;
+      tags.push("🔥 烈焰共鳴陣（火攻+35%）");
+    }
+    if (elemCounts.water >= 2) {
+      elemAtkMult.water *= 1.35;
+      rcvMult *= 1.25;
+      tags.push("💧 蒼海共鳴陣（水攻+35%・回復+25%）");
+    }
+    if (highRarityCount >= 2) {
+      allAtkMult *= 1.15;
+      startCdReduction = 2;
+      tags.push("✨ 神話降臨陣（全攻+15%・開場CD-2）");
+    }
+
+    return { tags, allAtkMult, rcvMult, turnDcBonus, startCdReduction, elemAtkMult };
+  }
+
   function computeTeamTotals() {
     let hp = 19500;
     let rcv = 2600;
@@ -529,14 +686,22 @@
       hp += rarityHpBonus + (p.lv - 1) * 350 + (p.evo === 7 ? 5300 : (p.evo === 6 ? 1800 : 0)) + (p.lb || 0) * 400;
       rcv += (p.lv - 1) * 45 + (p.evo === 7 ? 750 : (p.evo === 6 ? 300 : 0));
     });
+    const friend = FRIEND_BY_ID[saveData.friendId] || FRIEND_LEADERS[0];
+    const compBonus = getCompendiumBonuses();
+    const syn = computeTeamSynergy();
+    hp = Math.round(hp * friend.hpMult * compBonus.hpMult);
+    rcv = Math.round(rcv * syn.rcvMult);
     return { hp, rcv };
   }
 
   function getLeaderMoveTimeBonusMs() {
     const leaderId = saveData.team[0];
-    if (leaderId === "samurai") return 2500;
-    if (leaderId === "wood") return 1500;
-    return 0;
+    let ms = 0;
+    if (leaderId === "samurai") ms += 2500;
+    else if (leaderId === "wood") ms += 1500;
+    const friend = FRIEND_BY_ID[saveData.friendId] || FRIEND_LEADERS[0];
+    ms += friend.moveMs;
+    return ms;
   }
 
   function getLevelUpCost(lv) { return 60 + lv * 20; }
@@ -566,10 +731,18 @@
     playerRcv: 2600,
     dcCharge: 40,
     gutsUsed: false,
+    practiceMode: false,
+    practiceInfTime: true,
+    practicePuzzle: false,
+    practiceSnapshot: null,
+    dailyMode: false,
+    dailyTurnsLeft: 0,
+    hintPath: null,
+    hintExpiresAt: 0,
     boss: null,
     heroes: [],
     puzzleCells: [],
-    buffs: { atkMult: 1, extraTimeMs: 0, ignoreShield: false },
+    buffs: { atkMult: 1, extraTimeMs: 0, ignoreShield: false, dmgReduce: 0 },
     stats: { maxCombo: 0, totalDamage: 0, earnedCrystals: 0, earnedStones: 0 }
   };
 
@@ -607,6 +780,7 @@
     window.addEventListener("resize", () => { resizeBoard(); VFX.resize(); });
 
     persistSave();
+    updateAchieveNotifDot();
     bindUIEvents();
     bindBoardInput();
     setupNewRun(false, 0);
@@ -636,9 +810,11 @@
       : state.playerMaxHp;
 
     const prevMap = Object.fromEntries(state.heroes.map((h) => [h.id, h.cd]));
+    const syn = computeTeamSynergy();
     state.heroes = saveData.team.map((id) => {
       const rt = computeHeroRuntimeStats(id);
-      const cd = prevMap[id] !== undefined ? Math.min(prevMap[id], rt.maxCd) : Math.max(1, rt.maxCd - 2);
+      const startCd = Math.max(0, rt.maxCd - 2 - syn.startCdReduction);
+      const cd = prevMap[id] !== undefined ? Math.min(prevMap[id], rt.maxCd) : startCd;
       return { ...rt, cd, pendingDmg: 0 };
     });
 
@@ -649,13 +825,19 @@
   }
 
   function setupNewRun(isEndless = false, startWaveIdx = 0) {
+    state.practiceMode = false;
+    state.dailyMode = false;
+    state.practiceSnapshot = null;
+    el.practiceBar.hidden = true;
+    SoundFX.setBgmMode("normal");
+
     state.endlessLevel = isEndless ? state.endlessLevel + 1 : 0;
     state.waveIdx = startWaveIdx;
     state.turn = 1;
     state.waveTurns = 0;
     state.dcCharge = 40;
     state.gutsUsed = false;
-    state.buffs = { atkMult: 1, extraTimeMs: 0, ignoreShield: false };
+    state.buffs = { atkMult: 1, extraTimeMs: 0, ignoreShield: false, dmgReduce: 0 };
     state.stats = { maxCombo: 0, totalDamage: 0, earnedCrystals: 0, earnedStones: 0 };
     state.heroes = [];
 
@@ -837,6 +1019,7 @@
     if (saveData.crystals < cost) return;
 
     saveData.crystals -= cost;
+    saveData.totalPulls = (saveData.totalPulls || 0) + count;
     const results = [];
     let hasHigh = false;
     for (let i = 0; i < count; i++) {
@@ -846,6 +1029,8 @@
       results.push(r);
     }
 
+    if (saveData.totalPulls >= 10) unlockAchievement("pull10");
+    if (hasHigh) unlockAchievement("getssr");
     persistSave();
     syncTeamStatsFromSave(true);
 
@@ -979,8 +1164,13 @@
       hp: Math.round(base.hp * scale),
       atk: Math.round(base.atk * (1 + state.endlessLevel * 0.2)),
       maxCd: base.cd,
-      cd: base.cd
+      cd: base.cd,
+      inPhase2: false
     };
+
+    el.bossVisualWrap.classList.remove("is-phase2");
+    renderBossPhaseGems();
+    SoundFX.setBgmMode("normal");
 
     const b = state.boss;
     const weakInfo = getElemWeaknessText(b.elem);
@@ -1058,7 +1248,107 @@
     el.playerHpText.textContent = `${fmt(Math.max(0, state.playerHp))} / ${fmt(state.playerMaxHp)}`;
   }
 
+  function renderBossPhaseGems() {
+    const b = state.boss;
+    if (!b || !b.phase2) {
+      el.bossPhaseGems.innerHTML = "";
+      return;
+    }
+    el.bossPhaseGems.innerHTML = b.inPhase2
+      ? `<span class="phase-gem is-spent"></span><span class="phase-gem"></span>`
+      : `<span class="phase-gem"></span><span class="phase-gem"></span>`;
+  }
+
+  function enterPracticeMode() {
+    state.practiceMode = true;
+    state.practiceInfTime = true;
+    state.practicePuzzle = false;
+    state.practiceSnapshot = null;
+    state.turn = 1;
+    state.dcCharge = 100;
+    state.buffs = { atkMult: 1, extraTimeMs: 0, ignoreShield: false };
+    state.puzzleCells = [];
+    el.titleModal.hidden = true;
+    el.stageModal.hidden = true;
+    el.resultModal.hidden = true;
+    el.practiceBar.hidden = false;
+    el.btnPracInfTime.classList.add("is-active");
+    el.btnPracInfTime.textContent = "∞ 無限時";
+    el.btnPracPuzzle.classList.remove("is-active");
+
+    syncTeamStatsFromSave(false);
+    generateCleanBoard();
+
+    state.boss = {
+      chapter: "自由排珠練習場",
+      code: "PRAC",
+      name: "🧪 星輝試煉木樁（無傷練習）",
+      elem: "light",
+      img: "assets/boss-light.jpg",
+      fallbackImg: "assets/boss-light.jpg",
+      aura: "rgba(110, 232, 255, 0.45)",
+      maxHp: 9999999,
+      hp: 9999999,
+      atk: 0,
+      maxCd: 99,
+      cd: 99,
+      inPhase2: false,
+      phase2: null,
+      shield: null,
+      hazard: null,
+      traits: ["🧪 無限血量", "↩ 支援一鍵還原盤面"]
+    };
+
+    el.bossName.textContent = state.boss.name;
+    el.bossElemChip.dataset.elem = "light";
+    el.bossElemChip.textContent = "練";
+    el.bossAura.style.setProperty("--boss-aura-color", state.boss.aura);
+    el.bossWeakHint.textContent = "自由練習中・不會扣血";
+    el.bossAtkPreview.textContent = "🛡 無攻擊木樁";
+    el.bossTraits.innerHTML = `<span class="trait-tag">🧪 自由排珠練習</span><span class="trait-tag">↩ 可還原盤面</span>`;
+    el.bossPhaseGems.innerHTML = "";
+    el.shieldBanner.hidden = true;
+    el.bossVisualWrap.classList.remove("is-defeated", "is-hit", "is-attacking", "is-phase2");
+    el.bossImg.src = state.boss.img;
+    el.bossHpFill.style.background = "linear-gradient(90deg, #0ea5e9, #67e8f9)";
+
+    updateBossUI(true);
+    updateDragonCraftUI();
+    updateBuffsUI();
+    el.waveBadge.textContent = "🧪 練習模式 ▾";
+    el.turnBadge.textContent = "PRAC";
+    resetTimerBar();
+    SoundFX.setBgmMode("normal");
+    SoundFX.startBgm();
+    phase = "IDLE";
+  }
+
+  function snapshotPracticeBoard() {
+    state.practiceSnapshot = board.map((row) => row.map((o) => (o ? { elem: o.elem, enhanced: o.enhanced } : null)));
+  }
+
+  function restorePracticeBoard() {
+    if (!state.practiceSnapshot || phase !== "IDLE") return;
+    board = state.practiceSnapshot.map((row) =>
+      row.map((o) => (o ? createOrb(o.elem, o.enhanced) : createOrb(randOrb(), false)))
+    );
+    SoundFX.playSkill();
+    spawnFloatNumber("↩ 已還原剛才盤面！", "is-weak", 50, 48);
+  }
+
   function updateHudBadges() {
+    if (state.dailyMode) {
+      el.waveBadge.textContent = `📅 每日試煉`;
+      el.turnBadge.textContent = `餘 ${state.dailyTurnsLeft} 回`;
+      el.hudCrystalMini.textContent = fmt(saveData.crystals);
+      return;
+    }
+    if (state.practiceMode) {
+      el.waveBadge.textContent = "🧪 練習模式 ▾";
+      el.turnBadge.textContent = `T${state.turn}`;
+      el.hudCrystalMini.textContent = fmt(saveData.crystals);
+      return;
+    }
     const prefix = state.endlessLevel > 0 ? `無盡${state.endlessLevel}・` : "";
     el.waveBadge.textContent = `${prefix}STAGE ${state.waveIdx + 1}/${WAVE_DEFS.length} ▾`;
     el.turnBadge.textContent = `T${state.turn}`;
@@ -1067,6 +1357,12 @@
 
   function updateBuffsUI() {
     el.buffsBar.innerHTML = "";
+    if (state.buffs.dmgReduce > 0) {
+      const p = document.createElement("span");
+      p.className = "buff-pill";
+      p.textContent = `💖 心十字減傷 ${Math.round(state.buffs.dmgReduce * 100)}%`;
+      el.buffsBar.appendChild(p);
+    }
     if (state.buffs.ignoreShield) {
       const p = document.createElement("span");
       p.className = "buff-pill";
@@ -1088,6 +1384,12 @@
   }
 
   function resetTimerBar() {
+    if (state.practiceMode && state.practiceInfTime) {
+      el.timerFill.style.transform = "scaleX(1)";
+      el.timerFill.classList.remove("is-warning", "is-danger");
+      el.timerText.textContent = "練習模式 • ∞ 無限時間";
+      return;
+    }
     const totalMs = BASE_MOVE_MS + getLeaderMoveTimeBonusMs() + state.buffs.extraTimeMs;
     el.timerFill.style.transform = "scaleX(1)";
     el.timerFill.classList.remove("is-warning", "is-danger");
@@ -1215,7 +1517,32 @@
     });
 
     const leader = computeHeroRuntimeStats(saveData.team[0]);
-    el.leaderSkillCard.innerHTML = `<strong>👑 隊長技「${leader.leaderName}」(${leader.displayName})：</strong><br>${leader.leaderDesc}`;
+    const friend = FRIEND_BY_ID[saveData.friendId] || FRIEND_LEADERS[0];
+    el.leaderSkillCard.innerHTML = `<strong>👑 隊長「${leader.leaderName}」× 🤝 戰友「${friend.name}」：</strong><br>${leader.leaderDesc}<br><span style="color:#9bf2ff;">戰友加成：${friend.desc}</span>`;
+
+    // Render Active Team Synergies
+    const syn = computeTeamSynergy();
+    el.synergyBox.innerHTML = syn.tags.length
+      ? syn.tags.map((t) => `<span class="synergy-pill">${t}</span>`).join("")
+      : `<span class="synergy-pill" style="opacity:0.6;">調整隊伍屬性或放入 ≥2 位 SSR/UR 可啟動連攜陣！</span>`;
+
+    // Render 4 Friend Support Leaders (雙隊長疊加)
+    el.friendRow.innerHTML = "";
+    FRIEND_LEADERS.forEach((f) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "friend-chip" + (saveData.friendId === f.id ? " is-active" : "");
+      btn.innerHTML = `<strong>${f.name}</strong>${f.desc}`;
+      btn.addEventListener("click", () => {
+        saveData.friendId = f.id;
+        persistSave();
+        syncTeamStatsFromSave(true);
+        SoundFX.playPickup();
+        renderHeroModalHeader();
+        renderTeamBuilderPane();
+      });
+      el.friendRow.appendChild(btn);
+    });
 
     // Render 3 Equippable Dragon Crafts
     el.dcEquipRow.innerHTML = "";
@@ -1336,6 +1663,7 @@
           saveData.crystals -= evoReq.crystals;
           saveData.evoStones -= evoReq.stones;
           saveData.heroes[def.id].evo = evoReq.nextEvo;
+          unlockAchievement("evo1");
           persistSave();
           syncTeamStatsFromSave(true);
           SoundFX.playVictory();
@@ -1410,8 +1738,10 @@
 
       canvas.setPointerCapture(e.pointerId);
       phase = "DRAGGING";
+      state.hintPath = null; // Clear hint overlay on drag start
       SoundFX.resetSwapPitch();
       SoundFX.playPickup();
+      if (state.practiceMode) snapshotPracticeBoard();
 
       drag = {
         pointerId: e.pointerId,
@@ -1420,8 +1750,12 @@
         x,
         y,
         moved: false,
+        steps: 0,
+        trailCells: [{ c: col, r: row }],
         startTime: 0,
-        durationMs: BASE_MOVE_MS + getLeaderMoveTimeBonusMs() + state.buffs.extraTimeMs
+        durationMs: (state.practiceMode && state.practiceInfTime)
+          ? 9999999
+          : (BASE_MOVE_MS + getLeaderMoveTimeBonusMs() + state.buffs.extraTimeMs)
       };
     });
 
@@ -1532,6 +1866,9 @@
       other.oy = (r2 - r1) * cellSize;
     }
     if (!drag.moved) { drag.moved = true; drag.startTime = performance.now(); }
+    drag.steps++;
+    drag.trailCells.push({ c: c2, r: r2 });
+    if (drag.trailCells.length > 10) drag.trailCells.shift();
     SoundFX.playSwap();
     return false;
   }
@@ -1599,48 +1936,36 @@
     return groups;
   }
 
-  // Computes per-hero Leader Multiplier based on Slot 0 Leader!
+  // Computes per-hero Leader Multiplier (Slot 0 Leader × Friend Support Leader!)
   function computeHeroLeaderMult(heroElem, ctx) {
     const leaderId = saveData.team[0];
+    let base = 1.0;
     if (leaderId === "fire") {
-      let m = ctx.combo >= 6 ? 4.0 : (ctx.combo >= 4 ? 2.5 : 1.0);
-      if (ctx.attackElems.size >= 3) m *= 1.5;
-      return m;
+      base = ctx.combo >= 6 ? 4.0 : (ctx.combo >= 4 ? 2.5 : 1.0);
+      if (ctx.attackElems.size >= 3) base *= 1.5;
+    } else if (leaderId === "water") {
+      base = 2.2 * (ctx.matchedHeart ? 1.6 : 1.0);
+    } else if (leaderId === "wood") {
+      base = ctx.combo >= 5 ? 3.6 : 1.8;
+    } else if (leaderId === "light") {
+      base = (heroElem === "light" ? 3.8 : 2.2) * (ctx.combo >= 4 ? 1.3 : 1.0);
+    } else if (leaderId === "dark") {
+      base = (heroElem === "dark" ? 3.5 : 2.0) * (ctx.combo >= 6 ? 1.6 : 1.0);
+    } else if (leaderId === "phoenix") {
+      base = (heroElem === "fire" || heroElem === "light") ? 3.8 : 2.4;
+    } else if (leaderId === "samurai") {
+      base = ctx.combo >= 5 ? 4.5 : 2.0;
+    } else if (leaderId === "emerald") {
+      base = ctx.maxCluster >= 5 ? 4.8 : 2.4;
+    } else if (leaderId === "celestial") {
+      base = 3.0 * (ctx.combo >= 6 ? 2.0 : 1.0);
+    } else if (leaderId === "lucifer") {
+      base = ((heroElem === "dark" || heroElem === "fire") ? 4.5 : 2.8) * (ctx.attackElems.size >= 3 ? 1.5 : 1.0);
     }
-    if (leaderId === "water") {
-      return 2.2 * (ctx.matchedHeart ? 1.6 : 1.0);
-    }
-    if (leaderId === "wood") {
-      return ctx.combo >= 5 ? 3.6 : 1.8;
-    }
-    if (leaderId === "light") {
-      let m = heroElem === "light" ? 3.8 : 2.2;
-      if (ctx.combo >= 4) m *= 1.3;
-      return m;
-    }
-    if (leaderId === "dark") {
-      let m = heroElem === "dark" ? 3.5 : 2.0;
-      if (ctx.combo >= 6) m *= 1.6;
-      return m;
-    }
-    if (leaderId === "phoenix") {
-      return (heroElem === "fire" || heroElem === "light") ? 3.8 : 2.4;
-    }
-    if (leaderId === "samurai") {
-      return ctx.combo >= 5 ? 4.5 : 2.0;
-    }
-    if (leaderId === "emerald") {
-      return ctx.maxCluster >= 5 ? 4.8 : 2.4;
-    }
-    if (leaderId === "celestial") {
-      return 3.0 * (ctx.combo >= 6 ? 2.0 : 1.0);
-    }
-    if (leaderId === "lucifer") {
-      let m = (heroElem === "dark" || heroElem === "fire") ? 4.5 : 2.8;
-      if (ctx.attackElems.size >= 3) m *= 1.5;
-      return m;
-    }
-    return 1.0;
+
+    const friend = FRIEND_BY_ID[saveData.friendId] || FRIEND_LEADERS[0];
+    const friendMult = friend.atkBase * (ctx.combo >= 5 ? friend.combo5Bonus : 1.0);
+    return base * friendMult;
   }
 
   function evaluateShield(shield, metrics) {
@@ -1694,12 +2019,61 @@
     return { mult: 1.0, broken: true, banner: null, cls: "is-normal" };
   }
 
+  // Detect Pro Shape Awakenings: Heart Cross, L-Shape, Full Row, Heart Column
+  function analyzeGroupShape(group) {
+    const set = new Set(group.cells.map((p) => `${p.r},${p.c}`));
+    const result = { isHeartCross: false, isLShape: false, isFullRow: false, isHeartColumn: false };
+
+    // 1. Heart Cross (exact 5-cell '+' shape)
+    if (group.elem === "heart" && group.count === 5) {
+      for (const { r, c } of group.cells) {
+        if (set.has(`${r - 1},${c}`) && set.has(`${r + 1},${c}`) && set.has(`${r},${c - 1}`) && set.has(`${r},${c + 1}`)) {
+          result.isHeartCross = true;
+          break;
+        }
+      }
+    }
+
+    // 2. L-Shape (exact 5-cell 3x3 corner L)
+    if (group.count === 5 && !result.isHeartCross) {
+      for (const { r, c } of group.cells) {
+        const up = set.has(`${r - 1},${c}`) && set.has(`${r - 2},${c}`);
+        const dn = set.has(`${r + 1},${c}`) && set.has(`${r + 2},${c}`);
+        const lt = set.has(`${r},${c - 1}`) && set.has(`${r},${c - 2}`);
+        const rt = set.has(`${r},${c + 1}`) && set.has(`${r},${c + 2}`);
+        if ((up || dn) && (lt || rt)) {
+          result.isLShape = true;
+          break;
+        }
+      }
+    }
+
+    // 3. Full Row (all 6 columns in a single row)
+    for (let r = 0; r < ROWS; r++) {
+      let rowCnt = 0;
+      for (let c = 0; c < COLS; c++) if (set.has(`${r},${c}`)) rowCnt++;
+      if (rowCnt === COLS) { result.isFullRow = true; break; }
+    }
+
+    // 4. Heart Column Follow-Up (all 5 rows in a single column)
+    if (group.elem === "heart") {
+      for (let c = 0; c < COLS; c++) {
+        let colCnt = 0;
+        for (let r = 0; r < ROWS; r++) if (set.has(`${r},${c}`)) colCnt++;
+        if (colCnt === ROWS) { result.isHeartColumn = true; break; }
+      }
+    }
+
+    return result;
+  }
+
   async function resolveTurn() {
     let comboCount = 0;
     let cascadeWave = 0;
     let matchedEnhanced = 0;
     let maxCluster = 0;
     let puzzleSolved = false;
+    let followUpTrueDmg = 0;
     const elemPower = { fire: 0, water: 0, wood: 0, light: 0, dark: 0, heart: 0 };
     const matchedAttackElems = new Set();
 
@@ -1716,6 +2090,7 @@
           const cellKeySet = new Set(g.cells.map((p) => `${p.r},${p.c}`));
           if (state.puzzleCells.every((pc) => cellKeySet.has(`${pc.r},${pc.c}`))) {
             puzzleSolved = true;
+            unlockAchievement("puzzle");
             const pCenter = cellToShellXY(g.avgC, g.avgR);
             VFX.spawnBoardPopup(pCenter.x, pCenter.y - 26, "🧩 拼圖完成!!", "#6bffb3");
             break;
@@ -1727,12 +2102,39 @@
       for (const group of groups) {
         comboCount++;
         if (comboCount > state.stats.maxCombo) state.stats.maxCombo = comboCount;
+        if (comboCount >= 5) unlockAchievement("c5");
+        if (comboCount >= 8) unlockAchievement("c8");
+        if (comboCount >= 10) unlockAchievement("c10");
         matchedEnhanced += group.enhancedCount;
         if (group.count > maxCluster) maxCluster = group.count;
 
+        const shape = analyzeGroupShape(group);
+        let shapeMult = 1.0;
         const sizeBonus = 1 + (group.count - 3) * 0.25;
         const enhBonus = 1 + group.enhancedCount * 0.25;
-        elemPower[group.elem] += sizeBonus * enhBonus;
+
+        const centerPt = cellToShellXY(group.avgC, group.avgR);
+        if (shape.isHeartCross) {
+          state.buffs.dmgReduce = 0.5;
+          state.buffs.atkMult = Math.max(state.buffs.atkMult, 1.35);
+          updateBuffsUI();
+          VFX.spawnBoardPopup(centerPt.x, centerPt.y - 36, "💖 十字心減傷 50%!", "#ff99cc");
+        }
+        if (shape.isLShape) {
+          shapeMult *= 1.5;
+          clearBoardHazards();
+          VFX.spawnBoardPopup(centerPt.x, centerPt.y - 36, "🔓 L字解鎖・淨化 ×1.5!", "#8bf5ff");
+        }
+        if (shape.isFullRow) {
+          shapeMult *= 1.6;
+          VFX.spawnBoardPopup(centerPt.x, centerPt.y - 36, "🔥 橫排破軍 ×1.6!", "#ffe580");
+        }
+        if (shape.isHeartColumn) {
+          followUpTrueDmg += 8000;
+          VFX.spawnBoardPopup(centerPt.x, centerPt.y - 36, "⚡ 直排追打 +8,000真傷!", "#ffe991");
+        }
+
+        elemPower[group.elem] += sizeBonus * enhBonus * shapeMult;
         if (group.elem !== "heart") matchedAttackElems.add(group.elem);
 
         for (const cell of group.cells) {
@@ -1741,10 +2143,9 @@
         }
         await sleep(75);
 
-        const isBig = group.count >= 5 || group.enhancedCount > 0;
+        const isBig = group.count >= 5 || group.enhancedCount > 0 || shape.isLShape || shape.isFullRow || shape.isHeartCross;
         SoundFX.playCombo(comboCount, isBig);
 
-        const centerPt = cellToShellXY(group.avgC, group.avgR);
         VFX.spawnBoardPopup(centerPt.x, centerPt.y, cascadeWave > 1 ? `天降 ${comboCount}C!` : `${comboCount} COMBO`, GameArt.ELEMENTS[group.elem].light);
 
         let targetPt;
@@ -1838,6 +2239,7 @@
         await sleep(140);
         state.boss.hp = Math.max(0, state.boss.hp - dmg);
         state.stats.totalDamage += dmg;
+        if (state.stats.totalDamage >= 100000) unlockAchievement("dmg100k");
         updateBossUI();
 
         el.bossVisualWrap.classList.add("is-hit");
@@ -1852,6 +2254,12 @@
         await sleep(170);
       }
 
+      // Heart Column Follow-Up Shield-Piercing True Damage!
+      if (followUpTrueDmg > 0 && state.boss.hp > 0) {
+        dealGravityDamage(followUpTrueDmg, "light", "⚡ 直排追打真傷", bossPt);
+        await sleep(240);
+      }
+
       state.heroes.forEach((h) => { h.pendingDmg = 0; });
       updateTeamUI();
       await sleep(220);
@@ -1860,14 +2268,52 @@
     hideComboBanner();
     el.shieldBanner.classList.remove("is-broken");
 
+    if (state.dailyMode) {
+      state.dailyTurnsLeft--;
+      state.turn++;
+      state.heroes.forEach((h) => { if (h.cd > 0) h.cd--; });
+      state.buffs = { atkMult: 1, extraTimeMs: 0, ignoreShield: false };
+      updateTeamUI();
+      updateBuffsUI();
+      updateHudBadges();
+      if (state.dailyTurnsLeft <= 0) {
+        finishDailyTrial();
+        return;
+      }
+      resetTimerBar();
+      phase = "IDLE";
+      return;
+    }
+
+    if (state.practiceMode) {
+      // Refill dummy HP & refresh turn cleanly in Practice Mode
+      state.boss.hp = state.boss.maxHp;
+      updateBossUI(true);
+      state.turn++;
+      state.heroes.forEach((h) => { h.cd = 0; });
+      state.dcCharge = 100;
+      updateDragonCraftUI();
+      updateTeamUI();
+      updateHudBadges();
+      resetTimerBar();
+      phase = "IDLE";
+      return;
+    }
+
     if (state.boss.hp <= 0) {
+      if (state.boss.phase2 && !state.boss.inPhase2) {
+        await triggerBossPhase2();
+        return;
+      }
       await handleBossDefeated();
       return;
     }
 
-    // UR Celestial Leader Auto-Heal (15% Max HP each turn)
-    if (saveData.team[0] === "celestial" && state.playerHp < state.playerMaxHp) {
-      const autoHeal = Math.round(state.playerMaxHp * 0.15);
+    // Leader & Friend Auto-Heal each turn
+    const friend = FRIEND_BY_ID[saveData.friendId] || FRIEND_LEADERS[0];
+    const autoHealPct = (saveData.team[0] === "celestial" ? 0.15 : 0) + friend.autoHealPct;
+    if (autoHealPct > 0 && state.playerHp < state.playerMaxHp) {
+      const autoHeal = Math.round(state.playerMaxHp * autoHealPct);
       state.playerHp = Math.min(state.playerMaxHp, state.playerHp + autoHeal);
       updatePlayerHpUI();
       spawnFloatNumber(`✦ 自動回復 +${fmt(autoHeal)}`, "is-heal", 50, 70);
@@ -1885,7 +2331,9 @@
     state.turn++;
     state.waveTurns++;
     state.heroes.forEach((h) => { if (h.cd > 0) h.cd--; });
-    state.buffs = { atkMult: 1, extraTimeMs: 0, ignoreShield: false };
+    const synEnd = computeTeamSynergy();
+    if (synEnd.turnDcBonus > 0) addDragonCraftCharge(synEnd.turnDcBonus);
+    state.buffs = { atkMult: 1, extraTimeMs: 0, ignoreShield: false, dmgReduce: 0 };
 
     if (state.boss.hazard) applyBoardHazard(state.boss.hazard, 1, 3);
     if (state.boss.shield?.type === "enhanced" || state.boss.shield?.type === "enhancedMinCluster") {
@@ -1903,11 +2351,13 @@
   }
 
   function updatePendingHeroCharges(elemPower, comboScale, leaderCtx) {
+    const syn = computeTeamSynergy();
     state.heroes.forEach((hero) => {
       const p = elemPower[hero.elem] || 0;
       if (p <= 0) { hero.pendingDmg = 0; return; }
       const lMult = computeHeroLeaderMult(hero.elem, leaderCtx);
-      hero.pendingDmg = Math.round(hero.atk * p * comboScale * lMult * state.buffs.atkMult);
+      const synMult = syn.allAtkMult * (syn.elemAtkMult[hero.elem] || 1);
+      hero.pendingDmg = Math.round(hero.atk * p * comboScale * lMult * synMult * state.buffs.atkMult);
     });
     updateTeamUI();
   }
@@ -1948,11 +2398,63 @@
     VFX.spawnAttackStrike(bossPt.x, bossPt.y, hpPt.x, hpPt.y, state.boss.elem, true);
 
     await sleep(160);
-    applyPlayerDamage(state.boss.atk);
-    spawnFloatNumber(`-${fmt(state.boss.atk)}`, "is-enemy-hit", 50, 76);
+    const reducedAtk = state.buffs.dmgReduce > 0
+      ? Math.round(state.boss.atk * (1 - state.buffs.dmgReduce))
+      : state.boss.atk;
+    applyPlayerDamage(reducedAtk);
+    const hitLabel = state.buffs.dmgReduce > 0 ? `-${fmt(reducedAtk)} (減傷!)` : `-${fmt(reducedAtk)}`;
+    spawnFloatNumber(hitLabel, "is-enemy-hit", 50, 76);
 
     await sleep(320);
     el.bossVisualWrap.classList.remove("is-attacking");
+  }
+
+  async function triggerBossPhase2() {
+    const b = state.boss;
+    const p2 = b.phase2;
+    b.inPhase2 = true;
+    b.name = `${b.name}${p2.nameSuffix || "【狂暴二階】"}`;
+    b.maxHp = Math.round(b.maxHp * (p2.hpRatio || 0.65));
+    b.hp = b.maxHp;
+    b.atk = Math.round(b.atk * (p2.atkMult || 1.15));
+    b.cd = b.maxCd;
+    b.shield = p2.shield || b.shield;
+    b.hazard = p2.hazard || null;
+    b.traits = p2.traits || ["🔥 狂暴二階"];
+
+    SoundFX.setBgmMode("phase2");
+    SoundFX.playSkill();
+    VFX.addTrauma(0.85);
+    const bossPt = elemCenterToShellXY(el.bossVisualWrap);
+    VFX.spawnImpactExplosion(bossPt.x, bossPt.y, "dark", 36);
+    spawnFloatNumber("⚠ 首領進入狂暴二階變身!!", "is-enemy-hit", 50, 32);
+
+    el.bossVisualWrap.classList.add("is-phase2");
+    el.bossName.textContent = b.name;
+    el.bossAtkPreview.textContent = `⚔ 攻擊 ${fmt(b.atk)}・每 ${b.maxCd} 回合`;
+    el.bossTraits.innerHTML = "";
+    b.traits.forEach((t) => {
+      const span = document.createElement("span");
+      span.className = "trait-tag";
+      span.textContent = t;
+      el.bossTraits.appendChild(span);
+    });
+    renderBossPhaseGems();
+
+    if (b.shield) {
+      el.shieldBanner.hidden = false;
+      el.shieldBanner.classList.remove("is-broken");
+      el.shieldIcon.textContent = b.shield.icon;
+      el.shieldText.textContent = b.shield.ruleText;
+    }
+
+    state.puzzleCells = [];
+    if (b.shield?.type === "puzzle" || b.shield?.type === "dualComboPuzzle") spawnPuzzlePattern();
+    if (b.hazard) applyBoardHazard(b.hazard, 2, 3);
+
+    updateBossUI(true);
+    await sleep(750);
+    phase = "IDLE";
   }
 
   async function handleBossDefeated() {
@@ -1964,12 +2466,14 @@
 
     const isFirstClear = !saveData.clearedStages.includes(state.waveIdx);
     const r = state.boss.reward || { crystals: 140, evoStones: 0 };
-    const gainCrystals = isFirstClear ? Math.round(r.crystals * 1.5) : r.crystals;
+    const friend = FRIEND_BY_ID[saveData.friendId] || FRIEND_LEADERS[0];
+    const gainCrystals = Math.round((isFirstClear ? r.crystals * 1.5 : r.crystals) * friend.crystalMult);
     const gainStones = r.evoStones || 0;
 
     saveData.crystals += gainCrystals;
     saveData.evoStones += gainStones;
     if (isFirstClear) saveData.clearedStages.push(state.waveIdx);
+    if (state.waveIdx === WAVE_DEFS.length - 1) unlockAchievement("clear10");
     persistSave();
 
     state.stats.earnedCrystals += gainCrystals;
@@ -2107,8 +2611,13 @@
     }
 
     await sleep(320);
-    if (state.boss.hp <= 0) await handleBossDefeated();
-    else phase = "IDLE";
+    if (state.boss.hp <= 0 && !state.practiceMode) {
+      if (state.boss.phase2 && !state.boss.inPhase2) await triggerBossPhase2();
+      else await handleBossDefeated();
+    } else {
+      if (state.practiceMode) { state.boss.hp = state.boss.maxHp; updateBossUI(true); }
+      phase = "IDLE";
+    }
   }
 
   function dealDirectSkillDamage(baseDmg, elem, label, bossPt) {
@@ -2229,11 +2738,58 @@
       el.titleModal.hidden = true;
       setupNewRun(false, 0);
       SoundFX.playSkill();
+      SoundFX.startBgm();
     });
 
-    el.btnTitleStages.addEventListener("click", openStageModal);
-    el.btnTitleGacha.addEventListener("click", openGachaModal);
-    el.btnTitleHeroes.addEventListener("click", () => openHeroModal("team"));
+    el.btnTitleStages.addEventListener("click", () => { SoundFX.startBgm(); openStageModal(); });
+    el.btnTitleGacha.addEventListener("click", () => { SoundFX.startBgm(); openGachaModal(); });
+    el.btnTitleHeroes.addEventListener("click", () => { SoundFX.startBgm(); openHeroModal("team"); });
+    el.btnTitlePractice.addEventListener("click", enterPracticeMode);
+    el.btnTitleDaily.addEventListener("click", enterDailyTrial);
+    el.btnTitleAchieve.addEventListener("click", openAchieveModal);
+    el.btnTitleCompendium.addEventListener("click", () => openCompendiumModal("heroes"));
+    el.btnHeroToCompendium.addEventListener("click", () => { el.heroModal.hidden = true; openCompendiumModal("heroes"); });
+    el.tabCompHeroes.addEventListener("click", () => renderCompendiumTab("heroes"));
+    el.tabCompBosses.addEventListener("click", () => renderCompendiumTab("bosses"));
+    el.btnCloseCompendium.addEventListener("click", () => { el.compendiumModal.hidden = true; });
+    el.btnExportSave.addEventListener("click", exportSaveCode);
+    el.btnImportSave.addEventListener("click", importSaveCode);
+    el.btnAchieve.addEventListener("click", openAchieveModal);
+    el.btnCloseAchieve.addEventListener("click", () => { el.achieveModal.hidden = true; });
+    el.btnClaimAllAchieve.addEventListener("click", claimAllAchievements);
+
+    el.btnPracUndo.addEventListener("click", restorePracticeBoard);
+    el.btnPracShuffle.addEventListener("click", () => {
+      if (phase !== "IDLE") return;
+      generateCleanBoard();
+      state.practiceSnapshot = null;
+      SoundFX.playSwap();
+    });
+    el.btnPracInfTime.addEventListener("click", () => {
+      state.practiceInfTime = !state.practiceInfTime;
+      el.btnPracInfTime.classList.toggle("is-active", state.practiceInfTime);
+      el.btnPracInfTime.textContent = state.practiceInfTime ? "∞ 無限時" : "⏱ 6.5秒";
+      resetTimerBar();
+    });
+    el.btnPracPuzzle.addEventListener("click", () => {
+      state.practicePuzzle = !state.practicePuzzle;
+      el.btnPracPuzzle.classList.toggle("is-active", state.practicePuzzle);
+      if (state.practicePuzzle) spawnPuzzlePattern();
+      else state.puzzleCells = [];
+      SoundFX.playPickup();
+    });
+    el.btnPracExit.addEventListener("click", () => {
+      state.practiceMode = false;
+      el.practiceBar.hidden = true;
+      el.titleModal.hidden = false;
+      phase = "TITLE";
+    });
+
+    el.btnBgm.addEventListener("click", () => {
+      const on = SoundFX.setBgmEnabled(!SoundFX.isBgmEnabled());
+      el.btnBgm.classList.toggle("is-off", !on);
+      el.btnBgm.title = on ? "關閉奇幻 BGM" : "開啟奇幻 BGM";
+    });
 
     el.waveBadge.addEventListener("click", () => {
       if (phase === "IDLE" || phase === "TITLE") openStageModal();
@@ -2247,6 +2803,8 @@
     el.btnGachaToTeam.addEventListener("click", () => { el.gachaModal.hidden = true; openHeroModal("team"); });
     el.btnPull1.addEventListener("click", () => executeGachaPull(1));
     el.btnPull10.addEventListener("click", () => executeGachaPull(10));
+    el.btnBoardHint.addEventListener("click", triggerBoardHint);
+
     el.btnSkipSummon.addEventListener("click", () => {
       if (summonSkipResolver) {
         const fn = summonSkipResolver;
@@ -2307,7 +2865,10 @@
     el.skillDrawer.addEventListener("click", (e) => { if (e.target === el.skillDrawer) el.skillDrawer.hidden = true; });
     el.btnSkillCast.addEventListener("click", castSelectedSkill);
 
-    el.btnRestart.addEventListener("click", () => setupNewRun(false, state.waveIdx));
+    el.btnRestart.addEventListener("click", () => {
+      if (state.dailyMode) enterDailyTrial();
+      else setupNewRun(false, state.waveIdx);
+    });
     el.btnResultGacha.addEventListener("click", openGachaModal);
     el.btnResultHeroes.addEventListener("click", () => openHeroModal("team"));
     el.btnResultStages.addEventListener("click", openStageModal);
@@ -2536,6 +3097,7 @@
       spawnFloatNumber(`🐉 T2 龍脈爆發！ATK×${state.buffs.atkMult.toFixed(1)} 延遲+1`, "is-weak", 50, 34);
     } else {
       // Tier 3 MAX: Dragon Awakening!
+      unlockAchievement("dcmax");
       const heal = Math.round(state.playerMaxHp * Math.min(1, 0.70 + craft.healBonus));
       state.playerHp = Math.min(state.playerMaxHp, state.playerHp + heal);
       state.buffs.atkMult = Math.max(state.buffs.atkMult, 2.4 + craft.atkBonus);
@@ -2551,8 +3113,13 @@
     }
 
     await sleep(380);
-    if (state.boss.hp <= 0) await handleBossDefeated();
-    else phase = "IDLE";
+    if (state.boss.hp <= 0 && !state.practiceMode) {
+      if (state.boss.phase2 && !state.boss.inPhase2) await triggerBossPhase2();
+      else await handleBossDefeated();
+    } else {
+      if (state.practiceMode) { state.boss.hp = state.boss.maxHp; updateBossUI(true); }
+      phase = "IDLE";
+    }
   }
 
   function enhanceBottomRow(targetElem) {
@@ -2570,6 +3137,534 @@
     }
   }
 
+  // ================= ACHIEVEMENTS & DAILY SEEDED TRIAL =================
+  let toastTimer = null;
+
+  function unlockAchievement(id) {
+    if (!saveData.achievements) saveData.achievements = {};
+    if (saveData.achievements[id]?.unlocked) return;
+    saveData.achievements[id] = { unlocked: true, claimed: false };
+    persistSave();
+    updateAchieveNotifDot();
+
+    const def = ACHIEVEMENTS.find((a) => a.id === id);
+    if (def) {
+      el.achieveToastTitle.textContent = `${def.title}（點擊 🏆 領獎）`;
+      el.achieveToast.hidden = false;
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { el.achieveToast.hidden = true; }, 3200);
+    }
+  }
+
+  function updateAchieveNotifDot() {
+    const hasUnclaimed = ACHIEVEMENTS.some((a) => {
+      const st = saveData.achievements?.[a.id];
+      return st && st.unlocked && !st.claimed;
+    });
+    el.achieveDot.hidden = !hasUnclaimed;
+  }
+
+  function openAchieveModal() {
+    renderAchieveModal();
+    el.achieveModal.hidden = false;
+  }
+
+  function renderAchieveModal() {
+    let unlockedCount = 0;
+    let claimableCount = 0;
+    el.achieveList.innerHTML = "";
+
+    ACHIEVEMENTS.forEach((a) => {
+      const st = saveData.achievements?.[a.id] || { unlocked: false, claimed: false };
+      if (st.unlocked) unlockedCount++;
+      if (st.unlocked && !st.claimed) claimableCount++;
+
+      const card = document.createElement("div");
+      card.className = "achieve-card" + (st.claimed ? " is-claimed" : (st.unlocked ? " is-unlocked" : ""));
+
+      const stoneTxt = a.stones > 0 ? ` ＋ 💎進化聖石 ×${a.stones}` : "";
+      const body = document.createElement("div");
+      body.className = "achieve-body";
+      body.innerHTML = `
+        <div class="achieve-title">${st.unlocked ? "🏆 " : "🔒 "}${a.title}</div>
+        <div class="achieve-desc">${a.desc}</div>
+        <div class="achieve-reward-txt">獎勵：✦ 星輝結晶 +${a.crystals}${stoneTxt}</div>
+      `;
+
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = st.unlocked && !st.claimed ? "btn-primary achieve-claim-btn" : "btn-secondary achieve-claim-btn";
+      if (st.claimed) {
+        btn.disabled = true;
+        btn.textContent = "已領取";
+      } else if (st.unlocked) {
+        btn.textContent = "領取";
+        btn.addEventListener("click", () => {
+          saveData.achievements[a.id].claimed = true;
+          saveData.crystals += a.crystals;
+          saveData.evoStones += a.stones;
+          persistSave();
+          updateAchieveNotifDot();
+          SoundFX.playVictory();
+          renderAchieveModal();
+        });
+      } else {
+        btn.disabled = true;
+        btn.textContent = "未達成";
+      }
+
+      card.append(body, btn);
+      el.achieveList.appendChild(card);
+    });
+
+    el.achieveSummary.textContent = `已完成 ${unlockedCount} / ${ACHIEVEMENTS.length} 項成就`;
+    el.btnClaimAllAchieve.disabled = claimableCount === 0;
+  }
+
+  function claimAllAchievements() {
+    let totalC = 0, totalS = 0;
+    ACHIEVEMENTS.forEach((a) => {
+      const st = saveData.achievements?.[a.id];
+      if (st && st.unlocked && !st.claimed) {
+        st.claimed = true;
+        totalC += a.crystals;
+        totalS += a.stones;
+      }
+    });
+    if (totalC > 0 || totalS > 0) {
+      saveData.crystals += totalC;
+      saveData.evoStones += totalS;
+      persistSave();
+      updateAchieveNotifDot();
+      SoundFX.playVictory();
+      renderAchieveModal();
+    }
+  }
+
+  function mulberry32(seed) {
+    return function () {
+      let t = (seed += 0x6D2B79F5);
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  function getTodayKey() {
+    const d = new Date();
+    return `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, "0")}${String(d.getDate()).padStart(2, "0")}`;
+  }
+
+  function generateSeededBoard(seedNum) {
+    const rng = mulberry32(seedNum);
+    board = Array.from({ length: ROWS }, () => Array(COLS).fill(null));
+    for (let r = 0; r < ROWS; r++) {
+      for (let c = 0; c < COLS; c++) {
+        let elem;
+        let guard = 0;
+        do {
+          elem = ORB_TYPES[Math.floor(rng() * ORB_TYPES.length)];
+          guard++;
+        } while (
+          guard < 25 && (
+            (c >= 2 && board[r][c - 1].elem === elem && board[r][c - 2].elem === elem) ||
+            (r >= 2 && board[r - 1][c].elem === elem && board[r - 2][c].elem === elem)
+          )
+        );
+        board[r][c] = createOrb(elem, rng() < 0.14);
+      }
+    }
+  }
+
+  function enterDailyTrial() {
+    const todayKey = getTodayKey();
+    state.practiceMode = false;
+    state.dailyMode = true;
+    state.dailyTurnsLeft = 3;
+    state.turn = 1;
+    state.dcCharge = 60;
+    state.buffs = { atkMult: 1, extraTimeMs: 0, ignoreShield: false, dmgReduce: 0 };
+    state.stats = { maxCombo: 0, totalDamage: 0, earnedCrystals: 0, earnedStones: 0 };
+    state.puzzleCells = [];
+    el.titleModal.hidden = true;
+    el.stageModal.hidden = true;
+    el.resultModal.hidden = true;
+    el.practiceBar.hidden = true;
+
+    syncTeamStatsFromSave(false);
+    generateSeededBoard(Number(todayKey));
+
+    const prevBest = saveData.dailyBest?.[todayKey]?.score || 0;
+    state.boss = {
+      chapter: `每日星域試煉 (${todayKey})`,
+      code: "DAILY",
+      name: "📅 每日星輝審判像（3回合衝分）",
+      elem: "dark",
+      img: "assets/boss-seraph.jpg",
+      fallbackImg: "assets/boss-light.jpg",
+      aura: "rgba(255, 215, 94, 0.52)",
+      maxHp: 99999999,
+      hp: 99999999,
+      atk: 0,
+      maxCd: 99,
+      cd: 99,
+      inPhase2: false,
+      phase2: null,
+      shield: null,
+      hazard: null,
+      traits: [`🏆 今日最高：${fmt(prevBest)}`, "📅 固定種子盤面"]
+    };
+
+    el.bossName.textContent = state.boss.name;
+    el.bossElemChip.dataset.elem = "dark";
+    el.bossElemChip.textContent = "日";
+    el.bossAura.style.setProperty("--boss-aura-color", state.boss.aura);
+    el.bossWeakHint.textContent = `今日紀錄：${fmt(prevBest)} 傷害`;
+    el.bossAtkPreview.textContent = "⏱ 限時 3 回合總傷害比拚";
+    el.bossTraits.innerHTML = `<span class="trait-tag">📅 ${todayKey} 固定盤面</span><span class="trait-tag">✦ 每日首完 +200 結晶</span>`;
+    el.bossPhaseGems.innerHTML = "";
+    el.shieldBanner.hidden = true;
+    el.bossVisualWrap.classList.remove("is-defeated", "is-hit", "is-attacking", "is-phase2");
+    el.bossImg.src = state.boss.img;
+    el.bossHpFill.style.background = "linear-gradient(90deg, #d97706, #fde047)";
+
+    updateBossUI(true);
+    updateDragonCraftUI();
+    updateBuffsUI();
+    updateHudBadges();
+    resetTimerBar();
+    SoundFX.setBgmMode("phase2");
+    SoundFX.startBgm();
+    phase = "IDLE";
+  }
+
+  function finishDailyTrial() {
+    phase = "GAMEOVER";
+    SoundFX.playVictory();
+    const todayKey = getTodayKey();
+    if (!saveData.dailyBest) saveData.dailyBest = {};
+    const rec = saveData.dailyBest[todayKey] || { score: 0, claimed: false };
+    const isNewRecord = state.stats.totalDamage > rec.score;
+    if (isNewRecord) rec.score = state.stats.totalDamage;
+
+    let bonus = 0;
+    if (!rec.claimed) {
+      rec.claimed = true;
+      bonus = 200;
+      saveData.crystals += bonus;
+      state.stats.earnedCrystals += bonus;
+    }
+    saveData.dailyBest[todayKey] = rec;
+    persistSave();
+
+    const dmg = state.stats.totalDamage;
+    const rank = dmg >= 180000 ? "S" : (dmg >= 90000 ? "A" : "B");
+    el.resultRank.textContent = rank;
+    el.resultTitle.textContent = isNewRecord ? "📅 每日試煉新紀錄！" : "📅 每日試煉完成！";
+    el.resultSubtitle.textContent = `今日最高 3 回合總傷害：${fmt(rec.score)}（每日盤面固定，歡迎反覆挑戰！）`;
+    el.resultRewards.innerHTML = bonus > 0
+      ? `<span class="reward-chip">✦ 每日首完獎勵 +200 結晶</span>`
+      : `<span class="reward-chip">✓ 今日結晶獎勵已領取</span>`;
+    el.statMaxCombo.textContent = `${state.stats.maxCombo} C`;
+    el.statTotalDmg.textContent = fmt(dmg);
+    el.statTurns.textContent = "3 回合";
+    el.btnEndless.hidden = true;
+    el.resultModal.hidden = false;
+  }
+
+  // ================= COMPENDIUM & SAVE EXPORT/IMPORT =================
+  function openCompendiumModal(tab = "heroes") {
+    const b = getCompendiumBonuses();
+    el.compBonusBanner.textContent = `圖鑑永久加成：全隊 ATK +${b.atkPct}% (${b.ownedHeroes}/${HERO_CATALOG.length}) • 最大 HP +${b.hpPct}% (${b.clearedBosses}/${WAVE_DEFS.length})`;
+    renderCompendiumTab(tab);
+    el.compendiumModal.hidden = false;
+  }
+
+  function renderCompendiumTab(tab) {
+    const isHeroes = tab === "heroes";
+    el.tabCompHeroes.classList.toggle("is-active", isHeroes);
+    el.tabCompBosses.classList.toggle("is-active", !isHeroes);
+    el.compList.innerHTML = "";
+
+    if (isHeroes) {
+      HERO_CATALOG.forEach((def) => {
+        const h = computeHeroRuntimeStats(def.id);
+        const card = document.createElement("div");
+        card.className = "comp-card" + (!h.owned ? " is-undiscovered" : "");
+        card.innerHTML = `
+          <img class="comp-thumb" src="${h.activeImg}" alt="${h.displayName}">
+          <div class="comp-body">
+            <div class="comp-title">
+              <span class="rarity-tag rarity-${h.rarity}">${h.rarity}</span>
+              <span class="elem-chip" data-elem="${h.elem}" style="width:16px;height:16px;font-size:9px;">${GameArt.ELEMENTS[h.elem].name}</span>
+              <span>${h.owned ? h.displayName : "？？？"}</span>
+            </div>
+            <div class="comp-sub">
+              ${h.owned
+                ? `👑 ${h.leaderName}：${h.leaderDesc}<br>⚡ ${h.skillName}（Lv.${h.lv} ★${h.evo} ATK ${fmt(h.atk)}）`
+                : "透過「🎴 星輝召喚」即可解鎖圖鑑並獲得全隊 ATK +4% 永久加成！"}
+            </div>
+          </div>
+        `;
+        el.compList.appendChild(card);
+      });
+    } else {
+      WAVE_DEFS.forEach((w, idx) => {
+        const cleared = saveData.clearedStages.includes(idx);
+        const card = document.createElement("div");
+        card.className = "comp-card" + (!cleared ? " is-undiscovered" : "");
+        card.innerHTML = `
+          <img class="comp-thumb" src="${w.img}" alt="${w.name}">
+          <div class="comp-body">
+            <div class="comp-title">
+              <span class="elem-chip" data-elem="${w.elem}" style="width:16px;height:16px;font-size:9px;">${GameArt.ELEMENTS[w.elem].name}</span>
+              <span>${w.code} ${cleared ? w.name : "？？？"}</span>
+              ${w.phase2 ? `<span class="trait-tag">雙血首領</span>` : ""}
+            </div>
+            <div class="comp-sub">
+              ${cleared
+                ? `${w.shield.shortLabel}・HP ${fmt(w.hp)}・${w.chapter}`
+                : "擊敗此關卡首領即可解鎖圖鑑並獲得隊伍最大 HP +3% 永久加成！"}
+            </div>
+          </div>
+        `;
+        el.compList.appendChild(card);
+      });
+    }
+  }
+
+  function exportSaveCode() {
+    try {
+      const json = JSON.stringify(saveData);
+      const code = btoa(unescape(encodeURIComponent(json)));
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(code).then(() => {
+          window.alert("存檔備份碼已複製到剪貼簿！\n可貼到記事本保存或在其他瀏覽器匯入。");
+        }).catch(() => {
+          window.prompt("請複製以下存檔備份碼：", code);
+        });
+      } else {
+        window.prompt("請複製以下存檔備份碼：", code);
+      }
+    } catch {
+      window.alert("匯出存檔失敗。");
+    }
+  }
+
+  function importSaveCode() {
+    const code = window.prompt("請貼上先前匯出的存檔備份碼：");
+    if (!code || !code.trim()) return;
+    try {
+      const json = decodeURIComponent(escape(atob(code.trim())));
+      const parsed = JSON.parse(json);
+      if (!parsed || typeof parsed !== "object" || !parsed.heroes) {
+        throw new Error("invalid");
+      }
+      localStorage.setItem(SAVE_KEY, JSON.stringify(parsed));
+      saveData = loadSave();
+      persistSave();
+      updateAchieveNotifDot();
+      syncTeamStatsFromSave(false);
+      openCompendiumModal("heroes");
+      SoundFX.playVictory();
+      window.alert("存檔匯入成功！所有英雄、結晶與圖鑑進度已同步恢復。");
+    } catch {
+      window.alert("存檔碼格式不正確，請確認是否完整複製。");
+    }
+  }
+
+  // ================= AI BOARD PATH SOLVER (BEAM SEARCH HINT) =================
+  function evaluateStringGrid(g) {
+    const matched = Array.from({ length: ROWS }, () => Array(COLS).fill(false));
+    for (let r = 0; r < ROWS; r++) {
+      let run = 1;
+      for (let c = 1; c <= COLS; c++) {
+        if (c < COLS && g[r][c] === g[r][c - 1]) run++;
+        else { if (run >= 3) for (let k = c - run; k < c; k++) matched[r][k] = true; run = 1; }
+      }
+    }
+    for (let c = 0; c < COLS; c++) {
+      let run = 1;
+      for (let r = 1; r <= ROWS; r++) {
+        if (r < ROWS && g[r][c] === g[r - 1][c]) run++;
+        else { if (run >= 3) for (let k = r - run; k < r; k++) matched[k][c] = true; run = 1; }
+      }
+    }
+    const vis = Array.from({ length: ROWS }, () => Array(COLS).fill(false));
+    let combos = 0;
+    let totalMatched = 0;
+    const dirs = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+    for (let r = 0; r < ROWS; r++) {
+      for (let c = 0; c < COLS; c++) {
+        if (!matched[r][c] || vis[r][c]) continue;
+        combos++;
+        const elem = g[r][c];
+        const q = [[r, c]];
+        vis[r][c] = true;
+        while (q.length) {
+          const [cr, cc] = q.shift();
+          totalMatched++;
+          for (const [dr, dc] of dirs) {
+            const nr = cr + dr, nc = cc + dc;
+            if (nr >= 0 && nr < ROWS && nc >= 0 && nc < COLS && matched[nr][nc] && !vis[nr][nc] && g[nr][nc] === elem) {
+              vis[nr][nc] = true;
+              q.push([nr, nc]);
+            }
+          }
+        }
+      }
+    }
+    let score = combos * 120 + totalMatched * 15;
+    if (state.puzzleCells.length > 0) {
+      const firstElem = g[state.puzzleCells[0].r][state.puzzleCells[0].c];
+      const allSame = state.puzzleCells.every((p) => g[p.r][p.c] === firstElem && matched[p.r][p.c]);
+      if (allSame) score += 350;
+    }
+    return { combos, score };
+  }
+
+  function computeHintPath() {
+    const baseGrid = board.map((row) => row.map((o) => (o ? o.elem : "fire")));
+    const blocked = board.map((row) => row.map((o) => Boolean(o && o.weathered)));
+    const dirs = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+    let beam = [];
+
+    for (let r = 0; r < ROWS; r++) {
+      for (let c = 0; c < COLS; c++) {
+        const orb = board[r][c];
+        if (!orb || orb.frozen || orb.weathered) continue;
+        beam.push({ grid: baseGrid.map((row) => row.slice()), r, c, path: [{ r, c }], score: 0, combos: 0 });
+      }
+    }
+
+    let best = beam[0] || null;
+    for (let depth = 0; depth < 9; depth++) {
+      const nextBeam = [];
+      for (const node of beam) {
+        const prev = node.path.length >= 2 ? node.path[node.path.length - 2] : null;
+        for (const [dr, dc] of dirs) {
+          const nr = node.r + dr, nc = node.c + dc;
+          if (nr < 0 || nr >= ROWS || nc < 0 || nc >= COLS) continue;
+          if (blocked[nr][nc]) continue;
+          if (prev && prev.r === nr && prev.c === nc) continue;
+
+          const ng = node.grid.map((row) => row.slice());
+          const tmp = ng[node.r][node.c];
+          ng[node.r][node.c] = ng[nr][nc];
+          ng[nr][nc] = tmp;
+
+          const ev = evaluateStringGrid(ng);
+          const cand = {
+            grid: ng,
+            r: nr,
+            c: nc,
+            path: node.path.concat({ r: nr, c: nc }),
+            score: ev.score - depth * 4,
+            combos: ev.combos
+          };
+          if (!best || cand.score > best.score) best = cand;
+          nextBeam.push(cand);
+        }
+      }
+      nextBeam.sort((a, b) => b.score - a.score);
+      beam = nextBeam.slice(0, 26);
+      if (beam.length === 0) break;
+    }
+
+    return best && best.path.length >= 2 ? best : null;
+  }
+
+  function triggerBoardHint() {
+    if (phase !== "IDLE") return;
+    const res = computeHintPath();
+    if (!res) {
+      spawnFloatNumber("目前盤面無建議路徑", "is-normal", 50, 50);
+      return;
+    }
+    state.hintPath = res.path;
+    state.hintExpiresAt = performance.now() + 4200;
+    SoundFX.playPickup();
+    spawnFloatNumber(`💡 智能引導：預計 ${res.combos} Combo!`, "is-weak", 50, 56);
+  }
+
+  function drawHintOverlay(now) {
+    if (!state.hintPath || state.hintPath.length < 2) return;
+    if (now > state.hintExpiresAt) { state.hintPath = null; return; }
+
+    const path = state.hintPath;
+    const alpha = Math.min(1, (state.hintExpiresAt - now) / 600);
+    bCtx.save();
+    bCtx.globalAlpha = alpha;
+
+    // Animated golden dashed path
+    bCtx.strokeStyle = "#ffe985";
+    bCtx.shadowColor = "#ffaa00";
+    bCtx.shadowBlur = 12;
+    bCtx.lineWidth = 4.5;
+    bCtx.lineCap = "round";
+    bCtx.lineJoin = "round";
+    bCtx.setLineDash([10, 7]);
+    bCtx.lineDashOffset = -(now * 0.045);
+
+    bCtx.beginPath();
+    path.forEach((pt, idx) => {
+      const x = (pt.c + 0.5) * cellSize;
+      const y = (pt.r + 0.5) * cellSize;
+      if (idx === 0) bCtx.moveTo(x, y);
+      else bCtx.lineTo(x, y);
+    });
+    bCtx.stroke();
+    bCtx.setLineDash([]);
+
+    // Pulsing Start Circle
+    const sPt = path[0];
+    const sx = (sPt.c + 0.5) * cellSize;
+    const sy = (sPt.r + 0.5) * cellSize;
+    const pulse = 1 + 0.14 * Math.sin(now * 0.012);
+    bCtx.strokeStyle = "#6effb6";
+    bCtx.lineWidth = 3;
+    bCtx.beginPath();
+    bCtx.arc(sx, sy, cellSize * 0.36 * pulse, 0, Math.PI * 2);
+    bCtx.stroke();
+
+    // Endpoint Arrowhead
+    const ePt = path[path.length - 1];
+    const pPt = path[path.length - 2];
+    const ex = (ePt.c + 0.5) * cellSize;
+    const ey = (ePt.r + 0.5) * cellSize;
+    const ang = Math.atan2(ePt.r - pPt.r, ePt.c - pPt.c);
+    bCtx.translate(ex, ey);
+    bCtx.rotate(ang);
+    bCtx.fillStyle = "#ffe985";
+    bCtx.beginPath();
+    bCtx.moveTo(10, 0);
+    bCtx.lineTo(-8, -8);
+    bCtx.lineTo(-8, 8);
+    bCtx.closePath();
+    bCtx.fill();
+
+    bCtx.restore();
+  }
+
+  function drawDragBreadcrumbs() {
+    if (phase !== "DRAGGING" || !drag || !drag.trailCells || drag.trailCells.length < 2) return;
+    bCtx.save();
+    bCtx.strokeStyle = "rgba(255, 232, 138, 0.55)";
+    bCtx.lineWidth = 4;
+    bCtx.lineCap = "round";
+    bCtx.lineJoin = "round";
+    bCtx.beginPath();
+    drag.trailCells.forEach((pt, idx) => {
+      const x = (pt.c + 0.5) * cellSize;
+      const y = (pt.r + 0.5) * cellSize;
+      if (idx === 0) bCtx.moveTo(x, y);
+      else bCtx.lineTo(x, y);
+    });
+    bCtx.lineTo(drag.x, drag.y);
+    bCtx.stroke();
+    bCtx.restore();
+  }
+
   // ================= 60FPS BOARD RENDER LOOP =================
   let lastFrame = performance.now();
 
@@ -2578,16 +3673,21 @@
     lastFrame = now;
 
     if (phase === "DRAGGING" && drag && drag.moved) {
-      const elapsed = now - drag.startTime;
-      const remain = Math.max(0, drag.durationMs - elapsed);
-      const ratio = remain / drag.durationMs;
+      if (state.practiceMode && state.practiceInfTime) {
+        el.timerFill.style.transform = "scaleX(1)";
+        el.timerText.textContent = "練習模式 • ∞ 無限時間";
+      } else {
+        const elapsed = now - drag.startTime;
+        const remain = Math.max(0, drag.durationMs - elapsed);
+        const ratio = remain / drag.durationMs;
 
-      el.timerFill.style.transform = `scaleX(${ratio.toFixed(4)})`;
-      el.timerFill.classList.toggle("is-warning", ratio <= 0.45 && ratio > 0.22);
-      el.timerFill.classList.toggle("is-danger", ratio <= 0.22);
-      el.timerText.textContent = `剩餘時間 • ${(remain / 1000).toFixed(1)}s`;
+        el.timerFill.style.transform = `scaleX(${ratio.toFixed(4)})`;
+        el.timerFill.classList.toggle("is-warning", ratio <= 0.45 && ratio > 0.22);
+        el.timerFill.classList.toggle("is-danger", ratio <= 0.22);
+        el.timerText.textContent = `${drag.steps}步 • ${(remain / 1000).toFixed(1)}s`;
 
-      if (remain <= 0) finishDrag();
+        if (remain <= 0) finishDrag();
+      }
     }
 
     const lerp = 1 - Math.exp(-18 * dt);
@@ -2742,6 +3842,7 @@
     }
 
     if (phase === "DRAGGING" && drag) {
+      drawDragBreadcrumbs();
       const held = board[drag.row][drag.col];
       if (held) {
         const sprite = GameArt.getOrbSprite(held.elem, held.enhanced, spritePx);
@@ -2763,6 +3864,8 @@
         bCtx.restore();
       }
     }
+
+    drawHintOverlay(now);
   }
 
   window.addEventListener("DOMContentLoaded", initApp);

@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>星糖精靈物語：甜點之森 ✨ Roguelike 卡牌冒險</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -338,6 +338,46 @@
       text-align: center;
     }
     .ach-card.locked { opacity: 0.45; filter: grayscale(0.85); background: #F7F2F4; }
+
+    /* ===== Combat Log Drawer & Drag-to-Play Feedback ===== */
+    .log-toggle-btn {
+      margin-left: 8px;
+      padding: 4px 12px;
+      border-radius: 50px;
+      border: 2px solid var(--border-soft);
+      background: #FFF;
+      color: var(--text-main);
+      font-family: inherit;
+      font-weight: 800;
+      font-size: 0.82rem;
+      cursor: pointer;
+      transition: transform 0.16s ease;
+    }
+    .log-toggle-btn:hover { transform: scale(1.06); background: var(--bg-pink); }
+    .combat-log-drawer {
+      max-width: 680px;
+      margin: 6px auto 0;
+      max-height: 128px;
+      overflow-y: auto;
+      background: rgba(255, 255, 255, 0.92);
+      border: 2.5px solid var(--border-soft);
+      border-radius: 18px;
+      padding: 8px 14px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text-sub);
+      text-align: left;
+      box-shadow: 0 6px 16px rgba(255, 182, 193, 0.25);
+    }
+    .combat-log-drawer div { padding: 2px 0; border-bottom: 1px dashed #F3DCE2; }
+    .combat-log-drawer div:last-child { border-bottom: none; }
+    .card.dragging { opacity: 0.45; transform: scale(0.95); }
+    .arena.drag-active { box-shadow: 0 0 0 4px #FFB74D, 0 12px 28px rgba(255, 183, 77, 0.35); }
+    .unit-card.enemy-unit.drag-hover {
+      background: rgba(255, 240, 245, 0.96);
+      box-shadow: 0 0 0 5px #FB6F92, 0 12px 28px rgba(251, 111, 146, 0.55);
+      transform: translateY(-10px) scale(1.08);
+    }
     .relic-chip {
       width: 34px;
       height: 34px;
@@ -897,6 +937,34 @@
       z-index: 2;
     }
     .kw { color: var(--accent-pink-deep); font-weight: 900; }
+    .num-boost { color: #2E7D32; font-weight: 900; text-decoration: underline wavy #81C784; }
+    .num-nerf  { color: #8E24AA; font-weight: 900; }
+    .sandbox-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 8px;
+      margin: 10px 0 14px;
+      max-height: 230px;
+      overflow-y: auto;
+      padding: 6px;
+      background: #FFF5F8;
+      border-radius: 18px;
+      border: 2px solid var(--border-soft);
+    }
+    .sb-chip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      padding: 6px 10px;
+      border-radius: 14px;
+      background: #FFF;
+      border: 2px solid var(--border-soft);
+      font-size: 0.78rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .sb-chip.on { background: #FFFDE7; border-color: #FFB74D; color: #B26A00; }
 
     .card-footer {
       margin-top: 5px;
@@ -1045,14 +1113,187 @@
       100% { opacity: 0; transform: translate(-50%, -56px) scale(0.95); }
     }
 
+    .portrait-tip {
+      display: none;
+      text-align: center;
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--accent-pink-deep);
+      background: rgba(255, 240, 245, 0.92);
+      border: 2px solid var(--border-soft);
+      border-radius: 50px;
+      padding: 4px 12px;
+      margin: 0 auto 2px;
+    }
+
+    /* ===== Responsive: Mobile Portrait (直式手機：保持左右對戰＋單排滑動手牌) ===== */
     @media (max-width: 760px) {
-      .arena { flex-direction: column; align-items: center; gap: 14px; }
-      .controls-bar { flex-wrap: wrap; justify-content: center; }
-      .side-dock { flex-direction: row; width: 100%; justify-content: space-around; }
-      .card { width: 142px; min-height: 214px; }
-      .map-row { gap: 12px; }
-      .map-node { min-width: 102px; padding: 7px 10px; font-size: 0.78rem; }
+      body { padding-left: env(safe-area-inset-left); padding-right: env(safe-area-inset-right); }
+      .hud { padding: 6px 10px; gap: 6px; }
+      .brand-title { font-size: 0.92rem; }
+      .pill { padding: 3px 9px; font-size: 0.78rem; }
+      .hud-btn { padding: 4px 9px; font-size: 0.76rem; }
+      .relic-chip, .potion-slot { width: 28px; height: 28px; font-size: 0.92rem; }
+      .stage-container { padding: 8px 8px 14px; gap: 8px; }
+      .hero-banner { height: 132px; }
+      .hero-banner-content h1 { font-size: 1.2rem; }
+      .hero-banner-content p { font-size: 0.78rem; }
+
+      .arena {
+        flex-direction: row;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 6px;
+        padding: 10px 6px 8px;
+        min-height: 185px;
+        border-radius: 22px;
+      }
+      .fighter-side { gap: 6px; flex-wrap: nowrap; }
+      .unit-card { width: 112px; padding: 4px; }
+      .sprite-wrap { width: 80px; height: 80px; }
+      .sprite-wrap img.sprite-img { width: 78px; height: 78px; border-radius: 18px; }
+      .intent-bubble { font-size: 0.72rem; padding: 2px 8px; min-height: 26px; }
+      .unit-name { font-size: 0.78rem; }
+      .hp-bar-wrap { height: 16px; }
+      .hp-bar-text { font-size: 0.68rem; }
+      .badge { font-size: 0.64rem; padding: 1px 6px; }
+
+      .controls-bar { flex-wrap: wrap; justify-content: center; gap: 6px; }
+      .side-dock { flex-direction: row; width: 100%; justify-content: space-between; gap: 6px; }
+      .energy-orb { width: 54px; height: 54px; }
+      .energy-orb .val { font-size: 1.08rem; }
+      .energy-orb .lbl { font-size: 0.58rem; }
+      .pile-btn { width: auto; padding: 6px 10px; font-size: 0.76rem; }
+      .end-turn-btn { width: auto; padding: 9px 18px; font-size: 0.86rem; }
+
+      /* Single-row horizontal swipeable hand */
+      .hand-area {
+        width: 100%;
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        justify-content: flex-start;
+        -webkit-overflow-scrolling: touch;
+        scroll-snap-type: x proximity;
+        min-height: 214px;
+        padding: 18px 10px 8px;
+        gap: 8px;
+      }
+      .hand-area .card {
+        flex: 0 0 auto;
+        scroll-snap-align: center;
+        width: 128px;
+        min-height: 188px;
+        padding: 6px;
+        border-radius: 18px;
+      }
+      .hand-area .card-art { height: 68px; margin: 5px 0; border-radius: 10px; }
+      .hand-area .card-header { font-size: 0.74rem; padding: 3px 4px 3px 16px; }
+      .hand-area .card-desc { font-size: 0.68rem; padding: 4px 5px; }
+      .hand-area .card-cost { width: 28px; height: 28px; font-size: 0.86rem; top: -8px; left: -8px; }
+
+      .map-row { gap: 10px; }
+      .map-node { min-width: 96px; padding: 6px 9px; font-size: 0.76rem; }
       .layer-tag { display: none; }
+      .modal-box { padding: 16px 12px; border-radius: 22px; }
+      .modal-cards { gap: 10px; }
+      .modal-cards .card { width: 136px; min-height: 196px; }
+      .modal-cards .card-art { height: 70px; }
+    }
+
+    @media (max-width: 760px) and (orientation: portrait) {
+      .portrait-tip { display: inline-block; }
+    }
+
+    /* ===== Responsive: Mobile Landscape (手機橫式：一屏完整呈現免捲動！) ===== */
+    @media (max-height: 540px) and (orientation: landscape) {
+      body { padding-left: env(safe-area-inset-left); padding-right: env(safe-area-inset-right); }
+      .portrait-tip { display: none !important; }
+      .hud { padding: 3px 10px; gap: 5px; border-bottom-width: 2px; }
+      .brand-title { display: none; }
+      .pill { padding: 2px 9px; font-size: 0.75rem; border-width: 2px; }
+      .hud-btn { padding: 3px 8px; font-size: 0.72rem; border-width: 2px; }
+      .relic-chip, .potion-slot { width: 26px; height: 26px; font-size: 0.85rem; }
+
+      .stage-container { padding: 4px 10px 6px; gap: 4px; max-width: 100%; }
+      .status-banner { min-height: 24px; }
+      .banner-pill { padding: 2px 12px; font-size: 0.76rem; border-width: 2px; }
+      .log-toggle-btn { padding: 2px 9px; font-size: 0.72rem; }
+
+      .arena {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-around;
+        min-height: 126px;
+        padding: 4px 12px;
+        margin-top: 2px !important;
+        border-radius: 20px;
+      }
+      .fighter-side { gap: 10px; flex-wrap: nowrap; }
+      .unit-card { width: 118px; padding: 2px 4px; }
+      .sprite-wrap { width: 70px; height: 70px; }
+      .sprite-wrap img.sprite-img { width: 68px; height: 68px; border-radius: 16px; border-width: 2px; }
+      .intent-bubble { min-height: 22px; margin-bottom: 2px; padding: 1px 8px; font-size: 0.7rem; }
+      .unit-name { font-size: 0.74rem; margin-top: 2px; }
+      .hp-bar-wrap { height: 14px; margin-top: 2px; }
+      .hp-bar-text { font-size: 0.64rem; }
+      .status-row { margin-top: 2px; min-height: 18px; }
+      .badge { font-size: 0.62rem; padding: 1px 5px; }
+
+      .controls-bar {
+        flex-direction: row;
+        flex-wrap: nowrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        padding-top: 2px;
+        margin-top: 2px !important;
+      }
+      .side-dock { flex-direction: column; width: auto; min-width: 82px; gap: 5px; }
+      .energy-orb { width: 52px; height: 52px; border-width: 3px; }
+      .energy-orb .val { font-size: 1.05rem; }
+      .energy-orb .lbl { font-size: 0.56rem; }
+      .pile-btn { width: 84px; padding: 4px 6px; font-size: 0.7rem; border-radius: 12px; }
+      .end-turn-btn { width: 88px; padding: 8px 6px; font-size: 0.78rem; }
+
+      .hand-area {
+        flex: 1;
+        width: auto;
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        justify-content: flex-start;
+        -webkit-overflow-scrolling: touch;
+        min-height: 158px;
+        padding: 12px 6px 4px;
+        gap: 7px;
+      }
+      .hand-area .card {
+        flex: 0 0 auto;
+        width: 116px;
+        min-height: 146px;
+        padding: 5px;
+        border-radius: 16px;
+        border-width: 2.5px;
+      }
+      .hand-area .card:hover:not(.unplayable) { transform: translateY(-10px) scale(1.04); }
+      .hand-area .card.selected { transform: translateY(-14px) scale(1.06); }
+      .hand-area .card-cost { width: 26px; height: 26px; font-size: 0.82rem; top: -7px; left: -7px; border-width: 2px; }
+      .hand-area .card-header { font-size: 0.68rem; padding: 2px 4px 2px 14px; border-radius: 8px; }
+      .hand-area .card-art { height: 48px; margin: 4px 0; border-radius: 9px; border-width: 1.5px; }
+      .hand-area .card-desc { font-size: 0.63rem; padding: 3px 4px; line-height: 1.28; border-radius: 8px; }
+      .hand-area .card-footer { font-size: 0.58rem; margin-top: 2px; }
+
+      /* Compact Map & Modals in Landscape */
+      .hero-banner { height: 96px; margin-bottom: 8px; }
+      .hero-banner-content h1 { font-size: 1.15rem; }
+      .hero-banner-content p { display: none; }
+      .map-panel { padding: 10px 12px; }
+      .map-legend { margin-bottom: 8px; font-size: 0.72rem; }
+      .map-canvas { gap: 16px; }
+      .modal-box { padding: 14px 16px; max-height: 94vh; }
+      .modal-title { font-size: 1.15rem; }
+      .modal-sub { font-size: 0.8rem; margin-bottom: 8px; }
+      .modal-cards .card { width: 124px; min-height: 164px; }
+      .modal-cards .card-art { height: 54px; }
     }
   </style>
 </head>
@@ -1070,15 +1311,18 @@
       <div class="potion-strip" id="hud-potions"></div>
     </div>
     <div class="hud-group">
+      <button class="hud-btn" id="btn-sandbox">🧪 沙盒</button>
       <button class="hud-btn" id="btn-compendium">📖 圖鑑</button>
       <button class="hud-btn" id="btn-view-master">📚 牌組 (<span id="master-count">10</span>)</button>
       <button class="hud-btn" id="btn-bgm">🎵 音樂關</button>
       <button class="hud-btn" id="btn-mute">🔊 音效開</button>
+      <button class="hud-btn" id="btn-fullscreen">⛶ 全螢幕</button>
       <button class="hud-btn" id="btn-restart">🔄 重新開局</button>
     </div>
   </header>
 
   <main class="stage-container">
+    <div class="portrait-tip">📱 建議將手機「橫放」遊玩，或點上方「⛶ 全螢幕」獲得最佳卡牌視野！</div>
 
     <!-- ===== VIEW 1: 8-Layer Branching Adventure Map ===== -->
     <section id="map-view" class="map-panel">
@@ -1107,8 +1351,10 @@
     <!-- ===== VIEW 2: Battle View ===== -->
     <section id="battle-view" class="hidden">
       <div class="status-banner">
-        <div class="banner-pill" id="status-banner">🌸 點選卡片即可出牌！</div>
+        <div class="banner-pill" id="status-banner">🌸 點選或拖曳卡片即可出牌！</div>
+        <button class="log-toggle-btn" id="btn-toggle-log">📜 戰鬥紀錄</button>
       </div>
+      <div id="combat-log-drawer" class="combat-log-drawer hidden"></div>
 
       <section class="arena" id="arena" style="margin-top:10px;">
         <div class="fighter-side" id="player-side"></div>
@@ -1382,7 +1628,7 @@
 
     let achToastTimer = null;
     const Stats = {
-      data: { wins: 0, bestScore: 0, enemiesDefeated: 0, cardsPlayed: 0, unlockedDiff: 1, achievements: [] },
+      data: { wins: 0, bestScore: 0, enemiesDefeated: 0, cardsPlayed: 0, unlockedDiff: 1, bestEndless: 0, achievements: [] },
       load() {
         try {
           const raw = localStorage.getItem(STATS_KEY);
@@ -1617,12 +1863,23 @@
       return inst.upgraded ? { ...base, ...base.up } : base;
     }
 
-    function describeCard(inst) {
+    function formatDynamicDmg(baseAmt, inBattle) {
+      if (!inBattle || !state || state.view !== 'battle') return `<b>${baseAmt}</b>`;
+      const p = state.player;
+      let val = baseAmt + (p.sweetness || 0);
+      if (p.weak > 0) val = Math.floor(val * 0.75);
+      val = Math.max(0, val);
+      if (val > baseAmt) return `<span class="num-boost">${val}</span>`;
+      if (val < baseAmt) return `<span class="num-nerf">${val}</span>`;
+      return `<b>${val}</b>`;
+    }
+
+    function describeCard(inst, inBattle = false) {
       const spec = getCardSpec(inst);
       const parts = [];
       for (const fx of spec.effects) {
-        if (fx.op === 'damage') parts.push(`造成 <b>${fx.amount}</b> 傷害${fx.times > 1 ? ` ${fx.times} 次` : ''}`);
-        else if (fx.op === 'damage_all') parts.push(`全體敵人 <b>${fx.amount}</b> 傷害`);
+        if (fx.op === 'damage') parts.push(`造成 ${formatDynamicDmg(fx.amount, inBattle)} 傷害${fx.times > 1 ? ` ${fx.times} 次` : ''}`);
+        else if (fx.op === 'damage_all') parts.push(`全體敵人 ${formatDynamicDmg(fx.amount, inBattle)} 傷害`);
         else if (fx.op === 'block') parts.push(`獲得 <b>${fx.amount}</b> <span class="kw">護盾</span>`);
         else if (fx.op === 'draw') parts.push(`抽 <b>${fx.amount}</b> 張牌`);
         else if (fx.op === 'heal') parts.push(`回復 <b>${fx.amount}</b> 生命`);
@@ -1630,13 +1887,19 @@
         else if (fx.op === 'status_self') parts.push(`獲得 <b>${fx.amount}</b> 層<span class="kw">甜度</span>`);
         else if (fx.op === 'status_enemy') parts.push(`給予 <b>${fx.amount}</b> 層<span class="kw">${fx.status === 'vulnerable' ? '糖霜' : '軟綿綿'}</span>`);
         else if (fx.op === 'status_all_enemies') parts.push(`全體 <b>${fx.amount}</b> 層<span class="kw">${fx.status === 'vulnerable' ? '糖霜' : '軟綿綿'}</span>`);
-        else if (fx.op === 'damage_equal_block') parts.push(`造成等同目前<span class="kw">護盾</span>的傷害`);
+        else if (fx.op === 'damage_equal_block') {
+          const curBlk = (inBattle && state && state.view === 'battle') ? `（目前 ${formatDynamicDmg(state.player.block, true)}）` : '';
+          parts.push(`造成等同目前<span class="kw">護盾</span>的傷害${curBlk}`);
+        }
         else if (fx.op === 'retain_half_block') parts.push(`下回合保留一半護盾`);
-        else if (fx.op === 'damage_all_combo') parts.push(`全體 <b>${fx.base}</b> 傷（每打 1 牌 +${fx.perCard}）`);
+        else if (fx.op === 'damage_all_combo') {
+          const bonus = (inBattle && state && state.view === 'battle') ? state.player.cardsPlayedThisTurn * fx.perCard : 0;
+          parts.push(`全體 ${formatDynamicDmg(fx.base + bonus, inBattle)} 傷（每打 1 牌 +${fx.perCard}）`);
+        }
         else if (fx.op === 'draw_per_sweetness') parts.push(`依<span class="kw">甜度</span>抽牌（上限 ${fx.cap}）`);
         else if (fx.op === 'power_baker') parts.push(`每出 3 牌自動獲 <b>${fx.amount}</b> 護盾`);
         else if (fx.op === 'power_macaron') parts.push(`每回合開始獲 <b>${fx.amount}</b> 護盾`);
-        else if (fx.op === 'damage_double_if_vuln') parts.push(`造成 <b>${fx.amount}</b> 傷害（目標有<span class="kw">糖霜</span>則打 2 次）`);
+        else if (fx.op === 'damage_double_if_vuln') parts.push(`造成 ${formatDynamicDmg(fx.amount, inBattle)} 傷害（目標有<span class="kw">糖霜</span>則打 2 次）`);
         else if (fx.op === 'power_supernova') parts.push(`每回合開始獲 <b>+1 能量</b>與 <b>2 層<span class="kw">甜度</span></b>`);
       }
       if (spec.exhaust) parts.push(`<span class="kw">星塵化</span>`);
@@ -1716,6 +1979,15 @@
           { type: 'buff', blk: 10, str: 3, label: '👑 女皇威壓 (+3攻)' },
           { type: 'atk', val: 25, label: '💥 銀河終極爆裂 25' }
         ]
+      },
+      boss_dragon: {
+        name: '彩虹創世蛋糕龍', sprite: 'boss_dragon', icon: '🐉', maxHp: 190,
+        pattern: [
+          { type: 'buff', blk: 18, str: 3, label: '🌈 彩虹龍鱗 (+3攻)' },
+          { type: 'multi_atk', val: 10, times: 2, label: '🔥 糖霜龍息 10×2' },
+          { type: 'debuff_def', blk: 16, status: 'weak', amt: 2, label: '🛡️ 16 + 軟綿綿×2' },
+          { type: 'atk', val: 30, label: '☄️ 創世聖代流星 30' }
+        ]
       }
     };
 
@@ -1724,8 +1996,8 @@
     const NORMAL_PACKS_CH2 = [['star_jelly', 'mochi_ghost'], ['star_jelly', 'star_jelly'], ['star_jelly', 'bat']];
     const ELITE_PACKS_CH2  = [['waffle_golem'], ['tart_knight', 'bat']];
 
-    function createAdventureMap(chapter = 1) {
-      const bossLabel = chapter === 2 ? '銀河糖霜女皇' : '黑醋栗魔女布丁';
+    function createAdventureMap(chapter = 1, endlessLoop = 0) {
+      const bossLabel = endlessLoop > 0 ? '彩虹創世蛋糕龍' : (chapter === 2 ? '銀河糖霜女皇' : '黑醋栗魔女布丁');
       return [
         [{ id: 'L1_0', layer: 0, type: 'battle',   label: '普通戰',   icon: '⚔️', next: ['L2_0', 'L2_1'] }],
         [
@@ -1784,6 +2056,7 @@
         seed: state.seed,
         heroId: state.heroId || 'witch',
         chapter: state.chapter || 1,
+        endlessLoop: state.endlessLoop || 0,
         difficulty: state.difficulty || 1,
         dailyMod: state.dailyMod || null,
         potions: state.potions || [],
@@ -1812,6 +2085,7 @@
           seed: d.seed,
           heroId: d.heroId || 'witch',
           chapter: d.chapter || 1,
+          endlessLoop: d.endlessLoop || 0,
           difficulty: d.difficulty || 1,
           dailyMod: d.dailyMod || null,
           potions: Array.isArray(d.potions) ? d.potions : ['berry_jam'],
@@ -1859,6 +2133,7 @@
         seed,
         heroId: hero.id,
         chapter: 1,
+        endlessLoop: 0,
         difficulty,
         dailyMod: dailyCfg ? dailyCfg.mod : null,
         potions: startPotions,
@@ -1954,13 +2229,39 @@
 
     function advanceToChapter2() {
       state.chapter = 2;
-      state.map = createAdventureMap(2);
+      state.map = createAdventureMap(2, 0);
       state.currentNodeId = null;
       state.visitedIds = [];
       state.player.hp = Math.min(state.player.maxHp, state.player.hp + 25);
       closeModal();
       saveRun();
       showMapView();
+    }
+
+    function enterEndlessLoop() {
+      state.endlessLoop = (state.endlessLoop || 0) + 1;
+      state.chapter = 2;
+      state.map = createAdventureMap(2, state.endlessLoop);
+      state.currentNodeId = null;
+      state.visitedIds = [];
+      state.player.maxHp += 10;
+      state.player.hp = Math.min(state.player.maxHp, state.player.hp + 30);
+      if (state.endlessLoop > (Stats.data.bestEndless || 0)) {
+        Stats.data.bestEndless = state.endlessLoop;
+        Stats.save();
+      }
+      closeModal();
+      saveRun();
+      showMapView();
+    }
+
+    let combatLogs = [];
+    let draggedCardUid = null;
+    function pushCombatLog(msg) {
+      combatLogs.unshift(msg);
+      if (combatLogs.length > 30) combatLogs.pop();
+      const el = document.getElementById('combat-log-drawer');
+      if (el) el.innerHTML = combatLogs.map(m => `<div>${m}</div>`).join('') || '<div>尚無戰鬥紀錄</div>';
     }
 
     function hasRelic(id) { return state.relics.includes(id); }
@@ -2040,28 +2341,33 @@
       state.zones.exhaust = [];
       state.selectedCardUid = null;
 
-      // Pick enemies by chapter
+      // Pick enemies by chapter / endless loop
       const ch = state.chapter || 1;
+      const loop = state.endlessLoop || 0;
       const nPacks = ch === 2 ? NORMAL_PACKS_CH2 : NORMAL_PACKS_CH1;
       const ePacks = ch === 2 ? ELITE_PACKS_CH2 : ELITE_PACKS_CH1;
       let pack;
-      if (node.type === 'boss') pack = [ch === 2 ? 'boss_queen' : 'boss_pudding'];
+      if (node.type === 'boss') pack = [loop > 0 ? 'boss_dragon' : (ch === 2 ? 'boss_queen' : 'boss_pudding')];
       else if (node.type === 'elite') pack = ePacks[Math.floor(state.rng() * ePacks.length)];
       else pack = nPacks[Math.floor(state.rng() * nPacks.length)];
 
       const diff = state.difficulty || 1;
       const dailyHpMult = (state.dailyMod && state.dailyMod.id === 'sweet_fest') ? 1.15 : 1;
-      const hpMult = (1 + (diff - 1) * 0.2) * dailyHpMult;
+      const endlessMult = 1 + loop * 0.35;
+      const hpMult = (1 + (diff - 1) * 0.2) * dailyHpMult * endlessMult;
       state.enemies = pack.map((key, i) => {
         const tmpl = ENEMIES_DB[key];
         const scaledHp = Math.round(tmpl.maxHp * hpMult);
         return {
           id: i, name: tmpl.name, sprite: tmpl.sprite, icon: tmpl.icon,
           hp: scaledHp, maxHp: scaledHp, block: 0,
-          strength: diff - 1, vulnerable: 0, weak: 0,
+          strength: (diff - 1) + loop * 2, vulnerable: 0, weak: 0,
           pattern: tmpl.pattern, turnIdx: 0
         };
       });
+
+      combatLogs = [];
+      pushCombatLog(`⚔️ 進入【${node.label}】${loop > 0 ? `（無盡第 ${loop} 輪）` : ''}！`);
 
       // Start-of-battle relics
       if (hasRelic('bell')) p.block += 6;
@@ -2283,6 +2589,7 @@
       }
 
       setBanner(`✨ 打出了【${spec.name}】！`);
+      pushCombatLog(`🃏 第 ${state.turnNumber} 回合：打出【${spec.name}】${targetEnemy ? ` → ${targetEnemy.name}` : ''}`);
       checkLiveAchievements();
       renderAll();
       checkBattleOutcome();
@@ -2311,6 +2618,7 @@
           en.block = 0;
           const act = en.pattern[en.turnIdx % en.pattern.length];
           en.turnIdx++;
+          pushCombatLog(`👾 ${en.name} 使用了「${act.label}」`);
 
           if (act.type === 'atk') {
             Sound.playHit();
@@ -2412,6 +2720,15 @@
       renderAll();
 
       setTimeout(() => {
+        if (state.isSandbox) {
+          openModal(`
+            <h2 class="modal-title">🧪 沙盒練功場勝利！</h2>
+            <p class="modal-sub">你用自訂神裝牌組成功擊敗了沙盒對手！想換一組牌組或 Boss 再試嗎？</p>
+            <button class="kawaii-btn" onclick="openSandboxModal()">🧪 調整沙盒牌組再戰</button>
+            <button class="kawaii-btn cream" onclick="closeModal(); if(!loadRun()) initNewRun(1); else showMapView();">🗺️ 返回正常冒險</button>
+          `);
+          return;
+        }
         if (state.currentBattleKind === 'boss') {
           if ((state.chapter || 1) === 1) {
             openChapterClearModal(droppedRelic);
@@ -2823,9 +3140,14 @@
     function openVictoryModal() {
       const diff = state.difficulty || 1;
       const stars = '⭐'.repeat(diff);
+      const loop = state.endlessLoop || 0;
+      const title = loop > 0
+        ? `🐉 無盡第 ${loop} 輪稱霸！擊敗彩虹創世蛋糕龍！`
+        : '👑 雙章全破！銀河與甜點之森恢復和平！';
       openModal(`
-        <h2 class="modal-title">👑 雙章全破！銀河與甜點之森恢復和平！</h2>
+        <h2 class="modal-title">${title}</h2>
         <p class="modal-sub">難度 ${stars} ｜ 本局分數 🏆 <b>${state.lastVictoryScore || 1800}</b> ｜ 目前稱號 <b>${Stats.rankTitle()}</b><br>剩餘血量 ❤️ ${state.player.hp}/${state.player.maxHp} ｜ 累積金幣 🪙 ${state.gold} ｜ 星糖護符 ${state.relics.length} 個 ｜ 牌組 ${state.masterDeck.length} 張</p>
+        <button class="kawaii-btn orange" onclick="enterEndlessLoop()">♾️ 挑戰無盡星海第 ${loop + 1} 輪（最大HP +10、回血 +30）</button><br>
         <button class="kawaii-btn" onclick="openHeroSelectModal()">🌸 選擇主角再開新局</button>
         <button class="kawaii-btn secondary" onclick="openCompendiumModal('stats')">🏆 查看戰績與圖鑑</button>
       `);
@@ -2882,6 +3204,11 @@
             <div class="stat-box"><div class="s-val">${Stats.data.bestScore}</div><div class="s-lbl">🏆 最高分數</div></div>
             <div class="stat-box"><div class="s-val">${Stats.data.enemiesDefeated}</div><div class="s-lbl">✨ 淨化魔物數</div></div>
             <div class="stat-box"><div class="s-val">${Stats.data.cardsPlayed}</div><div class="s-lbl">🃏 累計出牌數</div></div>
+            <div class="stat-box"><div class="s-val">${Stats.data.bestEndless || 0}</div><div class="s-lbl">♾️ 最高無盡輪迴</div></div>
+          </div>
+          <div style="margin:8px 0 12px;">
+            <button class="kawaii-btn secondary" id="btn-export-code" style="padding:7px 16px;font-size:0.84rem;">📋 複製冒險存檔分享碼</button>
+            <button class="kawaii-btn mint" id="btn-import-code" style="padding:7px 16px;font-size:0.84rem;">📥 匯入存檔分享碼</button>
           </div>`;
       }
 
@@ -2903,7 +3230,155 @@
         document.getElementById('btn-toggle-up').onclick = () => openCompendiumModal('cards', !showUpgraded);
         const wrap = document.getElementById('comp-cards');
         Object.keys(CARD_DB).forEach(id => wrap.appendChild(createCardElement({ uid: -1, cardId: id, upgraded: showUpgraded }, true)));
+      } else if (tab === 'stats') {
+        document.getElementById('btn-export-code').onclick = exportSaveCode;
+        document.getElementById('btn-import-code').onclick = importSaveCode;
       }
+    }
+
+    // =========================================================================
+    // 11B. Sandbox Deck Builder & Save Code Export/Import
+    // =========================================================================
+    const sandboxCfg = {
+      heroId: 'witch',
+      bossKey: 'boss_dragon',
+      upgraded: true,
+      relics: ['lollipop', 'pocket_watch'],
+      deckCounts: { berry_double: 2, frosting_bomb: 2, zero_macaron: 2, galaxy_beam: 2, crystal_aegis: 2, supernova_cake: 1, meteor_sundae: 1 }
+    };
+
+    function openSandboxModal() {
+      const totalCards = Object.values(sandboxCfg.deckCounts).reduce((a, b) => a + b, 0);
+      openModal(`
+        <h2 class="modal-title">🧪 自訂牌組沙盒練功場</h2>
+        <p class="modal-sub">自由搭配任意主角、護符與 20 張卡牌，直接單挑各大 Boss 測試神級連擊！（不會覆蓋正常冒險存檔）</p>
+        <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-bottom:10px;">
+          <label style="font-weight:800;font-size:0.86rem;">主角：
+            <select id="sb-hero" style="border-radius:12px;padding:4px 8px;border:2px solid #FADADD;font-family:inherit;font-weight:800;">
+              ${Object.values(HEROES_DB).map(h => `<option value="${h.id}" ${sandboxCfg.heroId === h.id ? 'selected' : ''}>${h.icon} ${h.name}</option>`).join('')}
+            </select>
+          </label>
+          <label style="font-weight:800;font-size:0.86rem;">挑戰對手：
+            <select id="sb-boss" style="border-radius:12px;padding:4px 8px;border:2px solid #FADADD;font-family:inherit;font-weight:800;">
+              <option value="boss_pudding" ${sandboxCfg.bossKey === 'boss_pudding' ? 'selected' : ''}>👑 黑醋栗魔女布丁 (105 HP)</option>
+              <option value="boss_queen" ${sandboxCfg.bossKey === 'boss_queen' ? 'selected' : ''}>🌌 銀河糖霜女皇 (145 HP)</option>
+              <option value="boss_dragon" ${sandboxCfg.bossKey === 'boss_dragon' ? 'selected' : ''}>🐉 彩虹創世蛋糕龍 (190 HP)</option>
+              <option value="double_elite" ${sandboxCfg.bossKey === 'double_elite' ? 'selected' : ''}>⭐ 雙菁英：餅乾＋草莓塔騎士</option>
+            </select>
+          </label>
+          <label style="font-weight:800;font-size:0.86rem;cursor:pointer;">
+            <input type="checkbox" id="sb-up" ${sandboxCfg.upgraded ? 'checked' : ''}> 全卡牌「+」強化版
+          </label>
+        </div>
+
+        <div style="font-weight:900;font-size:0.86rem;text-align:left;">🌟 點擊切換護符（已選 ${sandboxCfg.relics.length} 個）：</div>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0 10px;">
+          ${Object.values(RELIC_DB).map(r => `<button class="sb-chip ${sandboxCfg.relics.includes(r.id) ? 'on' : ''}" data-sbr="${r.id}">${r.icon} ${r.name}</button>`).join('')}
+        </div>
+
+        <div style="font-weight:900;font-size:0.86rem;text-align:left;">🃏 點擊左鍵 +1 / 右鍵 -1 配置牌組（共 ${totalCards} 張，至少 5 張）：</div>
+        <div class="sandbox-grid" id="sb-cards">
+          ${Object.values(CARD_DB).map(c => {
+            const cnt = sandboxCfg.deckCounts[c.id] || 0;
+            return `<div class="sb-chip ${cnt > 0 ? 'on' : ''}" data-sbc="${c.id}"><span>${c.icon} ${c.name}</span><span>×${cnt}</span></div>`;
+          }).join('')}
+        </div>
+
+        <button class="kawaii-btn" id="btn-sb-go" ${totalCards < 5 ? 'disabled' : ''}>⚔️ 開始沙盒實戰！（${totalCards} 張）</button>
+        <button class="kawaii-btn cream" id="btn-sb-clear">🧹 清空重選</button>
+        <button class="kawaii-btn cream" onclick="closeModal()">關閉</button>
+      `);
+
+      document.getElementById('sb-hero').onchange = e => { sandboxCfg.heroId = e.target.value; };
+      document.getElementById('sb-boss').onchange = e => { sandboxCfg.bossKey = e.target.value; };
+      document.getElementById('sb-up').onchange = e => { sandboxCfg.upgraded = e.target.checked; };
+      document.querySelectorAll('[data-sbr]').forEach(btn => {
+        btn.onclick = () => {
+          const id = btn.dataset.sbr;
+          const idx = sandboxCfg.relics.indexOf(id);
+          if (idx >= 0) sandboxCfg.relics.splice(idx, 1); else sandboxCfg.relics.push(id);
+          openSandboxModal();
+        };
+      });
+      document.querySelectorAll('[data-sbc]').forEach(el => {
+        el.onclick = () => {
+          const id = el.dataset.sbc;
+          sandboxCfg.deckCounts[id] = Math.min(4, (sandboxCfg.deckCounts[id] || 0) + 1);
+          openSandboxModal();
+        };
+        el.oncontextmenu = e => {
+          e.preventDefault();
+          const id = el.dataset.sbc;
+          sandboxCfg.deckCounts[id] = Math.max(0, (sandboxCfg.deckCounts[id] || 0) - 1);
+          openSandboxModal();
+        };
+      });
+      document.getElementById('btn-sb-clear').onclick = () => { sandboxCfg.deckCounts = {}; openSandboxModal(); };
+      document.getElementById('btn-sb-go').onclick = launchSandboxBattle;
+    }
+
+    function launchSandboxBattle() {
+      const hero = HEROES_DB[sandboxCfg.heroId] || HEROES_DB.witch;
+      const deck = [];
+      Object.entries(sandboxCfg.deckCounts).forEach(([id, cnt]) => {
+        for (let i = 0; i < cnt; i++) deck.push(makeCard(id, sandboxCfg.upgraded));
+      });
+      if (deck.length < 5) return;
+
+      const seed = Date.now() & 0xFFFFFFFF;
+      state = {
+        seed, isSandbox: true, heroId: hero.id, chapter: 2, endlessLoop: 0, difficulty: 1,
+        dailyMod: null, potions: ['honey_syrup', 'soda_energy', 'berry_jam'],
+        rng: createRng(seed), view: 'battle', map: createAdventureMap(2, 0),
+        currentNodeId: 'L8_0', visitedIds: [], gold: 999,
+        relics: [...sandboxCfg.relics], usedEvents: [], masterDeck: deck,
+        player: {
+          hp: hero.maxHp + 20, maxHp: hero.maxHp + 20, block: 0, energy: 3, maxEnergy: 3,
+          sweetness: 0, weak: 0, vulnerable: 0,
+          retainHalfBlock: false, bakerBlock: 0, macaronBlock: 0, supernovaCount: 0,
+          skillPlayedThisTurn: false, cardsPlayedThisTurn: 0, cardsPlayedCounter: 0
+        },
+        zones: { deck: deck.map(c => ({ ...c })), hand: [], discard: [], exhaust: [] },
+        enemies: [], currentBattleKind: 'boss', turnNumber: 0, phase: 'idle', selectedCardUid: null
+      };
+      shuffle(state.zones.deck, state.rng);
+      const pack = sandboxCfg.bossKey === 'double_elite' ? ['cookie', 'tart_knight'] : [sandboxCfg.bossKey];
+      state.enemies = pack.map((k, i) => {
+        const t = ENEMIES_DB[k];
+        return { id: i, name: t.name, sprite: t.sprite, icon: t.icon, hp: t.maxHp, maxHp: t.maxHp, block: 0, strength: 0, vulnerable: 0, weak: 0, pattern: t.pattern, turnIdx: 0 };
+      });
+      if (hasRelic('bell')) state.player.block += 6;
+      combatLogs = [];
+      pushCombatLog('🧪 沙盒練功場開戰！盡情測試你的神級 Combo 吧！');
+      closeModal();
+      showBattleView();
+      setBanner('🧪 沙盒練功場實戰開始！（點擊或拖曳出牌）');
+      startPlayerTurn();
+    }
+
+    function exportSaveCode() {
+      try {
+        const bundle = { stats: Stats.data, run: localStorage.getItem(SAVE_KEY) };
+        const code = btoa(unescape(encodeURIComponent(JSON.stringify(bundle))));
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(code).then(() => alert('✅ 已複製冒險存檔分享碼到剪貼簿！可貼到筆記本備份或在別台電腦匯入。'));
+        } else {
+          prompt('請複製以下存檔分享碼：', code);
+        }
+      } catch (e) { alert('匯出失敗：' + e.message); }
+    }
+
+    function importSaveCode() {
+      const code = prompt('請貼上先前複製的冒險存檔分享碼：');
+      if (!code) return;
+      try {
+        const bundle = JSON.parse(decodeURIComponent(escape(atob(code.trim()))));
+        if (bundle.stats) { Stats.data = { ...Stats.data, ...bundle.stats }; Stats.save(); }
+        if (bundle.run) localStorage.setItem(SAVE_KEY, bundle.run);
+        alert('🎉 存檔匯入成功！將自動載入你的冒險紀錄與成就。');
+        closeModal();
+        if (loadRun()) showMapView(); else initNewRun(1);
+      } catch (e) { alert('❌ 存檔碼格式不正確，請確認是否完整複製。'); }
     }
 
     function openGameOverModal() {
@@ -2966,7 +3441,7 @@
         <div class="card-cost">${spec.cost}</div>
         <div class="card-header">${spec.name}</div>
         <div class="card-art">${renderCardArtHtml(spec.id, spec.icon)}</div>
-        <div class="card-desc"><div>${describeCard(inst)}</div></div>
+        <div class="card-desc"><div>${describeCard(inst, !alwaysPlayable)}</div></div>
         <div class="card-footer">${stars} ${spec.rarity}${inst.upgraded ? '・✨強化' : ''}</div>
       `;
       return div;
@@ -2974,10 +3449,13 @@
 
     function renderMap() {
       const ch = state.chapter || 1;
+      const loop = state.endlessLoop || 0;
       const bannerImg = document.getElementById('banner-bg-img');
       const bannerTitle = document.getElementById('banner-title');
-      if (bannerImg) bannerImg.src = ch === 2 ? 'assets/banner_galaxy.png' : 'assets/banner_forest.png';
-      if (bannerTitle) bannerTitle.textContent = ch === 2 ? '🌌 第 2 章・星河糖果塔' : '✨ 第 1 章・甜點之森';
+      if (bannerImg) bannerImg.src = (ch === 2 || loop > 0) ? 'assets/banner_galaxy.png' : 'assets/banner_forest.png';
+      if (bannerTitle) bannerTitle.textContent = loop > 0
+        ? `♾️ 無盡星海・第 ${loop} 輪迴`
+        : (ch === 2 ? '🌌 第 2 章・星河糖果塔' : '✨ 第 1 章・甜點之森');
 
       // Difficulty selector pills (switchable before starting layer 1 of Ch 1)
       const diffBar = document.getElementById('diff-bar');
@@ -3169,6 +3647,21 @@
           <div class="status-row">${badges.join('')}</div>
         `;
         div.onclick = () => handleEnemyClick(en.id);
+        div.ondragover = e => {
+          if (!draggedCardUid || en.hp <= 0) return;
+          e.preventDefault();
+          div.classList.add('drag-hover');
+        };
+        div.ondragleave = () => div.classList.remove('drag-hover');
+        div.ondrop = e => {
+          e.preventDefault();
+          div.classList.remove('drag-hover');
+          if (!draggedCardUid || en.hp <= 0) return;
+          const card = state.zones.hand.find(c => c.uid === draggedCardUid);
+          draggedCardUid = null;
+          document.getElementById('arena').classList.remove('drag-active');
+          if (card) playCard(card, en);
+        };
         enemySide.appendChild(div);
       });
 
@@ -3176,7 +3669,22 @@
       handEl.innerHTML = '';
       state.zones.hand.forEach(c => {
         const el = createCardElement(c, false);
+        const spec = getCardSpec(c);
         el.onclick = () => handleCardClick(c.uid);
+        if (state.phase === 'main' && state.player.energy >= spec.cost) {
+          el.draggable = true;
+          el.ondragstart = e => {
+            draggedCardUid = c.uid;
+            el.classList.add('dragging');
+            document.getElementById('arena').classList.add('drag-active');
+            e.dataTransfer.setData('text/plain', String(c.uid));
+          };
+          el.ondragend = () => {
+            draggedCardUid = null;
+            el.classList.remove('dragging');
+            document.getElementById('arena').classList.remove('drag-active');
+          };
+        }
         handEl.appendChild(el);
       });
     }
@@ -3185,6 +3693,27 @@
     // 13. Global Events & Boot
     // =========================================================================
     document.getElementById('btn-end-turn').onclick = endPlayerTurn;
+    document.getElementById('btn-toggle-log').onclick = () => {
+      document.getElementById('combat-log-drawer').classList.toggle('hidden');
+    };
+    const arenaEl = document.getElementById('arena');
+    arenaEl.ondragover = e => { if (draggedCardUid) e.preventDefault(); };
+    arenaEl.ondrop = e => {
+      if (!draggedCardUid) return;
+      e.preventDefault();
+      const card = state.zones.hand.find(c => c.uid === draggedCardUid);
+      draggedCardUid = null;
+      arenaEl.classList.remove('drag-active');
+      if (!card) return;
+      const spec = getCardSpec(card);
+      const alive = state.enemies.filter(en => en.hp > 0);
+      if (spec.target === 'enemy') {
+        if (alive.length >= 1) playCard(card, alive[0]);
+      } else {
+        playCard(card, null);
+      }
+    };
+    document.getElementById('btn-sandbox').onclick = openSandboxModal;
     document.getElementById('btn-compendium').onclick = () => openCompendiumModal('cards', false);
     document.getElementById('btn-bgm').onclick = () => BGM.toggle();
     document.getElementById('btn-restart').onclick = () => {
@@ -3194,6 +3723,23 @@
       Sound.muted = !Sound.muted;
       document.getElementById('btn-mute').textContent = Sound.muted ? '🔇 音效關' : '🔊 音效開';
     };
+    document.getElementById('btn-fullscreen').onclick = async () => {
+      try {
+        if (!document.fullscreenElement) {
+          await document.documentElement.requestFullscreen();
+          if (screen.orientation && screen.orientation.lock) {
+            screen.orientation.lock('landscape').catch(() => {});
+          }
+          document.getElementById('btn-fullscreen').textContent = '🗗 退出全螢幕';
+        } else {
+          await document.exitFullscreen();
+          document.getElementById('btn-fullscreen').textContent = '⛶ 全螢幕';
+        }
+      } catch (e) {
+        alert('📱 若瀏覽器不支援自動鎖定橫式，請直接將手機橫放即可自動切換成橫式最佳化介面！');
+      }
+    };
+    window.addEventListener('orientationchange', () => setTimeout(drawMapLines, 260));
     document.getElementById('btn-view-master').onclick = () => openDeckViewer('📚 完整牌組', state.masterDeck);
     document.getElementById('btn-view-deck').onclick = () => openDeckViewer('🃏 抽牌堆', state.zones.deck);
     document.getElementById('btn-view-discard').onclick = () => openDeckViewer('🧺 棄牌堆', state.zones.discard);

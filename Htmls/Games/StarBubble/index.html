@@ -37,9 +37,11 @@
           </button>
         </div>
         <div class="hud-right">
+          <button type="button" class="icon-btn achieve-icon-btn" id="btnAchieve" aria-label="成就與稱號獎勵" title="成就獎勵">
+            🏆<span class="notif-dot" id="achieveDot" hidden></span>
+          </button>
           <button type="button" class="icon-btn" id="btnBgm" aria-label="切換背景音樂" title="切換奇幻 BGM">🎵</button>
           <button type="button" class="icon-btn" id="btnSound" aria-label="切換音效" title="切換音效">🔊</button>
-          <button type="button" class="icon-btn" id="btnReduceFx" aria-label="切換震動與強烈特效" title="減弱震動特效">⚡</button>
           <button type="button" class="icon-btn" id="btnHelp" aria-label="玩法說明" title="玩法說明">?</button>
         </div>
       </header>
@@ -128,8 +130,9 @@
         </button>
       </div>
 
-      <!-- Drag Move Timer Gauge -->
+      <!-- Drag Move Timer Gauge + AI Hint Button -->
       <div class="timer-bar-wrap" id="timerBarWrap">
+        <button type="button" class="hint-btn" id="btnBoardHint" title="智能演算法推薦一條高連鎖轉珠路徑">💡 提示</button>
         <div class="timer-track">
           <div class="timer-fill" id="timerFill"></div>
         </div>
@@ -207,7 +210,12 @@
             <button type="button" class="btn-evo-pill" id="btnTitleGacha">🎴 星輝召喚</button>
             <button type="button" class="btn-secondary" id="btnTitleHeroes">✦ 編隊養成</button>
           </div>
-          <button type="button" class="btn-secondary btn-practice-entry" id="btnTitlePractice">🧪 自由排珠練習場（支援一鍵還原盤面）</button>
+          <div class="modal-actions-row">
+            <button type="button" class="btn-secondary btn-practice-entry" id="btnTitlePractice">🧪 練習場</button>
+            <button type="button" class="btn-secondary btn-daily-entry" id="btnTitleDaily">📅 每日試煉</button>
+            <button type="button" class="btn-secondary" id="btnTitleAchieve">🏆 成就</button>
+            <button type="button" class="btn-secondary" id="btnTitleCompendium">📖 圖鑑</button>
+          </div>
         </div>
       </div>
     </div>
@@ -291,9 +299,14 @@
             <p class="slots-hint">點選上方欄位（第 1 格為 👑 隊長），再點下方英雄即可替換</p>
             <div class="active-slots-grid" id="activeSlotsGrid"></div>
             <div class="leader-skill-card" id="leaderSkillCard"></div>
+            <div class="synergy-box" id="synergyBox"></div>
             <div class="dc-equip-wrap">
               <span class="dc-equip-label">🐉 裝備星輝龍刻：</span>
               <div class="dc-equip-row" id="dcEquipRow"></div>
+            </div>
+            <div class="dc-equip-wrap">
+              <span class="dc-equip-label">🤝 支援戰友（雙隊長疊加）：</span>
+              <div class="friend-row" id="friendRow"></div>
             </div>
           </div>
           <div class="roster-grid" id="rosterGrid"></div>
@@ -303,10 +316,11 @@
         <div class="barracks-list" id="barracksList" hidden></div>
 
         <div class="modal-actions modal-actions-row" style="margin-top: 10px;">
-          <button type="button" class="btn-secondary btn-danger-soft" id="btnResetSave">重置進度</button>
-          <button type="button" class="btn-evo-pill" id="btnHeroToGacha">🎴 前往抽卡</button>
-          <button type="button" class="btn-primary" id="btnCloseHeroModal">完成整裝</button>
+          <button type="button" class="btn-secondary" id="btnHeroToCompendium">📖 圖鑑</button>
+          <button type="button" class="btn-evo-pill" id="btnHeroToGacha">🎴 抽卡</button>
+          <button type="button" class="btn-primary" id="btnCloseHeroModal">完成</button>
         </div>
+        <button type="button" class="btn-link-muted" id="btnResetSave">重置存檔進度</button>
       </div>
     </div>
 
@@ -394,6 +408,46 @@
       <button type="button" class="summon-skip-btn" id="btnSkipSummon">點擊跳過 ▸</button>
     </div>
 
+    <!-- COMPENDIUM & SAVE BACKUP MODAL (星輝典藏圖鑑) -->
+    <div class="modal-backdrop" id="compendiumModal" hidden>
+      <div class="modal-card modal-tall">
+        <h2 class="modal-title" style="margin-bottom: 4px;">📖 星輝典藏圖鑑</h2>
+        <div class="comp-bonus-banner" id="compBonusBanner">永久加成：全隊 ATK +20% • 最大 HP +0%</div>
+        <div class="barracks-tabs">
+          <button type="button" class="tab-btn is-active" id="tabCompHeroes">👤 英雄圖鑑</button>
+          <button type="button" class="tab-btn" id="tabCompBosses">👹 首領圖鑑</button>
+        </div>
+        <div class="comp-list" id="compList"></div>
+        <div class="modal-actions modal-actions-row" style="margin-top: 10px;">
+          <button type="button" class="btn-secondary" id="btnExportSave">📤 匯出碼</button>
+          <button type="button" class="btn-secondary" id="btnImportSave">📥 匯入碼</button>
+          <button type="button" class="btn-primary" id="btnCloseCompendium">返回</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ACHIEVEMENTS & TITLES MODAL -->
+    <div class="modal-backdrop" id="achieveModal" hidden>
+      <div class="modal-card modal-tall">
+        <h2 class="modal-title" style="margin-bottom: 4px;">🏆 神域成就與獎勵</h2>
+        <p class="result-subtitle" id="achieveSummary">已完成 0 / 10 項成就</p>
+        <div class="achieve-list" id="achieveList"></div>
+        <div class="modal-actions modal-actions-row" style="margin-top: 10px;">
+          <button type="button" class="btn-primary" id="btnClaimAllAchieve">一鍵領取全部</button>
+          <button type="button" class="btn-secondary" id="btnCloseAchieve">返回</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- LIVE ACHIEVEMENT UNLOCK TOAST -->
+    <div class="achieve-toast" id="achieveToast" hidden aria-live="polite">
+      <span class="achieve-toast-icon">🏆</span>
+      <div class="achieve-toast-body">
+        <small>成就解鎖！</small>
+        <strong id="achieveToastTitle">轉珠大師</strong>
+      </div>
+    </div>
+
     <!-- HELP MODAL -->
     <div class="modal-backdrop" id="helpModal" hidden>
       <div class="modal-card modal-tall">
@@ -407,9 +461,16 @@
             <br>• <strong>⚡ 風化雷珠</strong>：拖曳觸碰會扣 1,800 血並強制結束轉珠，請繞開或排 3 連安全淨化。
             <br>• <strong>🧩 拼圖盾</strong>：用同色珠填滿發光金框並消除即可破防暴擊（填滿同色時金框會亮綠提示）。
           </li>
+          <li><strong>進階符石形狀戰技（高手必學）</strong>：
+            <br>• <strong>💖 十字心（5心珠排＋）</strong>：本回合受敵傷害 <strong>減半 50%</strong> 且全隊攻擊 ×1.35！
+            <br>• <strong>🔓 L 字消（5同色排 L）</strong>：立即淨化全盤「冰封／風化」且該組傷害 ×1.5！
+            <br>• <strong>🔥 橫排破軍（整排 6 顆同色）</strong>：該組傷害 ×1.6 並額外誕生強化珠！
+            <br>• <strong>⚡ 直排追打（整直排 5 顆心珠）</strong>：攻擊後追加 <strong>8,000 無視護盾真傷</strong>！
+          </li>
           <li><strong>英雄養成與進化</strong>：通關可獲得「✦ 星輝結晶」與「💎 進化聖石」。在「✦ 養成」中升級英雄提升三圍，達指定等級後可進階為 <strong>★6 覺醒</strong> 與 <strong>★7 究極神化</strong>（解鎖新立繪、星輝卡框與縮短技能 CD）！</li>
         </ul>
-        <div class="modal-actions">
+        <div class="modal-actions modal-actions-row">
+          <button type="button" class="btn-secondary" id="btnReduceFx">⚡ 切換震動特效</button>
           <button type="button" class="btn-primary" id="btnCloseHelp">明白了</button>
         </div>
       </div>
