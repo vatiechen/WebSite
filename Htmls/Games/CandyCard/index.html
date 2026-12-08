@@ -3,27 +3,28 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>星糖精靈物語：甜點之森 ✨ Roguelike 卡牌冒險</title>
+  <title>蒼穹紋章：星蝕聖典 ⚔️ 賽璐璐奇幻卡牌</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Noto+Sans+TC:wght@500;700;900&family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg-pink: #FFF0F5;
-      --bg-mint: #F0FFF4;
-      --bg-cream: #FFFDE7;
-      --bg-sky: #E3F2FD;
-      --text-main: #5D4037;
-      --text-sub: #7A5C53;
-      --accent-pink: #FF8FAB;
-      --accent-pink-deep: #FB6F92;
-      --accent-orange: #FFB74D;
-      --accent-blue: #64B5F6;
-      --accent-green: #66BB6A;
-      --accent-purple: #BA68C8;
-      --border-soft: #FADADD;
-      --shadow-pink: 0 8px 20px rgba(255, 143, 171, 0.28);
-      --shadow-card: 0 8px 18px rgba(93, 64, 55, 0.14);
+      --bg-deep: #0B1120;
+      --bg-mid: #16223D;
+      --bg-panel: rgba(17, 25, 45, 0.92);
+      --text-main: #F5F0E6;
+      --text-sub: #B8C6DF;
+      --gold: #E8B959;
+      --gold-bright: #FFE082;
+      --accent-pink: #E53935;
+      --accent-pink-deep: #FF6E6E;
+      --accent-orange: #F5A623;
+      --accent-blue: #29B6F6;
+      --accent-green: #43A047;
+      --accent-purple: #AB47BC;
+      --border-soft: rgba(232, 185, 89, 0.55);
+      --shadow-pink: 0 6px 0 rgba(6, 10, 22, 0.72), 0 0 18px rgba(232, 185, 89, 0.28);
+      --shadow-card: 0 8px 0 rgba(6, 10, 22, 0.75);
     }
 
     * {
@@ -35,13 +36,13 @@
     body {
       margin: 0;
       min-height: 100vh;
-      font-family: 'Nunito', 'M PLUS Rounded 1c', sans-serif;
+      font-family: 'Noto Sans TC', 'Cinzel', sans-serif;
       color: var(--text-main);
-      line-height: 1.6;
+      line-height: 1.55;
       background:
-        radial-gradient(circle at 20px 20px, rgba(255, 182, 193, 0.24) 2.5px, transparent 2.5px),
-        linear-gradient(155deg, var(--bg-pink) 0%, var(--bg-cream) 52%, var(--bg-sky) 100%);
-      background-size: 36px 36px, 100% 100%;
+        radial-gradient(circle at 24px 24px, rgba(232, 185, 89, 0.1) 1.5px, transparent 1.5px),
+        linear-gradient(155deg, #090E1B 0%, #141F3A 48%, #1C1535 100%);
+      background-size: 40px 40px, 100% 100%;
       overflow-x: hidden;
       display: flex;
       flex-direction: column;
@@ -1295,6 +1296,225 @@
       .modal-cards .card { width: 124px; min-height: 164px; }
       .modal-cards .card-art { height: 54px; }
     }
+    /* ===== Cel-Shaded Anime Fantasy Theme Override ===== */
+    .hud {
+      background: rgba(11, 17, 32, 0.94);
+      border-bottom: 2px solid var(--gold);
+      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.55);
+    }
+    .brand-title {
+      font-family: 'Noto Serif TC', 'Cinzel', serif;
+      color: var(--gold-bright);
+      letter-spacing: 1px;
+    }
+    .pill {
+      background: rgba(24, 36, 64, 0.95);
+      border: 2px solid var(--border-soft);
+      border-radius: 8px;
+      color: var(--text-main);
+      box-shadow: 0 3px 0 rgba(5, 8, 18, 0.7);
+    }
+    .pill.hp { border-color: #EF5350; color: #FFCDD2; }
+    .pill.gold { border-color: #E8B959; color: #FFE082; }
+    .pill.stage { border-color: #42A5F5; color: #BBDEFB; }
+    .hud-btn {
+      background: rgba(28, 40, 70, 0.95);
+      color: var(--text-main);
+      border: 2px solid var(--border-soft);
+      border-radius: 8px;
+      box-shadow: 0 3px 0 rgba(5, 8, 18, 0.7);
+    }
+    .hud-btn:hover { background: #2B3E6B; border-color: var(--gold-bright); }
+    .relic-chip {
+      background: linear-gradient(135deg, #2A2344, #433262);
+      border: 2px solid var(--gold);
+      border-radius: 8px;
+      box-shadow: 0 3px 0 rgba(5, 8, 18, 0.7);
+    }
+    .potion-slot {
+      background: linear-gradient(135deg, #16304B, #1D4363);
+      border: 2px solid #4FC3F7;
+      border-radius: 8px;
+    }
+    .potion-slot.empty { background: rgba(15, 24, 44, 0.6); border-color: rgba(184, 198, 223, 0.35); }
+
+    .map-panel, .arena {
+      background: rgba(15, 23, 42, 0.84);
+      border: 2.5px solid var(--gold);
+      border-radius: 14px;
+      box-shadow: 0 10px 0 rgba(5, 8, 18, 0.7), 0 0 28px rgba(41, 182, 246, 0.14);
+    }
+    .arena::before {
+      background: linear-gradient(180deg, rgba(15, 23, 42, 0) 0%, rgba(41, 182, 246, 0.16) 100%);
+    }
+    .hero-banner {
+      border-radius: 12px;
+      border: 2px solid var(--gold);
+      background: #0F172A;
+    }
+    .hero-banner-content h1 { font-family: 'Noto Serif TC', 'Cinzel', serif; color: var(--gold-bright); }
+    .diff-pill { border-radius: 8px; background: rgba(18, 28, 50, 0.88); color: var(--text-main); border-color: var(--gold); }
+    .diff-pill.active { background: linear-gradient(135deg, #C62828, #F5A623); color: #FFF; }
+    .map-legend span { background: rgba(24, 36, 64, 0.9); border-color: var(--border-soft); border-radius: 8px; color: var(--text-sub); }
+    .layer-tag { background: rgba(18, 28, 50, 0.9); border-color: var(--border-soft); color: var(--gold-bright); border-radius: 6px; }
+
+    .map-node {
+      border-radius: 10px;
+      background: #1B2744;
+      border: 2px solid #4E5F85;
+      color: var(--text-main);
+      box-shadow: 0 4px 0 rgba(5, 8, 18, 0.75);
+    }
+    .map-node.type-battle   { background: #2D1824; border-color: #E57373; }
+    .map-node.type-elite    { background: #332612; border-color: #FFB74D; }
+    .map-node.type-campfire { background: #142D24; border-color: #66BB6A; }
+    .map-node.type-shop     { background: #132A45; border-color: #4FC3F7; }
+    .map-node.type-event    { background: #2A1940; border-color: #BA68C8; }
+    .map-node.type-boss     { background: linear-gradient(135deg, #8E1B3A, #4A148C); border-color: var(--gold-bright); }
+    .map-node.visited       { background: #143326; border-color: #66BB6A; color: #A5D6A7; }
+    .map-node.selectable    { box-shadow: 0 0 0 3px var(--gold-bright), 0 0 18px rgba(232, 185, 89, 0.55); }
+
+    .banner-pill {
+      background: rgba(20, 30, 56, 0.95);
+      border: 2px solid var(--gold);
+      border-radius: 8px;
+      color: var(--gold-bright);
+    }
+    .banner-pill.targeting { background: #3B121E; border-color: #FF5252; color: #FFCDD2; }
+    .log-toggle-btn { background: #1B2744; border-color: var(--border-soft); border-radius: 8px; color: var(--text-main); }
+    .combat-log-drawer { background: rgba(14, 21, 38, 0.96); border-color: var(--gold); border-radius: 10px; color: var(--text-sub); }
+    .combat-log-drawer div { border-bottom-color: rgba(232, 185, 89, 0.2); }
+
+    .unit-card.enemy-unit.targetable, .unit-card.enemy-unit.drag-hover {
+      background: rgba(198, 40, 40, 0.22);
+      box-shadow: 0 0 0 3px #FF5252, 0 0 22px rgba(255, 82, 82, 0.5);
+      border-radius: 14px;
+    }
+    .intent-bubble { background: #1B2744; border: 2px solid var(--gold); border-radius: 8px; color: var(--text-main); }
+    .intent-bubble.atk { background: #3C141E; border-color: #EF5350; color: #FFCDD2; }
+    .intent-bubble.def { background: #112A4A; border-color: #42A5F5; color: #BBDEFB; }
+    .intent-bubble.buff { background: #362610; border-color: #FFB74D; color: #FFE082; }
+    .intent-bubble.debuff { background: #2D1642; border-color: #BA68C8; color: #E1BEE7; }
+    .sprite-wrap img.sprite-img {
+      border-radius: 12px;
+      border: 2.5px solid var(--gold);
+      box-shadow: 0 6px 0 rgba(5, 8, 18, 0.78), 0 0 18px rgba(41, 182, 246, 0.24);
+      background: #0D1528;
+    }
+    .sprite-wrap.shielded::after { border-radius: 14px; border-color: #29B6F6; }
+    .hp-bar-wrap { background: #0C1324; border: 2px solid #3B4E73; border-radius: 6px; }
+    .hp-bar-fill { background: linear-gradient(90deg, #E53935, #FF7043); border-radius: 4px; }
+    .hp-bar-fill.player-hp { background: linear-gradient(90deg, #2E7D32, #66BB6A); }
+    .hp-bar-text { color: #FFF; text-shadow: 0 1px 3px #000; }
+    .badge { border-radius: 6px; background: #1A2540; color: var(--text-main); border-width: 1.5px; }
+    .badge.block { background: #112C4E; border-color: #42A5F5; color: #90CAF9; }
+    .badge.sweet { background: #3D161E; border-color: #EF5350; color: #FFAB91; }
+    .badge.vuln  { background: #3B240E; border-color: #FFB74D; color: #FFE082; }
+    .badge.weak  { background: #2C1640; border-color: #BA68C8; color: #E1BEE7; }
+    .badge.power { background: #33270F; border-color: #FFD54F; color: #FFF59D; }
+
+    .energy-orb {
+      background: radial-gradient(circle at 30% 28%, #80D8FF 0%, #0288D1 55%, #0D47A1 100%);
+      border: 3px solid var(--gold-bright);
+      color: #FFF;
+      box-shadow: 0 5px 0 rgba(5, 8, 18, 0.8), 0 0 20px rgba(41, 182, 246, 0.55);
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.6);
+    }
+    .pile-btn {
+      border-radius: 8px;
+      background: #1B2744;
+      border: 2px solid var(--border-soft);
+      color: var(--text-main);
+      box-shadow: 0 4px 0 rgba(5, 8, 18, 0.75);
+    }
+    .pile-btn:hover { background: #283A63; border-color: var(--gold-bright); }
+    .end-turn-btn {
+      border-radius: 10px;
+      background: linear-gradient(135deg, #C62828, #F5A623);
+      border: 2.5px solid var(--gold-bright);
+      box-shadow: 0 5px 0 rgba(5, 8, 18, 0.8), 0 0 16px rgba(245, 166, 35, 0.4);
+    }
+
+    /* Cel-Shaded JRPG Cards */
+    .card {
+      border-radius: 12px;
+      border: 2.5px solid #D4A955;
+      box-shadow: 0 8px 0 rgba(5, 8, 18, 0.82);
+    }
+    .card::before { border-radius: 9px; border: 1px solid rgba(255, 224, 130, 0.35); }
+    .card.type-attack  { background: linear-gradient(165deg, #47151F 0%, #240B12 100%); }
+    .card.type-defense { background: linear-gradient(165deg, #102B4D 0%, #09182E 100%); }
+    .card.type-skill   { background: linear-gradient(165deg, #103827 0%, #092117 100%); }
+    .card.type-power   { background: linear-gradient(165deg, #34174D 0%, #1B0C2B 100%); }
+    .card.rarity-rare  { border-color: #4FC3F7; box-shadow: 0 0 0 1px #0B1120, 0 8px 0 rgba(5, 8, 18, 0.82), 0 0 16px rgba(79, 195, 247, 0.4); }
+    .card.rarity-epic  { border-color: #FFE082; box-shadow: 0 0 0 1px #0B1120, 0 8px 0 rgba(5, 8, 18, 0.82), 0 0 22px rgba(255, 213, 79, 0.5); }
+    .card.upgraded     { border-color: #FFD54F; box-shadow: 0 0 0 2px #FFB300, 0 8px 0 rgba(5, 8, 18, 0.85); }
+    .card.selected     { box-shadow: 0 0 0 3px #FF5252, 0 14px 26px rgba(255, 82, 82, 0.5); }
+    .card-cost {
+      border-radius: 8px;
+      background: linear-gradient(135deg, #29B6F6, #0D47A1);
+      border: 2.5px solid var(--gold-bright);
+      color: #FFF;
+      box-shadow: 0 3px 0 rgba(5, 8, 18, 0.8);
+    }
+    .card-header { border-radius: 6px; font-family: 'Noto Serif TC', sans-serif; }
+    .type-attack .card-header  { background: linear-gradient(90deg, #C62828, #8E1B2A); }
+    .type-defense .card-header { background: linear-gradient(90deg, #1565C0, #0D47A1); }
+    .type-skill .card-header   { background: linear-gradient(90deg, #2E7D32, #1B5E20); }
+    .type-power .card-header   { background: linear-gradient(90deg, #8E24AA, #F57C00); }
+    .card-art { border-radius: 8px; border: 2px solid rgba(232, 185, 89, 0.7); background: #0D1528; }
+    .card-desc {
+      background: rgba(11, 17, 32, 0.88);
+      border: 1.5px solid rgba(232, 185, 89, 0.35);
+      border-radius: 8px;
+      color: var(--text-main);
+    }
+    .kw { color: var(--gold-bright); }
+    .num-boost { color: #69F0AE; text-decoration: underline solid #69F0AE; }
+    .num-nerf  { color: #CE93D8; }
+    .card-footer { color: var(--text-sub); }
+    .rarity-rare .card-footer { color: #81D4FA; }
+    .rarity-epic .card-footer { color: #FFE082; }
+
+    /* Modals, Shop, Hero Select, Compendium */
+    .modal-backdrop { background: rgba(4, 7, 15, 0.72); }
+    .modal-box {
+      background: #121B30;
+      border: 2.5px solid var(--gold);
+      border-radius: 16px;
+      color: var(--text-main);
+      box-shadow: 0 14px 40px rgba(0, 0, 0, 0.75);
+    }
+    .modal-title { font-family: 'Noto Serif TC', 'Cinzel', serif; color: var(--gold-bright); }
+    .modal-sub { color: var(--text-sub); }
+    .event-box { background: rgba(24, 36, 64, 0.9); border: 2px solid var(--border-soft); border-radius: 12px; color: var(--text-main); }
+    .kawaii-btn {
+      border-radius: 8px;
+      border: 2px solid var(--gold-bright);
+      background: linear-gradient(135deg, #C62828, #E53935);
+      box-shadow: 0 4px 0 rgba(5, 8, 18, 0.8);
+    }
+    .kawaii-btn.secondary { background: linear-gradient(135deg, #1565C0, #29B6F6); }
+    .kawaii-btn.mint { background: linear-gradient(135deg, #2E7D32, #43A047); }
+    .kawaii-btn.orange { background: linear-gradient(135deg, #E65100, #F5A623); }
+    .kawaii-btn.cream { background: #1D2A4A; color: var(--text-main); border-color: var(--border-soft); }
+
+    .hero-select-card, .shop-relic-card, .monster-dex-card, .stat-box, .ach-card {
+      background: linear-gradient(165deg, #1B2744, #11192E);
+      border: 2px solid var(--border-soft);
+      border-radius: 12px;
+      color: var(--text-main);
+      box-shadow: 0 6px 0 rgba(5, 8, 18, 0.75);
+    }
+    .hero-select-card img, .monster-dex-card img { border-radius: 10px; border: 2px solid var(--gold); }
+    .price-tag { background: #2B2210; border-color: var(--gold); color: var(--gold-bright); border-radius: 6px; }
+    .comp-tab { background: #1B2744; border-color: var(--border-soft); border-radius: 8px; color: var(--text-main); }
+    .comp-tab.active { background: linear-gradient(135deg, #C62828, #F5A623); border-color: var(--gold-bright); }
+    .sandbox-grid { background: #0D1528; border-color: var(--border-soft); border-radius: 12px; }
+    .sb-chip { background: #1A2540; border-color: #3B4E73; border-radius: 8px; color: var(--text-main); }
+    .sb-chip.on { background: #362710; border-color: var(--gold-bright); color: var(--gold-bright); }
+    .ach-toast { background: linear-gradient(135deg, #2B1F10, #1A2540); border: 2px solid var(--gold-bright); border-radius: 10px; color: var(--gold-bright); }
+    .portrait-tip { background: rgba(24, 36, 64, 0.95); border-color: var(--gold); color: var(--gold-bright); border-radius: 8px; }
   </style>
 </head>
 <body>
@@ -1303,7 +1523,7 @@
   <!-- Top HUD -->
   <header class="hud">
     <div class="hud-group">
-      <span class="brand-title">✨ 星糖精靈物語</span>
+      <span class="brand-title">⚔️ 蒼穹紋章：星蝕聖典</span>
       <span class="pill hp" id="hud-hp">❤️ 60 / 60</span>
       <span class="pill gold" id="hud-gold">🪙 40</span>
       <span class="pill stage" id="hud-stage">🗺️ 冒險地圖</span>
@@ -1327,20 +1547,20 @@
     <!-- ===== VIEW 1: 8-Layer Branching Adventure Map ===== -->
     <section id="map-view" class="map-panel">
       <div class="hero-banner">
-        <img class="banner-bg" id="banner-bg-img" src="assets/banner_forest.png" alt="甜點之森" onerror="this.style.display='none'">
+        <img class="banner-bg" id="banner-bg-img" src="assets_cel/banner_forest.png" alt="蒼翠精靈遺跡" onerror="this.src='assets/banner_forest.png'">
         <div class="hero-banner-content">
-          <h1 id="banner-title">✨ 第 1 章・甜點之森</h1>
-          <p id="map-sub">點選發光的下一層節點前進！（進度自動存檔・支援數字鍵 1-9 出牌）</p>
+          <h1 id="banner-title">⚔️ 第 1 章・蒼翠精靈遺跡</h1>
+          <p id="map-sub">點選發光的下一層節點前進！（進度自動存檔・支援拖曳或數字鍵 1-9 出牌）</p>
           <div class="diff-bar" id="diff-bar"></div>
         </div>
       </div>
       <div class="map-legend">
         <span>⚔️ 普通戰</span>
-        <span>⭐ 菁英戰（掉護符）</span>
-        <span>🍬 糖果商店</span>
-        <span>❓ 奇遇事件</span>
+        <span>⭐ 菁英戰（掉遺物）</span>
+        <span>🏛️ 秘法商會</span>
+        <span>❓ 秘境事件</span>
         <span>🔥 營火休憩</span>
-        <span>👑 章節 Boss</span>
+        <span>👑 章節首領</span>
       </div>
       <div class="map-canvas" id="map-canvas">
         <svg class="map-lines" id="map-lines"></svg>
@@ -1365,7 +1585,7 @@
         <div class="side-dock">
           <div class="energy-orb">
             <span class="val" id="energy-val">3/3</span>
-            <span class="lbl">星糖能量</span>
+            <span class="lbl">魔力</span>
           </div>
           <button class="pile-btn" id="btn-view-deck">🃏 抽牌堆：<span id="deck-count">0</span></button>
         </div>
@@ -1616,14 +1836,14 @@
     // =========================================================================
     const STATS_KEY = 'starcandy_stats_v1';
     const ACHIEVEMENTS = {
-      first_win:     { id: 'first_win',     icon: '🌸', name: '初露鋒芒',       desc: '首次通關雙章完整冒險。' },
-      alchemist_win: { id: 'alchemist_win', icon: '🧪', name: '鍊金大師',       desc: '使用「馬卡龍鍊金少女」通關。' },
-      paladin_win:   { id: 'paladin_win',   icon: '🍮', name: '甜點聖騎',       desc: '使用「布丁聖騎士」通關。' },
-      sweet_10:      { id: 'sweet_10',      icon: '🍓', name: '甜度爆表',       desc: '單回合內累計達到 10 層以上【甜度】。' },
-      shield_30:     { id: 'shield_30',     icon: '🛡️', name: '棉花糖鐵壁',     desc: '單回合內累計達到 30 點以上【護盾】。' },
-      rich_200:      { id: 'rich_200',      icon: '🪙', name: '甜點大富翁',     desc: '單局同時持有 200 以上金幣。' },
-      relic_4:       { id: 'relic_4',       icon: '🌟', name: '護符收藏家',     desc: '單局同時持有 4 個以上星糖護符。' },
-      daily_win:     { id: 'daily_win',     icon: '📅', name: '每日挑戰者',     desc: '成功完成任一次「每日挑戰」。' }
+      first_win:     { id: 'first_win',     icon: '⚔️', name: '初露鋒芒',       desc: '首次通關雙章完整遠征。' },
+      alchemist_win: { id: 'alchemist_win', icon: '⚗️', name: '秘銀鍊金師',     desc: '使用「秘銀鍊金術士」通關。' },
+      paladin_win:   { id: 'paladin_win',   icon: '🛡️', name: '蒼穹聖騎士',     desc: '使用「蒼穹聖殿騎士」通關。' },
+      sweet_10:      { id: 'sweet_10',      icon: '🔥', name: '戰意沸騰',       desc: '單回合內累計達到 10 層以上【戰意】。' },
+      shield_30:     { id: 'shield_30',     icon: '💠', name: '不動之壁',       desc: '單回合內累計達到 30 點以上【護盾】。' },
+      rich_200:      { id: 'rich_200',      icon: '🪙', name: '公會大富豪',     desc: '單局同時持有 200 以上金幣。' },
+      relic_4:       { id: 'relic_4',       icon: '🌟', name: '遺物收藏家',     desc: '單局同時持有 4 個以上秘法遺物。' },
+      daily_win:     { id: 'daily_win',     icon: '📅', name: '每日試煉者',     desc: '成功完成任一次「每日試煉」。' }
     };
 
     let achToastTimer = null;
@@ -1654,10 +1874,10 @@
         }
       },
       rankTitle() {
-        if (this.data.achievements.length >= 6) return '👑 甜點之森傳說';
-        if (this.data.wins >= 3) return '🌟 糖霜大魔導師';
-        if (this.data.wins >= 1) return '🍓 星糖冒險家';
-        return '🌸 甜點見習生';
+        if (this.data.achievements.length >= 6) return '👑 蒼穹傳說騎士';
+        if (this.data.wins >= 3) return '🌟 星蝕大魔導師';
+        if (this.data.wins >= 1) return '⚔️ 蒼穹遠征軍';
+        return '✨ 見習紋章使';
       }
     };
     Stats.load();
@@ -1666,11 +1886,11 @@
     // 2D. Potions & Daily Challenge Config
     // =========================================================================
     const POTION_DB = {
-      berry_jam:   { id: 'berry_jam',   icon: '🍓', name: '草莓回血果醬', desc: '立刻回復 15 點生命值（地圖與戰鬥皆可用）。', inMap: true },
-      soda_energy: { id: 'soda_energy', icon: '⚡', name: '汽水能量氣泡', desc: '戰鬥中使用：本回合立刻獲得 +2 星糖能量。', inMap: false },
-      honey_syrup: { id: 'honey_syrup', icon: '🍯', name: '蜂蜜甜度糖漿', desc: '戰鬥中使用：本回合立刻獲得 +4 層【甜度】。', inMap: false },
-      cloud_shake: { id: 'cloud_shake', icon: '☁️', name: '雲朵護盾奶昔', desc: '戰鬥中使用：立刻獲得 14 點【護盾】。', inMap: false },
-      pop_bomb:    { id: 'pop_bomb',    icon: '💥', name: '跳跳糖爆裂瓶', desc: '戰鬥中使用：對全體敵人造成 16 點傷害！', inMap: false }
+      berry_jam:   { id: 'berry_jam',   icon: '🧪', name: '緋紅回復靈藥', desc: '立刻回復 15 點生命值（地圖與戰鬥皆可用）。', inMap: true },
+      soda_energy: { id: 'soda_energy', icon: '⚡', name: '蒼藍魔力結晶', desc: '戰鬥中使用：本回合立刻獲得 +2 魔力。', inMap: false },
+      honey_syrup: { id: 'honey_syrup', icon: '🔥', name: '狂戰士藥劑',   desc: '戰鬥中使用：本回合立刻獲得 +4 層【戰意】。', inMap: false },
+      cloud_shake: { id: 'cloud_shake', icon: '🛡️', name: '鐵壁聖水',     desc: '戰鬥中使用：立刻獲得 14 點【護盾】。', inMap: false },
+      pop_bomb:    { id: 'pop_bomb',    icon: '💥', name: '烈焰爆裂瓶',   desc: '戰鬥中使用：對全體敵人造成 16 點傷害！', inMap: false }
     };
 
     function getDailyConfig() {
@@ -1680,48 +1900,48 @@
       const seed = Number(`${y}${m}${d}`);
       const dow = now.getDay();
       const mods = [
-        { id: 'sweet_fest',  label: '🍓 甜蜜狂歡', desc: '每回合開局額外 +1 甜度，敵人血量 +15%' },
-        { id: 'energy_rush', label: '⚡ 能量湧動', desc: '每場首回合 +1 能量，開局直接送 2 瓶藥水' },
-        { id: 'rich_start',  label: '🛍️ 富豪開局', desc: '開局持有 130 金幣，盡情逛糖果商店！' }
+        { id: 'sweet_fest',  label: '🔥 狂戰試煉', desc: '每回合開局額外 +1 戰意，敵人血量 +15%' },
+        { id: 'energy_rush', label: '⚡ 魔力奔湧', desc: '每場首回合 +1 魔力，開局直接送 2 瓶靈藥' },
+        { id: 'rich_start',  label: '🏛️ 貴族贊助', desc: '開局持有 130 金幣，盡情採購秘法商會！' }
       ];
       return { dateStr, seed, mod: mods[dow % 3] };
     }
 
     // =========================================================================
-    // 3. Heroes & Relics Catalog (2 Playable Heroes + 7 Relics)
+    // 3. Heroes & Relics Catalog (3 Playable Heroes + 7 Arcane Relics)
     // =========================================================================
     const HEROES_DB = {
       witch: {
-        id: 'witch', name: '見習星糖魔法師', sprite: 'player', icon: '🧙‍♀️', maxHp: 60,
-        tag: '均衡攻防・甜度連擊',
-        desc: '上手輕鬆！擅長以棉花糖護盾防禦，並搭配草莓連擊打出高爆發。',
+        id: 'witch', name: '星紋魔導師', sprite: 'player', icon: '🔮', maxHp: 60,
+        tag: '均衡攻防・戰意連擊',
+        desc: '攻守兼備的蒼穹魔導師，擅長運用蒼穹結界防禦並以雙連烈焰斬爆發輸出。',
         startRelics: [],
         starterDeck: ['star_bonk','star_bonk','star_bonk','star_bonk','mallow_shield','mallow_shield','mallow_shield','mallow_shield','berry_double','sweet_wish']
       },
       alchemist: {
-        id: 'alchemist', name: '馬卡龍鍊金少女', sprite: 'hero_alchemist', icon: '🧪', maxHp: 56,
-        tag: '高速抽牌・糖霜控場',
-        desc: '開局自帶專屬護符【🧪 星糖燒瓶】！擅長頻繁出技能牌疊高甜度與糖霜破防。',
+        id: 'alchemist', name: '秘銀鍊金術士', sprite: 'hero_alchemist', icon: '⚗️', maxHp: 56,
+        tag: '高速抽牌・破甲控場',
+        desc: '開局自帶專屬遺物【⚗️ 賢者燒瓶】！擅長以技能牌高速輪轉、疊高戰意與破甲。',
         startRelics: ['flask'],
         starterDeck: ['star_bonk','star_bonk','star_bonk','mallow_shield','mallow_shield','mallow_shield','frosting_bomb','bubble_bounce','sweet_wish','zero_macaron']
       },
       paladin: {
-        id: 'paladin', name: '布丁聖騎士', sprite: 'hero_paladin', icon: '🍮', maxHp: 70,
+        id: 'paladin', name: '蒼穹聖殿騎士', sprite: 'hero_paladin', icon: '🛡️', maxHp: 70,
         tag: '鐵壁高盾・護盾反擊',
-        desc: '高血量 70 HP！開局自帶【🔔 棉花糖鈴鐺】與【布丁衝撞】，疊高護盾直接砸飛敵人！',
+        desc: '高血量 70 HP！開局自帶【🔔 蒼穹聖鈴】與【聖盾猛衝】，以銅牆鐵壁碾壓敵陣！',
         startRelics: ['bell'],
         starterDeck: ['star_bonk','star_bonk','star_bonk','mallow_shield','mallow_shield','mallow_shield','mallow_shield','mallow_shield','pudding_slam','bubble_bounce']
       }
     };
 
     const RELIC_DB = {
-      lollipop:     { id: 'lollipop',     icon: '🍭', name: '彩虹棒棒糖', desc: '每場戰鬥開始時，自動獲得 2 層【甜度】。' },
-      bell:         { id: 'bell',         icon: '🔔', name: '棉花糖鈴鐺', desc: '每場戰鬥開始時，自動獲得 6 點【護盾】。' },
-      teapot:       { id: 'teapot',       icon: '🫖', name: '蜂蜜茶壺',   desc: '每場戰鬥勝利後，回復 6 點生命值。' },
-      ribbon:       { id: 'ribbon',       icon: '🎀', name: '星願蝴蝶結', desc: '每場戰鬥第 1 回合額外抽 2 張牌。' },
-      cookie_luck:  { id: 'cookie_luck',  icon: '🍪', name: '幸運餅乾',   desc: '戰鬥勝利獲得的金幣額外 +35%。' },
-      pocket_watch: { id: 'pocket_watch', icon: '🌟', name: '星糖懷錶',   desc: '每場戰鬥第 1 回合額外獲得 +1 星糖能量。' },
-      flask:        { id: 'flask',        icon: '🧪', name: '星糖燒瓶',   desc: '每回合打出第 1 張【技能卡】時，額外獲得 1 層【甜度】。' }
+      lollipop:     { id: 'lollipop',     icon: '🔥', name: '赤炎戰徽',   desc: '每場戰鬥開始時，自動獲得 2 層【戰意】。' },
+      bell:         { id: 'bell',         icon: '🔔', name: '蒼穹聖鈴',   desc: '每場戰鬥開始時，自動獲得 6 點【護盾】。' },
+      teapot:       { id: 'teapot',       icon: '🏺', name: '精靈聖杯',   desc: '每場戰鬥勝利後，回復 6 點生命值。' },
+      ribbon:       { id: 'ribbon',       icon: '📜', name: '星紋卷軸',   desc: '每場戰鬥第 1 回合額外抽 2 張牌。' },
+      cookie_luck:  { id: 'cookie_luck',  icon: '🪙', name: '黃金商會印', desc: '戰鬥勝利獲得的金幣額外 +35%。' },
+      pocket_watch: { id: 'pocket_watch', icon: '⏳', name: '星界懷錶',   desc: '每場戰鬥第 1 回合額外獲得 +1 魔力。' },
+      flask:        { id: 'flask',        icon: '⚗️', name: '賢者燒瓶',   desc: '每回合打出第 1 張【技能卡】時，額外獲得 1 層【戰意】。' }
     };
 
     // =========================================================================
@@ -1729,124 +1949,124 @@
     // =========================================================================
     const CARD_DB = {
       star_bonk: {
-        id: 'star_bonk', name: '星糖敲擊', icon: '🌟', type: 'attack', rarity: '基礎', price: 35,
+        id: 'star_bonk', name: '星輝斬擊', icon: '⚔️', type: 'attack', rarity: '基礎', price: 35,
         cost: 1, target: 'enemy',
         effects: [{ op: 'damage', amount: 6 }],
-        up: { name: '星糖敲擊+', cost: 1, effects: [{ op: 'damage', amount: 9 }] }
+        up: { name: '星輝斬擊+', cost: 1, effects: [{ op: 'damage', amount: 9 }] }
       },
       mallow_shield: {
-        id: 'mallow_shield', name: '棉花糖護盾', icon: '☁️', type: 'defense', rarity: '基礎', price: 35,
+        id: 'mallow_shield', name: '蒼穹結界', icon: '🛡️', type: 'defense', rarity: '基礎', price: 35,
         cost: 1, target: 'self',
         effects: [{ op: 'block', amount: 5 }],
-        up: { name: '棉花糖護盾+', cost: 1, effects: [{ op: 'block', amount: 8 }] }
+        up: { name: '蒼穹結界+', cost: 1, effects: [{ op: 'block', amount: 8 }] }
       },
       berry_double: {
-        id: 'berry_double', name: '草莓雙重敲擊', icon: '🍓', type: 'attack', rarity: '基礎', price: 45,
+        id: 'berry_double', name: '雙連烈焰斬', icon: '🔥', type: 'attack', rarity: '基礎', price: 45,
         cost: 1, target: 'enemy',
         effects: [{ op: 'damage', amount: 4, times: 2 }, { op: 'status_self', status: 'sweetness', amount: 1 }],
-        up: { name: '草莓雙重敲擊+', cost: 1, effects: [{ op: 'damage', amount: 5, times: 2 }, { op: 'status_self', status: 'sweetness', amount: 1 }] }
+        up: { name: '雙連烈焰斬+', cost: 1, effects: [{ op: 'damage', amount: 5, times: 2 }, { op: 'status_self', status: 'sweetness', amount: 1 }] }
       },
       sweet_wish: {
-        id: 'sweet_wish', name: '甜蜜祈願', icon: '🎀', type: 'skill', rarity: '基礎', price: 45,
+        id: 'sweet_wish', name: '秘法啟示', icon: '📖', type: 'skill', rarity: '基礎', price: 45,
         cost: 1, target: 'self',
         effects: [{ op: 'draw', amount: 2 }, { op: 'status_self', status: 'sweetness', amount: 1 }],
-        up: { name: '甜蜜祈願+', cost: 1, effects: [{ op: 'draw', amount: 3 }, { op: 'status_self', status: 'sweetness', amount: 1 }] }
+        up: { name: '秘法啟示+', cost: 1, effects: [{ op: 'draw', amount: 3 }, { op: 'status_self', status: 'sweetness', amount: 1 }] }
       },
       frosting_bomb: {
-        id: 'frosting_bomb', name: '糖霜炸彈', icon: '🧁', type: 'attack', rarity: '普通', price: 45,
+        id: 'frosting_bomb', name: '破甲雷擊', icon: '⚡', type: 'attack', rarity: '普通', price: 45,
         cost: 1, target: 'enemy',
         effects: [{ op: 'damage', amount: 7 }, { op: 'status_enemy', status: 'vulnerable', amount: 2 }],
-        up: { name: '糖霜炸彈+', cost: 1, effects: [{ op: 'damage', amount: 9 }, { op: 'status_enemy', status: 'vulnerable', amount: 3 }] }
+        up: { name: '破甲雷擊+', cost: 1, effects: [{ op: 'damage', amount: 9 }, { op: 'status_enemy', status: 'vulnerable', amount: 3 }] }
       },
       bubble_bounce: {
-        id: 'bubble_bounce', name: '泡泡反彈', icon: '🫧', type: 'defense', rarity: '普通', price: 45,
+        id: 'bubble_bounce', name: '風盾反震', icon: '🌪️', type: 'defense', rarity: '普通', price: 45,
         cost: 1, target: 'enemy',
         effects: [{ op: 'block', amount: 6 }, { op: 'status_enemy', status: 'weak', amount: 1 }],
-        up: { name: '泡泡反彈+', cost: 1, effects: [{ op: 'block', amount: 8 }, { op: 'status_enemy', status: 'weak', amount: 2 }] }
+        up: { name: '風盾反震+', cost: 1, effects: [{ op: 'block', amount: 8 }, { op: 'status_enemy', status: 'weak', amount: 2 }] }
       },
       zero_macaron: {
-        id: 'zero_macaron', name: '零卡馬卡龍', icon: '🍬', type: 'skill', rarity: '普通', price: 50,
+        id: 'zero_macaron', name: '靈能結晶', icon: '💎', type: 'skill', rarity: '普通', price: 50,
         cost: 0, target: 'self', exhaust: true,
         effects: [{ op: 'energy', amount: 1 }, { op: 'status_self', status: 'sweetness', amount: 1 }],
-        up: { name: '零卡馬卡龍+', cost: 0, exhaust: true, effects: [{ op: 'energy', amount: 2 }, { op: 'status_self', status: 'sweetness', amount: 2 }] }
+        up: { name: '靈能結晶+', cost: 0, exhaust: true, effects: [{ op: 'energy', amount: 2 }, { op: 'status_self', status: 'sweetness', amount: 2 }] }
       },
       matcha_tea: {
-        id: 'matcha_tea', name: '抹茶回氣茶', icon: '🍵', type: 'skill', rarity: '普通', price: 50,
+        id: 'matcha_tea', name: '翡翠回春泉', icon: '🌿', type: 'skill', rarity: '普通', price: 50,
         cost: 1, target: 'self',
         effects: [{ op: 'block', amount: 4 }, { op: 'draw', amount: 1 }, { op: 'heal', amount: 3 }],
-        up: { name: '抹茶回氣茶+', cost: 1, effects: [{ op: 'block', amount: 6 }, { op: 'draw', amount: 2 }, { op: 'heal', amount: 4 }] }
+        up: { name: '翡翠回春泉+', cost: 1, effects: [{ op: 'block', amount: 6 }, { op: 'draw', amount: 2 }, { op: 'heal', amount: 4 }] }
       },
       pudding_slam: {
-        id: 'pudding_slam', name: '布丁衝撞', icon: '🍮', type: 'attack', rarity: '稀有', price: 75,
+        id: 'pudding_slam', name: '聖盾猛衝', icon: '💠', type: 'attack', rarity: '稀有', price: 75,
         cost: 1, target: 'enemy',
         effects: [{ op: 'damage_equal_block' }],
-        up: { name: '布丁衝撞+', cost: 0, effects: [{ op: 'damage_equal_block' }] }
+        up: { name: '聖盾猛衝+', cost: 0, effects: [{ op: 'damage_equal_block' }] }
       },
       cream_barrier: {
-        id: 'cream_barrier', name: '鮮奶油結界', icon: '🍰', type: 'defense', rarity: '稀有', price: 75,
+        id: 'cream_barrier', name: '冰晶堡壘', icon: '❄️', type: 'defense', rarity: '稀有', price: 75,
         cost: 2, target: 'self',
         effects: [{ op: 'block', amount: 14 }, { op: 'retain_half_block' }],
-        up: { name: '鮮奶油結界+', cost: 2, effects: [{ op: 'block', amount: 18 }, { op: 'retain_half_block' }] }
+        up: { name: '冰晶堡壘+', cost: 2, effects: [{ op: 'block', amount: 18 }, { op: 'retain_half_block' }] }
       },
       star_chain: {
-        id: 'star_chain', name: '星糖連星陣', icon: '🌠', type: 'attack', rarity: '稀有', price: 75,
+        id: 'star_chain', name: '星辰連星陣', icon: '🌠', type: 'attack', rarity: '稀有', price: 75,
         cost: 2, target: 'all_enemies',
         effects: [{ op: 'damage_all_combo', base: 8, perCard: 2 }],
-        up: { name: '星糖連星陣+', cost: 2, effects: [{ op: 'damage_all_combo', base: 11, perCard: 2 }] }
+        up: { name: '星辰連星陣+', cost: 2, effects: [{ op: 'damage_all_combo', base: 11, perCard: 2 }] }
       },
       sugar_rush: {
-        id: 'sugar_rush', name: '糖分衝刺', icon: '⚡', type: 'skill', rarity: '稀有', price: 75,
+        id: 'sugar_rush', name: '疾風戰意', icon: '⚡', type: 'skill', rarity: '稀有', price: 75,
         cost: 1, target: 'self',
         effects: [{ op: 'draw_per_sweetness', cap: 3 }, { op: 'status_self', status: 'sweetness', amount: 2 }],
-        up: { name: '糖分衝刺+', cost: 0, effects: [{ op: 'draw_per_sweetness', cap: 3 }, { op: 'status_self', status: 'sweetness', amount: 2 }] }
+        up: { name: '疾風戰意+', cost: 0, effects: [{ op: 'draw_per_sweetness', cap: 3 }, { op: 'status_self', status: 'sweetness', amount: 2 }] }
       },
       macaron_wall: {
-        id: 'macaron_wall', name: '馬卡龍高塔', icon: '🏰', type: 'power', rarity: '稀有', price: 80,
+        id: 'macaron_wall', name: '秘銀壁壘', icon: '🏰', type: 'power', rarity: '稀有', price: 80,
         cost: 2, target: 'self',
         effects: [{ op: 'power_macaron', amount: 5 }],
-        up: { name: '馬卡龍高塔+', cost: 2, effects: [{ op: 'power_macaron', amount: 8 }] }
+        up: { name: '秘銀壁壘+', cost: 2, effects: [{ op: 'power_macaron', amount: 8 }] }
       },
       baker_blessing: {
-        id: 'baker_blessing', name: '甜點師的加護', icon: '👑', type: 'power', rarity: '史詩', price: 110,
+        id: 'baker_blessing', name: '戰神加護', icon: '👑', type: 'power', rarity: '史詩', price: 110,
         cost: 1, target: 'self',
         effects: [{ op: 'power_baker', amount: 4 }],
-        up: { name: '甜點師的加護+', cost: 1, effects: [{ op: 'power_baker', amount: 6 }] }
+        up: { name: '戰神加護+', cost: 1, effects: [{ op: 'power_baker', amount: 6 }] }
       },
       meteor_sundae: {
-        id: 'meteor_sundae', name: '流星聖代', icon: '🍨', type: 'attack', rarity: '史詩', price: 110,
+        id: 'meteor_sundae', name: '隕星天降', icon: '☄️', type: 'attack', rarity: '史詩', price: 110,
         cost: 3, target: 'enemy', exhaust: true,
         effects: [{ op: 'damage', amount: 22 }, { op: 'status_all_enemies', status: 'vulnerable', amount: 2 }],
-        up: { name: '流星聖代+', cost: 3, exhaust: true, effects: [{ op: 'damage', amount: 30 }, { op: 'status_all_enemies', status: 'vulnerable', amount: 2 }] }
+        up: { name: '隕星天降+', cost: 3, exhaust: true, effects: [{ op: 'damage', amount: 30 }, { op: 'status_all_enemies', status: 'vulnerable', amount: 2 }] }
       },
       choco_nova: {
-        id: 'choco_nova', name: '可可星爆', icon: '🍫', type: 'attack', rarity: '史詩', price: 110,
+        id: 'choco_nova', name: '暗星爆裂', icon: '🌑', type: 'attack', rarity: '史詩', price: 110,
         cost: 2, target: 'all_enemies',
         effects: [{ op: 'damage_all', amount: 14 }, { op: 'status_all_enemies', status: 'weak', amount: 2 }],
-        up: { name: '可可星爆+', cost: 2, effects: [{ op: 'damage_all', amount: 19 }, { op: 'status_all_enemies', status: 'weak', amount: 2 }] }
+        up: { name: '暗星爆裂+', cost: 2, effects: [{ op: 'damage_all', amount: 19 }, { op: 'status_all_enemies', status: 'weak', amount: 2 }] }
       },
       galaxy_beam: {
-        id: 'galaxy_beam', name: '星河光束', icon: '🌌', type: 'attack', rarity: '稀有', price: 80,
+        id: 'galaxy_beam', name: '星河貫穿砲', icon: '🌌', type: 'attack', rarity: '稀有', price: 80,
         cost: 2, target: 'enemy',
         effects: [{ op: 'damage_double_if_vuln', amount: 12 }],
-        up: { name: '星河光束+', cost: 2, effects: [{ op: 'damage_double_if_vuln', amount: 16 }] }
+        up: { name: '星河貫穿砲+', cost: 2, effects: [{ op: 'damage_double_if_vuln', amount: 16 }] }
       },
       alchemy_brew: {
-        id: 'alchemy_brew', name: '星糖鍊金術', icon: '🧪', type: 'skill', rarity: '稀有', price: 75,
+        id: 'alchemy_brew', name: '賢者鍊成', icon: '⚗️', type: 'skill', rarity: '稀有', price: 75,
         cost: 1, target: 'self', exhaust: true,
         effects: [{ op: 'draw', amount: 2 }, { op: 'energy', amount: 1 }],
-        up: { name: '星糖鍊金術+', cost: 1, exhaust: true, effects: [{ op: 'draw', amount: 3 }, { op: 'energy', amount: 1 }] }
+        up: { name: '賢者鍊成+', cost: 1, exhaust: true, effects: [{ op: 'draw', amount: 3 }, { op: 'energy', amount: 1 }] }
       },
       crystal_aegis: {
-        id: 'crystal_aegis', name: '水晶糖聖盾', icon: '💎', type: 'defense', rarity: '史詩', price: 110,
+        id: 'crystal_aegis', name: '聖光神盾', icon: '💎', type: 'defense', rarity: '史詩', price: 110,
         cost: 2, target: 'self',
         effects: [{ op: 'block', amount: 16 }, { op: 'status_all_enemies', status: 'weak', amount: 2 }],
-        up: { name: '水晶糖聖盾+', cost: 2, effects: [{ op: 'block', amount: 22 }, { op: 'status_all_enemies', status: 'weak', amount: 2 }] }
+        up: { name: '聖光神盾+', cost: 2, effects: [{ op: 'block', amount: 22 }, { op: 'status_all_enemies', status: 'weak', amount: 2 }] }
       },
       supernova_cake: {
-        id: 'supernova_cake', name: '超新星慶典蛋糕', icon: '🎂', type: 'power', rarity: '史詩', price: 120,
+        id: 'supernova_cake', name: '創世星環', icon: '🌟', type: 'power', rarity: '史詩', price: 120,
         cost: 3, target: 'self',
         effects: [{ op: 'power_supernova' }],
-        up: { name: '超新星慶典蛋糕+', cost: 2, effects: [{ op: 'power_supernova' }] }
+        up: { name: '創世星環+', cost: 2, effects: [{ op: 'power_supernova' }] }
       }
     };
 
@@ -1883,10 +2103,10 @@
         else if (fx.op === 'block') parts.push(`獲得 <b>${fx.amount}</b> <span class="kw">護盾</span>`);
         else if (fx.op === 'draw') parts.push(`抽 <b>${fx.amount}</b> 張牌`);
         else if (fx.op === 'heal') parts.push(`回復 <b>${fx.amount}</b> 生命`);
-        else if (fx.op === 'energy') parts.push(`獲得 <b>+${fx.amount}</b> 能量`);
-        else if (fx.op === 'status_self') parts.push(`獲得 <b>${fx.amount}</b> 層<span class="kw">甜度</span>`);
-        else if (fx.op === 'status_enemy') parts.push(`給予 <b>${fx.amount}</b> 層<span class="kw">${fx.status === 'vulnerable' ? '糖霜' : '軟綿綿'}</span>`);
-        else if (fx.op === 'status_all_enemies') parts.push(`全體 <b>${fx.amount}</b> 層<span class="kw">${fx.status === 'vulnerable' ? '糖霜' : '軟綿綿'}</span>`);
+        else if (fx.op === 'energy') parts.push(`獲得 <b>+${fx.amount}</b> 魔力`);
+        else if (fx.op === 'status_self') parts.push(`獲得 <b>${fx.amount}</b> 層<span class="kw">戰意</span>`);
+        else if (fx.op === 'status_enemy') parts.push(`給予 <b>${fx.amount}</b> 層<span class="kw">${fx.status === 'vulnerable' ? '破甲' : '虛弱'}</span>`);
+        else if (fx.op === 'status_all_enemies') parts.push(`全體 <b>${fx.amount}</b> 層<span class="kw">${fx.status === 'vulnerable' ? '破甲' : '虛弱'}</span>`);
         else if (fx.op === 'damage_equal_block') {
           const curBlk = (inBattle && state && state.view === 'battle') ? `（目前 ${formatDynamicDmg(state.player.block, true)}）` : '';
           parts.push(`造成等同目前<span class="kw">護盾</span>的傷害${curBlk}`);
@@ -1896,13 +2116,13 @@
           const bonus = (inBattle && state && state.view === 'battle') ? state.player.cardsPlayedThisTurn * fx.perCard : 0;
           parts.push(`全體 ${formatDynamicDmg(fx.base + bonus, inBattle)} 傷（每打 1 牌 +${fx.perCard}）`);
         }
-        else if (fx.op === 'draw_per_sweetness') parts.push(`依<span class="kw">甜度</span>抽牌（上限 ${fx.cap}）`);
+        else if (fx.op === 'draw_per_sweetness') parts.push(`依<span class="kw">戰意</span>抽牌（上限 ${fx.cap}）`);
         else if (fx.op === 'power_baker') parts.push(`每出 3 牌自動獲 <b>${fx.amount}</b> 護盾`);
         else if (fx.op === 'power_macaron') parts.push(`每回合開始獲 <b>${fx.amount}</b> 護盾`);
-        else if (fx.op === 'damage_double_if_vuln') parts.push(`造成 ${formatDynamicDmg(fx.amount, inBattle)} 傷害（目標有<span class="kw">糖霜</span>則打 2 次）`);
-        else if (fx.op === 'power_supernova') parts.push(`每回合開始獲 <b>+1 能量</b>與 <b>2 層<span class="kw">甜度</span></b>`);
+        else if (fx.op === 'damage_double_if_vuln') parts.push(`造成 ${formatDynamicDmg(fx.amount, inBattle)} 傷害（目標有<span class="kw">破甲</span>則打 2 次）`);
+        else if (fx.op === 'power_supernova') parts.push(`每回合開始獲 <b>+1 魔力</b>與 <b>2 層<span class="kw">戰意</span></b>`);
       }
-      if (spec.exhaust) parts.push(`<span class="kw">星塵化</span>`);
+      if (spec.exhaust) parts.push(`<span class="kw">流放</span>`);
       return parts.join('，') + '。';
     }
 
@@ -1911,82 +2131,82 @@
     // =========================================================================
     const ENEMIES_DB = {
       slime: {
-        name: '焦糖史萊姆', sprite: 'slime', icon: '🍮', maxHp: 26,
+        name: '翡翠結晶史萊姆', sprite: 'slime', icon: '🧪', maxHp: 26,
         pattern: [
-          { type: 'atk', val: 7, label: '⚔️ 衝撞 7' },
-          { type: 'debuff', atk: 5, status: 'weak', amt: 1, label: '⚔️ 5 + 軟綿綿' }
+          { type: 'atk', val: 7, label: '⚔️ 結晶衝撞 7' },
+          { type: 'debuff', atk: 5, status: 'weak', amt: 1, label: '⚔️ 5 + 虛弱' }
         ]
       },
       bat: {
-        name: '苦可可蝙蝠', sprite: 'bat', icon: '🦇', maxHp: 22,
+        name: '暗影血翼蝠', sprite: 'bat', icon: '🦇', maxHp: 22,
         pattern: [
-          { type: 'atk', val: 6, label: '⚔️ 音波 6' },
+          { type: 'atk', val: 6, label: '⚔️ 暗夜音波 6' },
           { type: 'def_atk', blk: 6, val: 4, label: '🛡️ 6 + ⚔️ 4' }
         ]
       },
       mochi_ghost: {
-        name: '抹茶麻糬幽靈', sprite: 'mochi_ghost', icon: '👻', maxHp: 30,
+        name: '青冥怨靈', sprite: 'mochi_ghost', icon: '👻', maxHp: 30,
         pattern: [
-          { type: 'debuff_def', blk: 8, status: 'vulnerable', amt: 1, label: '🛡️ 8 + 糖霜' },
-          { type: 'atk', val: 9, label: '⚔️ 抹茶衝擊 9' }
+          { type: 'debuff_def', blk: 8, status: 'vulnerable', amt: 1, label: '🛡️ 8 + 破甲' },
+          { type: 'atk', val: 9, label: '⚔️ 幽冥衝擊 9' }
         ]
       },
       cookie: {
-        name: '酥皮鎧甲餅乾', sprite: 'cookie', icon: '🍪', maxHp: 54,
+        name: '古遺跡石像衛兵', sprite: 'cookie', icon: '🗿', maxHp: 54,
         pattern: [
-          { type: 'buff', blk: 10, str: 2, label: '🛡️ 10 + 強化' },
-          { type: 'atk', val: 14, label: '⚔️ 重錘 14' },
-          { type: 'multi_atk', val: 5, times: 2, label: '⚔️ 連打 5×2' }
+          { type: 'buff', blk: 10, str: 2, label: '🛡️ 10 + 符文強化' },
+          { type: 'atk', val: 14, label: '⚔️ 巨戟重劈 14' },
+          { type: 'multi_atk', val: 5, times: 2, label: '⚔️ 連斬 5×2' }
         ]
       },
       tart_knight: {
-        name: '草莓塔騎士', sprite: 'tart_knight', icon: '🍓', maxHp: 58,
+        name: '緋紅誓約騎士', sprite: 'tart_knight', icon: '⚔️', maxHp: 58,
         pattern: [
-          { type: 'multi_atk', val: 6, times: 2, label: '⚔️ 雙槍 6×2' },
-          { type: 'buff', blk: 12, str: 2, label: '🛡️ 12 + 蓄力' },
-          { type: 'atk', val: 16, label: '💥 鮮奶油突刺 16' }
+          { type: 'multi_atk', val: 6, times: 2, label: '⚔️ 緋紅雙斬 6×2' },
+          { type: 'buff', blk: 12, str: 2, label: '🛡️ 12 + 血誓蓄力' },
+          { type: 'atk', val: 16, label: '💥 炎刃突刺 16' }
         ]
       },
       boss_pudding: {
-        name: '黑醋栗魔女布丁', sprite: 'boss_pudding', icon: '👑', maxHp: 105,
+        name: '深淵黑曜魔女', sprite: 'boss_pudding', icon: '👑', maxHp: 105,
         pattern: [
-          { type: 'debuff_def', blk: 10, status: 'weak', amt: 2, label: '🛡️ 10 + 軟綿綿×2' },
-          { type: 'multi_atk', val: 8, times: 2, label: '⚔️ 風暴 8×2' },
-          { type: 'buff', blk: 6, str: 3, label: '✨ 甜笑蓄力 (+3攻)' },
-          { type: 'atk', val: 20, label: '💥 黑霧大爆發 20' }
+          { type: 'debuff_def', blk: 10, status: 'weak', amt: 2, label: '🛡️ 10 + 虛弱×2' },
+          { type: 'multi_atk', val: 8, times: 2, label: '⚔️ 紫炎風暴 8×2' },
+          { type: 'buff', blk: 6, str: 3, label: '✨ 深淵詠唱 (+3攻)' },
+          { type: 'atk', val: 20, label: '💥 虛空隕落 20' }
         ]
       },
       star_jelly: {
-        name: '星雲果凍水母', sprite: 'star_jelly', icon: '🪼', maxHp: 38,
+        name: '星界幽光水母', sprite: 'star_jelly', icon: '🪼', maxHp: 38,
         pattern: [
-          { type: 'debuff', atk: 8, status: 'vulnerable', amt: 1, label: '⚔️ 8 + 糖霜' },
+          { type: 'debuff', atk: 8, status: 'vulnerable', amt: 1, label: '⚔️ 8 + 破甲' },
           { type: 'def_atk', blk: 10, val: 6, label: '🛡️ 10 + ⚔️ 6' }
         ]
       },
       waffle_golem: {
-        name: '鬆餅巨像守衛', sprite: 'waffle_golem', icon: '🧇', maxHp: 68,
+        name: '秘銀魔像巨神兵', sprite: 'waffle_golem', icon: '🤖', maxHp: 68,
         pattern: [
-          { type: 'buff', blk: 14, str: 2, label: '🛡️ 14 + 楓糖強化' },
-          { type: 'atk', val: 18, label: '💥 鬆餅重壓 18' },
-          { type: 'multi_atk', val: 7, times: 2, label: '⚔️ 雙拳 7×2' }
+          { type: 'buff', blk: 14, str: 2, label: '🛡️ 14 + 核心過載' },
+          { type: 'atk', val: 18, label: '💥 秘銀震擊 18' },
+          { type: 'multi_atk', val: 7, times: 2, label: '⚔️ 雙拳連擊 7×2' }
         ]
       },
       boss_queen: {
-        name: '銀河糖霜女皇', sprite: 'boss_queen', icon: '🌌', maxHp: 145,
+        name: '星蝕女皇・賽勒涅', sprite: 'boss_queen', icon: '🌌', maxHp: 145,
         pattern: [
-          { type: 'debuff_def', blk: 14, status: 'vulnerable', amt: 2, label: '🛡️ 14 + 糖霜×2' },
-          { type: 'multi_atk', val: 9, times: 2, label: '🌠 流星雨 9×2' },
-          { type: 'buff', blk: 10, str: 3, label: '👑 女皇威壓 (+3攻)' },
-          { type: 'atk', val: 25, label: '💥 銀河終極爆裂 25' }
+          { type: 'debuff_def', blk: 14, status: 'vulnerable', amt: 2, label: '🛡️ 14 + 破甲×2' },
+          { type: 'multi_atk', val: 9, times: 2, label: '🌠 星蝕流星 9×2' },
+          { type: 'buff', blk: 10, str: 3, label: '👑 月冕威壓 (+3攻)' },
+          { type: 'atk', val: 25, label: '💥 蒼穹星蝕審判 25' }
         ]
       },
       boss_dragon: {
-        name: '彩虹創世蛋糕龍', sprite: 'boss_dragon', icon: '🐉', maxHp: 190,
+        name: '蒼穹創世聖龍', sprite: 'boss_dragon', icon: '🐉', maxHp: 190,
         pattern: [
-          { type: 'buff', blk: 18, str: 3, label: '🌈 彩虹龍鱗 (+3攻)' },
-          { type: 'multi_atk', val: 10, times: 2, label: '🔥 糖霜龍息 10×2' },
-          { type: 'debuff_def', blk: 16, status: 'weak', amt: 2, label: '🛡️ 16 + 軟綿綿×2' },
-          { type: 'atk', val: 30, label: '☄️ 創世聖代流星 30' }
+          { type: 'buff', blk: 18, str: 3, label: '✨ 聖龍鱗盾 (+3攻)' },
+          { type: 'multi_atk', val: 10, times: 2, label: '🔥 星界龍息 10×2' },
+          { type: 'debuff_def', blk: 16, status: 'weak', amt: 2, label: '🛡️ 16 + 虛弱×2' },
+          { type: 'atk', val: 30, label: '☄️ 創世天罰 30' }
         ]
       }
     };
@@ -1997,17 +2217,17 @@
     const ELITE_PACKS_CH2  = [['waffle_golem'], ['tart_knight', 'bat']];
 
     function createAdventureMap(chapter = 1, endlessLoop = 0) {
-      const bossLabel = endlessLoop > 0 ? '彩虹創世蛋糕龍' : (chapter === 2 ? '銀河糖霜女皇' : '黑醋栗魔女布丁');
+      const bossLabel = endlessLoop > 0 ? '蒼穹創世聖龍' : (chapter === 2 ? '星蝕女皇・賽勒涅' : '深淵黑曜魔女');
       return [
         [{ id: 'L1_0', layer: 0, type: 'battle',   label: '普通戰',   icon: '⚔️', next: ['L2_0', 'L2_1'] }],
         [
           { id: 'L2_0', layer: 1, type: 'battle',  label: '普通戰',   icon: '⚔️', next: ['L3_0', 'L3_1'] },
-          { id: 'L2_1', layer: 1, type: 'event',   label: '奇遇事件', icon: '❓', next: ['L3_1', 'L3_2'] }
+          { id: 'L2_1', layer: 1, type: 'event',   label: '秘境事件', icon: '❓', next: ['L3_1', 'L3_2'] }
         ],
         [
-          { id: 'L3_0', layer: 2, type: 'shop',    label: '糖果商店', icon: '🍬', next: ['L4_0'] },
+          { id: 'L3_0', layer: 2, type: 'shop',    label: '秘法商會', icon: '🏛️', next: ['L4_0'] },
           { id: 'L3_1', layer: 2, type: 'battle',  label: '普通戰',   icon: '⚔️', next: ['L4_0', 'L4_1'] },
-          { id: 'L3_2', layer: 2, type: 'shop',    label: '糖果商店', icon: '🍬', next: ['L4_1'] }
+          { id: 'L3_2', layer: 2, type: 'shop',    label: '秘法商會', icon: '🏛️', next: ['L4_1'] }
         ],
         [
           { id: 'L4_0', layer: 3, type: 'elite',   label: '菁英戰',   icon: '⭐', next: ['L5_0', 'L5_1'] },
@@ -2015,13 +2235,13 @@
         ],
         [
           { id: 'L5_0', layer: 4, type: 'battle',  label: '普通戰',   icon: '⚔️', next: ['L6_0'] },
-          { id: 'L5_1', layer: 4, type: 'shop',    label: '糖果商店', icon: '🍬', next: ['L6_0', 'L6_1'] }
+          { id: 'L5_1', layer: 4, type: 'shop',    label: '秘法商會', icon: '🏛️', next: ['L6_0', 'L6_1'] }
         ],
         [
           { id: 'L6_0', layer: 5, type: 'elite',   label: '菁英戰',   icon: '⭐', next: ['L7_0'] },
-          { id: 'L6_1', layer: 5, type: 'event',   label: '奇遇事件', icon: '❓', next: ['L7_0'] }
+          { id: 'L6_1', layer: 5, type: 'event',   label: '秘境事件', icon: '❓', next: ['L7_0'] }
         ],
-        [{ id: 'L7_0', layer: 6, type: 'campfire', label: 'Boss 前營火', icon: '🔥', next: ['L8_0'] }],
+        [{ id: 'L7_0', layer: 6, type: 'campfire', label: '首領前營火', icon: '🔥', next: ['L8_0'] }],
         [{ id: 'L8_0', layer: 7, type: 'boss',     label: bossLabel, icon: '👑', next: [] }]
       ];
     }
@@ -2955,41 +3175,41 @@
       renderShop();
     }
 
-    // ----- Mystery Events -----
+    // ----- Mystery Events (Cel-Shaded Fantasy Lore) -----
     const EVENTS = [
       {
         id: 'cream_fairy',
-        title: '🍰 迷路的奶油精靈',
-        text: '你在粉紅樹叢旁遇見一隻弄丟糖罐的奶油小精靈，牠正眼眶泛淚地望著你⋯⋯',
+        title: '🏛️ 古老的星紋祭壇',
+        text: '你在蒼翠古林深處發現一座散發微光的遠古祭壇，石台中央封印著一枚秘法遺物。',
         choices: [
           {
-            label: '💝 冒險進荊棘幫牠找糖罐（消耗 8 HP → 獲得 1 個隨機星糖護符）',
+            label: '🩸 獻祭少許生命力解開結界（消耗 8 HP → 獲得 1 個隨機遺物）',
             cls: 'kawaii-btn',
             run: () => {
               state.player.hp = Math.max(1, state.player.hp - 8);
               const r = grantRandomRelic();
               Sound.playPower();
-              return r ? `小精靈開心地送給你【${r.icon} ${r.name}】！（${r.desc}）` : '小精靈送給你 60 🪙 金幣作為謝禮！' + ((state.gold += 60), '');
+              return r ? `封印解除！你獲得了秘法遺物【${r.icon} ${r.name}】！（${r.desc}）` : '祭壇化為 60 🪙 古金幣！' + ((state.gold += 60), '');
             }
           },
           {
-            label: '🍵 分享溫暖的熱可可給牠（回復 12 HP）',
+            label: '🌿 在祭壇聖泉旁靜坐調息（回復 12 HP）',
             cls: 'kawaii-btn mint',
             run: () => {
               Sound.playHeal();
               state.player.hp = Math.min(state.player.maxHp, state.player.hp + 12);
-              return '一起喝完熱可可後元氣滿滿，回復了 12 點生命值！';
+              return '聖泉魔力治癒了傷勢，回復 12 點生命值！';
             }
           }
         ]
       },
       {
         id: 'wish_fountain',
-        title: '⛲ 星糖許願池',
-        text: '森林深處閃耀著粉藍光芒的星糖噴泉，池底堆積著閃閃發亮的糖果硬幣。',
+        title: '⛲ 星界祈願之泉',
+        text: '銀藍色星光在古老石泉中流轉，傳說投入金幣便能喚醒沉睡的史詩魔導書頁。',
         choices: [
           {
-            label: '🪙 投入 30 金幣許願（獲得 1 張隨機史詩卡）',
+            label: '🪙 投入 30 金幣祈願（獲得 1 張隨機史詩卡）',
             cls: 'kawaii-btn orange',
             can: () => state.gold >= 30,
             run: () => {
@@ -2997,37 +3217,37 @@
               const id = EPIC_POOL[Math.floor(state.rng() * EPIC_POOL.length)];
               state.masterDeck.push(makeCard(id));
               Sound.playPower();
-              return `池水綻放出彩虹光芒！你獲得了史詩卡牌【${CARD_DB[id].name}】！`;
+              return `泉水綻放金色符文！你獲得了史詩卡牌【${CARD_DB[id].name}】！`;
             }
           },
           {
-            label: '💧 掬一口甘甜泉水（回復 15 HP）',
+            label: '💧 飲用星界泉水（回復 15 HP）',
             cls: 'kawaii-btn secondary',
             run: () => {
               Sound.playHeal();
               state.player.hp = Math.min(state.player.maxHp, state.player.hp + 15);
-              return '冰涼甜美的星糖泉水治癒了疲勞，回復 15 點生命值！';
+              return '星界靈泉瞬間恢復體力，回復 15 點生命值！';
             }
           }
         ]
       },
       {
         id: 'pastry_witch',
-        title: '🪄 神祕的甜點魔女',
-        text: '一位戴著巨大馬卡龍帽的微笑魔女攔住你的去路：「小魔法師，想來點特別的交換嗎？」',
+        title: '🔮 流浪的星蝕賢者',
+        text: '身披斗篷的神秘賢者停下腳步：「遠征者，我能為你銘刻一張更強的魔導紋章，或資助你的旅費。」',
         choices: [
           {
-            label: '✨ 請魔女免費強化 1 張卡牌',
+            label: '✨ 請賢者免費強化 1 張卡牌',
             cls: 'kawaii-btn secondary',
             custom: () => openUpgradePicker(() => { closeModal(); showMapView(); })
           },
           {
-            label: '🪙 收下魔女的零用錢（獲得 50 金幣）',
+            label: '🪙 接受遠征軍資助（獲得 50 金幣）',
             cls: 'kawaii-btn orange',
             run: () => {
               state.gold += 50;
               Sound.playCoin();
-              return '你禮貌地收下了 50 🪙 金幣，準備去糖果商店大買特買！';
+              return '獲得 50 🪙 金幣，準備在秘法商會強化裝備！';
             }
           }
         ]
@@ -3127,10 +3347,10 @@
         <div class="modal-cards">
           ${Object.values(HEROES_DB).map(h => `
             <div class="hero-select-card" style="width:225px;" onclick="initNewRun(${curDiff}, '${h.id}')">
-              <img src="assets/${h.sprite}.png" alt="${h.name}">
-              <div style="font-weight:900;font-size:1.04rem;color:#FB6F92;">${h.icon} ${h.name}</div>
-              <div class="price-tag" style="background:#FFF0F5;border-color:#FF8FAB;color:#C2185B;font-size:0.78rem;">❤️ ${h.maxHp} HP ｜ ${h.tag}</div>
-              <div style="font-size:0.78rem;color:#7A5C53;font-weight:700;line-height:1.45;">${h.desc}</div>
+              <img src="assets_cel/${h.sprite}.png" onerror="this.src='assets/${h.sprite}.png'" alt="${h.name}">
+              <div style="font-weight:900;font-size:1.04rem;color:#FFE082;">${h.icon} ${h.name}</div>
+              <div class="price-tag" style="font-size:0.78rem;">❤️ ${h.maxHp} HP ｜ ${h.tag}</div>
+              <div style="font-size:0.78rem;color:#B8C6DF;font-weight:700;line-height:1.45;">${h.desc}</div>
             </div>`).join('')}
         </div>
         ${state ? '<button class="kawaii-btn cream" onclick="closeModal()">返回目前冒險</button>' : ''}
@@ -3175,10 +3395,10 @@
       } else if (tab === 'monsters') {
         bodyHtml = `<div class="modal-cards">${Object.values(ENEMIES_DB).map(m => `
           <div class="monster-dex-card">
-            <img src="assets/${m.sprite}.png" alt="${m.name}">
-            <div style="font-weight:900;font-size:0.98rem;">${m.name}</div>
-            <div style="font-size:0.8rem;color:#D8436A;font-weight:800;">❤️ 基礎血量 ${m.maxHp}</div>
-            <div style="font-size:0.74rem;color:#7A5C53;font-weight:700;">${m.pattern.map(p => p.label).join(' → ')}</div>
+            <img src="assets_cel/${m.sprite}.png" onerror="this.src='assets/${m.sprite}.png'" alt="${m.name}">
+            <div style="font-weight:900;font-size:0.98rem;color:#FFE082;">${m.name}</div>
+            <div style="font-size:0.8rem;color:#FF8A80;font-weight:800;">❤️ 基礎血量 ${m.maxHp}</div>
+            <div style="font-size:0.74rem;color:#B8C6DF;font-weight:700;">${m.pattern.map(p => p.label).join(' → ')}</div>
           </div>`).join('')}</div>`;
       } else if (tab === 'relics') {
         bodyHtml = `<div class="modal-cards">${Object.values(RELIC_DB).map(r => `
@@ -3419,11 +3639,11 @@
     }
 
     function renderSpriteHtml(key, fallbackIcon) {
-      return `<img class="sprite-img" src="assets/${key}.png" alt="${key}" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"><span style="display:none;font-size:4rem;align-items:center;justify-content:center;">${fallbackIcon || '✨'}</span>`;
+      return `<img class="sprite-img" src="assets_cel/${key}.png" alt="${key}" onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src='assets/${key}.png';}else{this.style.display='none';this.nextElementSibling.style.display='flex';}"><span style="display:none;font-size:4rem;align-items:center;justify-content:center;">${fallbackIcon || '✨'}</span>`;
     }
 
     function renderCardArtHtml(cardId, fallbackIcon) {
-      return `<img class="art-img" src="assets/card_${cardId}.png" alt="${cardId}" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"><span style="display:none;font-size:2.4rem;align-items:center;justify-content:center;">${fallbackIcon || '✨'}</span>`;
+      return `<img class="art-img" src="assets_cel/card_${cardId}.png" alt="${cardId}" onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src='assets/card_${cardId}.png';}else{this.style.display='none';this.nextElementSibling.style.display='flex';}"><span style="display:none;font-size:2.4rem;align-items:center;justify-content:center;">${fallbackIcon || '✨'}</span>`;
     }
 
     function createCardElement(inst, alwaysPlayable = false) {
@@ -3452,10 +3672,10 @@
       const loop = state.endlessLoop || 0;
       const bannerImg = document.getElementById('banner-bg-img');
       const bannerTitle = document.getElementById('banner-title');
-      if (bannerImg) bannerImg.src = (ch === 2 || loop > 0) ? 'assets/banner_galaxy.png' : 'assets/banner_forest.png';
+      if (bannerImg) bannerImg.src = (ch === 2 || loop > 0) ? 'assets_cel/banner_galaxy.png' : 'assets_cel/banner_forest.png';
       if (bannerTitle) bannerTitle.textContent = loop > 0
-        ? `♾️ 無盡星海・第 ${loop} 輪迴`
-        : (ch === 2 ? '🌌 第 2 章・星河糖果塔' : '✨ 第 1 章・甜點之森');
+        ? `♾️ 虛空裂隙・無盡第 ${loop} 輪迴`
+        : (ch === 2 ? '🌌 第 2 章・星蝕蒼穹高塔' : '⚔️ 第 1 章・蒼翠精靈遺跡');
 
       // Difficulty selector pills (switchable before starting layer 1 of Ch 1)
       const diffBar = document.getElementById('diff-bar');
@@ -3598,12 +3818,12 @@
 
       const playerBadges = [];
       if (p.block > 0) playerBadges.push(`<span class="badge block">🛡️ ${p.block}</span>`);
-      if (p.sweetness > 0) playerBadges.push(`<span class="badge sweet">🍓 甜度 ${p.sweetness}</span>`);
-      if (p.retainHalfBlock) playerBadges.push(`<span class="badge block">🍰 留盾</span>`);
-      if (p.bakerBlock > 0) playerBadges.push(`<span class="badge power">👑 3卡+${p.bakerBlock}盾</span>`);
+      if (p.sweetness > 0) playerBadges.push(`<span class="badge sweet">🔥 戰意 ${p.sweetness}</span>`);
+      if (p.retainHalfBlock) playerBadges.push(`<span class="badge block">❄️ 留盾</span>`);
+      if (p.bakerBlock > 0) playerBadges.push(`<span class="badge power">👑 3牌+${p.bakerBlock}盾</span>`);
       if (p.macaronBlock > 0) playerBadges.push(`<span class="badge power">🏰 每回+${p.macaronBlock}盾</span>`);
-      if (p.weak > 0) playerBadges.push(`<span class="badge weak">☁️ 軟綿綿 ${p.weak}</span>`);
-      if (p.vulnerable > 0) playerBadges.push(`<span class="badge vuln">🧁 糖霜 ${p.vulnerable}</span>`);
+      if (p.weak > 0) playerBadges.push(`<span class="badge weak">💫 虛弱 ${p.weak}</span>`);
+      if (p.vulnerable > 0) playerBadges.push(`<span class="badge vuln">⚡ 破甲 ${p.vulnerable}</span>`);
 
       const hero = HEROES_DB[state.heroId || 'witch'] || HEROES_DB.witch;
       if (p.supernovaCount > 0) playerBadges.push(`<span class="badge power">🎂 超新星×${p.supernovaCount}</span>`);
@@ -3628,8 +3848,8 @@
         const badges = [];
         if (en.block > 0) badges.push(`<span class="badge block">🛡️ ${en.block}</span>`);
         if (en.strength > 0) badges.push(`<span class="badge power">💪 強化 +${en.strength}</span>`);
-        if (en.vulnerable > 0) badges.push(`<span class="badge vuln">🧁 糖霜 ${en.vulnerable}</span>`);
-        if (en.weak > 0) badges.push(`<span class="badge weak">☁️ 軟綿綿 ${en.weak}</span>`);
+        if (en.vulnerable > 0) badges.push(`<span class="badge vuln">⚡ 破甲 ${en.vulnerable}</span>`);
+        if (en.weak > 0) badges.push(`<span class="badge weak">💫 虛弱 ${en.weak}</span>`);
 
         const div = document.createElement('div');
         div.id = `enemy-${en.id}`;

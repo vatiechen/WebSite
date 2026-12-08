@@ -187,10 +187,105 @@
       baseCd: 6,
       leaderName: "深淵霸主",
       leaderDesc: "暗／火屬攻擊 ×4.5（其餘 ×2.8），同時消 3 種攻擊屬性再 ×1.5（最高 ×6.75）！",
+      bio: "曾為星穹最耀眼的晨星熾天使，因窺見終焉混沌而墮入深淵，以漆黑羽翼與禁咒守護世界最後的平衡。",
       skillName: "墜天審判",
       getSkillDesc: (evo) => `直接削減敵人 ${evo === 7 ? "28%" : "22%"} 當前生命，將光珠與心珠轉化為暗強化珠並淨化異常！`
+    },
+
+    // --- 5 Brand-New v3.0 SSR / UR Heroes (Total 15 Heroes!) ---
+    {
+      id: "crimsonBlade",
+      rarity: "SSR",
+      starter: false,
+      elem: "fire",
+      names: { 5: "紅蓮劍姬・緋櫻", 6: "緋炎劍聖・緋櫻", 7: "紅蓮鬼神・緋櫻【神化】" },
+      img: "assets/hero-crimson-blade.jpg",
+      evoImg: "assets/hero-crimson-blade.jpg",
+      baseAtk: 2260,
+      baseCd: 5,
+      leaderName: "紅蓮連斬",
+      leaderDesc: "火／暗屬攻擊 ×4.0（其餘 ×2.4），達成 6 Combo 全隊再 ×1.4（最高 ×5.6）！",
+      bio: "出身東方紅蓮劍宗的天才女劍士，揮刀時櫻花化作烈焰漫天飛舞，一閃之間能斬裂任何結界。",
+      skillName: "紅蓮十字斬",
+      getSkillDesc: (evo) => `隨機將 6 顆非火符石轉化為「火強化珠」，並對敵人造成 ${evo === 7 ? "16,000" : "12,000"} 火屬性斬擊！`
+    },
+    {
+      id: "frostQueen",
+      rarity: "UR",
+      starter: false,
+      elem: "water",
+      names: { 5: "冰霜女皇・芙蕾雅", 6: "極寒女帝・芙蕾雅", 7: "永凍星后・芙蕾雅【神化】" },
+      img: "assets/hero-frost-queen.jpg",
+      evoImg: "assets/hero-frost-queen.jpg",
+      baseAtk: 2580,
+      baseCd: 6,
+      leaderName: "絕對零度",
+      leaderDesc: "全隊攻擊 ×3.5，同時消水與心珠再 ×1.8（最高 ×6.3），且常駐受到傷害減免 20%！",
+      bio: "統御極北冰晶王座的永凍女皇，一念之間即可凍結時間與暴風雪，是攻守兼備的頂級星神。",
+      skillName: "永凍聖域",
+      getSkillDesc: (evo) => `敵人延遲 +${evo === 7 ? 3 : 2} CD、淨化全盤異常，並將木珠與暗珠轉化為水／心強化珠！`
+    },
+    {
+      id: "stormGod",
+      rarity: "SSR",
+      starter: false,
+      elem: "wood",
+      names: { 5: "雷嵐戰神・索爾", 6: "轟雷武神・索爾", 7: "天霆戰帝・索爾【神化】" },
+      img: "assets/hero-storm-god.jpg",
+      evoImg: "assets/hero-storm-god.jpg",
+      baseAtk: 2240,
+      baseCd: 5,
+      leaderName: "雷霆萬鈞",
+      leaderDesc: "木／光屬攻擊 ×4.2（其餘 ×2.4），單組消除 ≥5 顆再 ×1.3（最高 ×5.46）！",
+      bio: "駕馭翡翠暴風與金色神雷的古老戰神，豪邁無畏，最擅長以壓倒性的雷霆擊碎巨龍鱗甲。",
+      skillName: "神雷轟頂",
+      getSkillDesc: (evo) => `削減敵人 ${evo === 7 ? "24%" : "20%"} 當前生命，且本回合全隊攻擊力提升為 ×${evo === 7 ? "2.5" : "2.2"}！`
+    },
+    {
+      id: "sunPriest",
+      rarity: "SSR",
+      starter: false,
+      elem: "light",
+      names: { 5: "太陽神官・阿波羅", 6: "烈陽大祭司・阿波羅", 7: "永晝聖神・阿波羅【神化】" },
+      img: "assets/hero-sun-priest.jpg",
+      evoImg: "assets/hero-sun-priest.jpg",
+      baseAtk: 2190,
+      baseCd: 5,
+      leaderName: "輝煌聖域",
+      leaderDesc: "轉珠時間永久 +2.0 秒！同時消除 4 種以上攻擊屬性全隊攻擊 ×5.4！",
+      bio: "星輝神殿的首席太陽祭司，能將無盡陽光化為治癒與守護結界，引領迷途旅人跨越混沌。",
+      skillName: "聖陽加護",
+      getSkillDesc: (evo) => `立即回復 ${evo === 7 ? "85%" : "65%"} HP、全盤淨化，並使本回合受到敵人傷害減半 50%！`
+    },
+    {
+      id: "chaosDragon",
+      rarity: "UR",
+      starter: false,
+      elem: "dark",
+      names: { 5: "混沌龍帝・巴哈姆特零", 6: "滅世龍皇・巴哈姆特零", 7: "創世混沌龍・零【神化】" },
+      img: "assets/hero-chaos-dragon.jpg",
+      evoImg: "assets/hero-chaos-dragon.jpg",
+      baseAtk: 2700,
+      baseCd: 6,
+      leaderName: "混沌毀滅",
+      leaderDesc: "全隊攻擊 ×3.8，達成 7 Combo 再 ×2.0（最高 ×7.6 全遊最高極限火力倍率！）",
+      bio: "誕生於宇宙原初裂縫的混沌龍帝化身，體內流淌著毀滅與重生的雙重星炎，唯最強轉珠師方能駕馭。",
+      skillName: "零界滅世",
+      getSkillDesc: (evo) => `【終極破盾】本回合無視一切護盾、削減敵人 ${evo === 7 ? "30%" : "25%"} 生命，並將全盤面化為強化珠！`
     }
   ];
+
+  const HERO_BIOS = {
+    fire: "自幼與炎龍締結契約的皇家騎士團長，揮舞星炎大劍守護神域前線，永遠衝鋒在最前方。",
+    water: "星海聖殿的銀翼聖女，擅長以冰晶星術撫平戰友傷口並淨化一切邪惡詛咒。",
+    wood: "守護世界樹千年的精靈遊俠，能操控時間微風，為隊友爭取最珍貴的思考瞬間。",
+    light: "降臨凡間的六翼熾天使，聖光所至之處萬邪退散，能瞬間點燃全隊的極限潛能。",
+    dark: "潛行於月蝕之影中的神秘刺客，精通空間裂隙術式，能於絕境中重鑄整個戰場盤面。",
+    phoenix: "歷經九次涅槃重生的不死火鳳女帝，只要她立於隊伍之首，絕境亦無法吞噬希望。",
+    samurai: "漂泊於蒼藍怒海的孤高劍豪，劍意如流水綿延不絕，大幅延長轉珠節奏掌控全場。",
+    emerald: "繼承遠古翡翠龍王血脈的尊貴龍姬，凝聚龐大連珠時將喚醒毀天滅地的翠嵐龍息。",
+    celestial: "掌管星河運轉的創世星女，光翼展開之時萬盾皆碎，被譽為神域最強的破盾救世主。"
+  };
 
   const HERO_BY_ID = Object.fromEntries(HERO_CATALOG.map((h) => [h.id, h]));
 
@@ -336,6 +431,55 @@
         hazard: "weathered",
         traits: ["✦ 終焉真身", "🛡 7+ COMBO 盾", "⚡ 風化雷珠"]
       }
+    },
+    // --- Chapter 4: 混沌神域 (Stages 11 ~ 14 Endgame Challenge!) ---
+    {
+      chapter: "第四章・混沌神域", code: "4-1", name: "炎霜雙頭巨龍・奇美拉", elem: "fire",
+      img: "assets/boss-chimera.jpg", fallbackImg: "assets/boss-dragon-fire.jpg", aura: "rgba(255, 86, 86, 0.56)",
+      hp: 185000, atk: 8000, cd: 2, reward: { crystals: 720, evoStones: 2 },
+      shield: { type: "elemPairCombo", requiredElems: ["fire", "water"], requiredCombo: 5, shortLabel: "🔥💧 冰火 5C 盾", icon: "🔥", ruleText: "冰火雙首盾：同時消除「火珠＋水珠」且達 5 Combo 以上破防！", tip: "雙頭龍攻勢猛烈，可帶冰霜女皇或太陽神官減傷，同時確保水火 5C 破防！" },
+      hazard: null, traits: ["🔥💧 水火同消", "🛡 5+ COMBO 盾"],
+      phase2: {
+        nameSuffix: "【極寒暴走】", hpRatio: 0.7, atkMult: 1.15,
+        shield: { type: "combo", required: 6, shortLabel: "❄ 冰封 6C 盾", icon: "❄", ruleText: "極寒暴走：每回合冰封符石，須達 6 Combo 以上才可破防！" },
+        hazard: "freeze", traits: ["❄ 極寒暴走", "🛡 6+ COMBO 盾", "❄ 冰封符石"]
+      }
+    },
+    {
+      chapter: "第四章・混沌神域", code: "4-2", name: "審判機神・梅塔特隆", elem: "light",
+      img: "assets/boss-metatron.jpg", fallbackImg: "assets/boss-seraph.jpg", aura: "rgba(255, 224, 96, 0.58)",
+      hp: 220000, atk: 8400, cd: 2, reward: { crystals: 820, evoStones: 2 },
+      shield: { type: "enhancedMinCluster", required: 5, shortLabel: "★ 機神強化五連盾", icon: "★", ruleText: "機神結界：須同時「消除強化珠」且「單組 ≥5 顆」才可破防！", tip: "建議開轉強化珠技搭配五連，或善用 L 字消解鎖＋星輝龍刻！" },
+      hazard: null, traits: ["★ 強化盾", "⛓ 單組 5+ 連珠"],
+      phase2: {
+        nameSuffix: "【光翼展開】", hpRatio: 0.72, atkMult: 1.18,
+        shield: { type: "puzzle", shortLabel: "⚡ 風化拼圖盾", icon: "🧩", ruleText: "光翼展開：避開風化雷珠並以同色填滿金色拼圖框消除破防！" },
+        hazard: "weathered", traits: ["✨ 光翼展開", "🧩 4格拼圖盾", "⚡ 風化雷珠"]
+      }
+    },
+    {
+      chapter: "第四章・混沌神域", code: "4-3", name: "虛空古神・克蘇魯", elem: "water",
+      img: "assets/boss-eldritch.jpg", fallbackImg: "assets/boss-leviathan.jpg", aura: "rgba(44, 212, 255, 0.58)",
+      hp: 260000, atk: 8800, cd: 2, reward: { crystals: 950, evoStones: 3 },
+      shield: { type: "multiElem", required: 4, shortLabel: "❄ 深海四屬盾", icon: "❄", ruleText: "深海四屬盾：同時消除 4 種以上不同攻擊屬性才可破防！", tip: "帶「五色創世陣」或太陽神官隊長，同時消 4 屬即可破防並觸發高倍暴擊！" },
+      hazard: "freeze", traits: ["🌈 4 屬同消盾", "❄ 冰封符石"],
+      phase2: {
+        nameSuffix: "【深淵甦醒】", hpRatio: 0.75, atkMult: 1.18,
+        shield: { type: "combo", required: 7, shortLabel: "❄ 冰封 7C 盾", icon: "❄", ruleText: "深淵甦醒：冰封干擾下達成 7 Combo 以上（或開破盾技）才可擊破！" },
+        hazard: "freeze", traits: ["🌊 深淵甦醒", "🛡 7+ COMBO 盾", "❄ 冰封符石"]
+      }
+    },
+    {
+      chapter: "第四章・混沌神域", code: "4-4", name: "創世混沌神・奧米加【EX】", elem: "dark",
+      img: "assets/boss-dark.jpg", fallbackImg: "assets/boss-dark.jpg", aura: "rgba(232, 121, 249, 0.65)",
+      hp: 320000, atk: 9500, cd: 2, reward: { crystals: 1500, evoStones: 4 },
+      shield: { type: "dualComboPuzzle", requiredCombo: 6, shortLabel: "✦ 混沌雙重神盾", icon: "✦", ruleText: "混沌雙重盾：達 6C 或完成拼圖擇一削盾 75%，雙達 1.35× 破防暴擊！", tip: "全遊戲最高難度 EX 隱藏首領！請善用 ★7 神化英雄、雙隊長、十字心減傷 50% 與星輝龍刻！" },
+      hazard: null, traits: ["🛡 6+ COMBO 盾", "🧩 星域拼圖盾"],
+      phase2: {
+        nameSuffix: "【零界降臨】", hpRatio: 0.8, atkMult: 1.2,
+        shield: { type: "comboEnhanced", requiredCombo: 7, shortLabel: "✦ 7C＋強化究極盾", icon: "✦", ruleText: "零界究極盾：須同時達成「7+ Combo」且「消除強化珠」才可破防！" },
+        hazard: "weathered", traits: ["✦ 零界降臨", "🛡 7+ COMBO＋強化盾", "⚡ 風化雷珠"]
+      }
     }
   ];
 
@@ -375,6 +519,10 @@
     shieldText: document.getElementById("shieldText"),
     bossVisualWrap: document.getElementById("bossVisualWrap"),
     bossAura: document.getElementById("bossAura"),
+    bossShieldHalo: document.getElementById("bossShieldHalo"),
+    shieldFxBanner: document.getElementById("shieldFxBanner"),
+    shieldFxTitle: document.getElementById("shieldFxTitle"),
+    shieldFxSub: document.getElementById("shieldFxSub"),
     bossImg: document.getElementById("bossImg"),
     bossFallback: document.getElementById("bossFallback"),
     bossHpTrail: document.getElementById("bossHpTrail"),
@@ -426,7 +574,26 @@
     skillDrawerCd: document.getElementById("skillDrawerCd"),
     skillDrawerDesc: document.getElementById("skillDrawerDesc"),
     btnSkillCancel: document.getElementById("btnSkillCancel"),
+    btnSkillInspectHero: document.getElementById("btnSkillInspectHero"),
     btnSkillCast: document.getElementById("btnSkillCast"),
+    heroDetailModal: document.getElementById("heroDetailModal"),
+    heroDetailArtWrap: document.getElementById("heroDetailArtWrap"),
+    heroDetailImg: document.getElementById("heroDetailImg"),
+    heroDetailRarity: document.getElementById("heroDetailRarity"),
+    btnToggleHeroArt: document.getElementById("btnToggleHeroArt"),
+    heroDetailElem: document.getElementById("heroDetailElem"),
+    heroDetailName: document.getElementById("heroDetailName"),
+    heroDetailStar: document.getElementById("heroDetailStar"),
+    heroDetailLv: document.getElementById("heroDetailLv"),
+    heroDetailAtk: document.getElementById("heroDetailAtk"),
+    heroDetailCd: document.getElementById("heroDetailCd"),
+    heroDetailLb: document.getElementById("heroDetailLb"),
+    heroDetailBio: document.getElementById("heroDetailBio"),
+    heroDetailLeaderTitle: document.getElementById("heroDetailLeaderTitle"),
+    heroDetailLeaderDesc: document.getElementById("heroDetailLeaderDesc"),
+    heroDetailSkillTitle: document.getElementById("heroDetailSkillTitle"),
+    heroDetailSkillDesc: document.getElementById("heroDetailSkillDesc"),
+    btnCloseHeroDetail: document.getElementById("btnCloseHeroDetail"),
     skillCutin: document.getElementById("skillCutin"),
     cutinBand: document.getElementById("cutinBand"),
     cutinPortrait: document.getElementById("cutinPortrait"),
@@ -698,6 +865,7 @@
     const leaderId = saveData.team[0];
     let ms = 0;
     if (leaderId === "samurai") ms += 2500;
+    else if (leaderId === "sunPriest") ms += 2000;
     else if (leaderId === "wood") ms += 1500;
     const friend = FRIEND_BY_ID[saveData.friendId] || FRIEND_LEADERS[0];
     ms += friend.moveMs;
@@ -925,8 +1093,8 @@
     el.btnPull1.disabled = saveData.crystals < SINGLE_COST;
     el.btnPull10.disabled = saveData.crystals < TEN_COST;
 
-    // Featured SSR & UR preview row
-    const featured = HERO_CATALOG.filter((h) => !h.starter);
+    // Featured UR + top SSR preview row (5 slots)
+    const featured = HERO_CATALOG.filter((h) => h.rarity === "UR").concat(HERO_CATALOG.filter((h) => h.rarity === "SSR")).slice(0, 5);
     el.gachaFeaturedRow.innerHTML = "";
     featured.forEach((h) => {
       const box = document.createElement("div");
@@ -1071,6 +1239,9 @@
           <div class="pull-card-name"><span class="rarity-tag rarity-${h.rarity}">${h.rarity}</span>${h.names[5].split("・")[0]}</div>
         `;
       }
+      card.style.cursor = "pointer";
+      card.title = "點擊放大檢視角色詳情";
+      card.addEventListener("click", () => openHeroDetailModal(h.id));
       el.gachaResultsGrid.appendChild(card);
     });
 
@@ -1191,11 +1362,14 @@
 
     if (b.shield) {
       el.shieldBanner.hidden = false;
-      el.shieldBanner.classList.remove("is-broken");
+      el.shieldBanner.classList.remove("is-broken", "is-failed");
       el.shieldIcon.textContent = b.shield.icon;
       el.shieldText.textContent = b.shield.ruleText;
+      el.bossShieldHalo.hidden = false;
+      el.bossShieldHalo.classList.remove("is-shattered");
     } else {
       el.shieldBanner.hidden = true;
+      el.bossShieldHalo.hidden = true;
     }
 
     el.bossVisualWrap.classList.remove("is-defeated", "is-hit", "is-attacking");
@@ -1308,6 +1482,7 @@
     el.bossTraits.innerHTML = `<span class="trait-tag">🧪 自由排珠練習</span><span class="trait-tag">↩ 可還原盤面</span>`;
     el.bossPhaseGems.innerHTML = "";
     el.shieldBanner.hidden = true;
+    el.bossShieldHalo.hidden = true;
     el.bossVisualWrap.classList.remove("is-defeated", "is-hit", "is-attacking", "is-phase2");
     el.bossImg.src = state.boss.img;
     el.bossHpFill.style.background = "linear-gradient(90deg, #0ea5e9, #67e8f9)";
@@ -1613,7 +1788,10 @@
       img.className = "barracks-avatar";
       img.src = h.activeImg;
       img.alt = h.displayName;
+      img.title = "點擊放大檢視角色詳情";
+      img.style.cursor = "pointer";
       img.onerror = () => { if (img.getAttribute("src") !== h.img) img.src = h.img; };
+      img.addEventListener("click", () => openHeroDetailModal(def.id));
 
       const info = document.createElement("div");
       info.className = "barracks-info";
@@ -1961,6 +2139,16 @@
       base = 3.0 * (ctx.combo >= 6 ? 2.0 : 1.0);
     } else if (leaderId === "lucifer") {
       base = ((heroElem === "dark" || heroElem === "fire") ? 4.5 : 2.8) * (ctx.attackElems.size >= 3 ? 1.5 : 1.0);
+    } else if (leaderId === "crimsonBlade") {
+      base = ((heroElem === "fire" || heroElem === "dark") ? 4.0 : 2.4) * (ctx.combo >= 6 ? 1.4 : 1.0);
+    } else if (leaderId === "frostQueen") {
+      base = 3.5 * (ctx.attackElems.has("water") && ctx.matchedHeart ? 1.8 : 1.0);
+    } else if (leaderId === "stormGod") {
+      base = ((heroElem === "wood" || heroElem === "light") ? 4.2 : 2.4) * (ctx.maxCluster >= 5 ? 1.3 : 1.0);
+    } else if (leaderId === "sunPriest") {
+      base = ctx.attackElems.size >= 4 ? 5.4 : 2.2;
+    } else if (leaderId === "chaosDragon") {
+      base = 3.8 * (ctx.combo >= 7 ? 2.0 : 1.0);
     }
 
     const friend = FRIEND_BY_ID[saveData.friendId] || FRIEND_LEADERS[0];
@@ -2008,6 +2196,12 @@
       return metrics.comboCount >= shield.required
         ? { mult: 1.0, broken: true, banner: `✦ ${shield.required}C 護盾擊破!`, cls: "is-weak" }
         : { mult: 0.15, broken: false, banner: `🛡 未達 ${shield.required}C・護盾減傷!`, cls: "is-shield" };
+    }
+    if (shield.type === "comboEnhanced") {
+      const ok = metrics.comboCount >= shield.requiredCombo && metrics.matchedEnhanced > 0;
+      return ok
+        ? { mult: 1.25, broken: true, banner: `✦ ${shield.requiredCombo}C＋強化究極破防 ×1.25!!`, cls: "is-weak" }
+        : { mult: 0.15, broken: false, banner: `✦ 須達 ${shield.requiredCombo}C 且消強化珠!`, cls: "is-shield" };
     }
     if (shield.type === "dualComboPuzzle") {
       const cOk = metrics.comboCount >= shield.requiredCombo;
@@ -2215,9 +2409,9 @@
         comboCount, matchedEnhanced, maxCluster, puzzleSolved, matchedAttackElems
       });
 
-      if (matchedAttackElems.size > 0 && shieldRes.banner) {
-        spawnFloatNumber(shieldRes.banner, shieldRes.cls, 50, 25);
-        el.shieldBanner.classList.toggle("is-broken", shieldRes.broken);
+      if (matchedAttackElems.size > 0 && state.boss.shield && shieldRes.banner) {
+        triggerShieldFx(shieldRes.broken, shieldRes.banner);
+        await sleep(360);
       }
 
       const bossPt = elemCenterToShellXY(el.bossVisualWrap);
@@ -2266,7 +2460,11 @@
     }
 
     hideComboBanner();
-    el.shieldBanner.classList.remove("is-broken");
+    el.shieldBanner.classList.remove("is-broken", "is-failed");
+    if (state.boss && state.boss.shield && state.boss.hp > 0) {
+      el.bossShieldHalo.hidden = false;
+      el.bossShieldHalo.classList.remove("is-shattered");
+    }
 
     if (state.dailyMode) {
       state.dailyTurnsLeft--;
@@ -2398,11 +2596,13 @@
     VFX.spawnAttackStrike(bossPt.x, bossPt.y, hpPt.x, hpPt.y, state.boss.elem, true);
 
     await sleep(160);
-    const reducedAtk = state.buffs.dmgReduce > 0
-      ? Math.round(state.boss.atk * (1 - state.buffs.dmgReduce))
+    const leaderReduce = saveData.team[0] === "frostQueen" ? 0.2 : 0;
+    const totalReduce = Math.min(0.75, state.buffs.dmgReduce + leaderReduce);
+    const reducedAtk = totalReduce > 0
+      ? Math.round(state.boss.atk * (1 - totalReduce))
       : state.boss.atk;
     applyPlayerDamage(reducedAtk);
-    const hitLabel = state.buffs.dmgReduce > 0 ? `-${fmt(reducedAtk)} (減傷!)` : `-${fmt(reducedAtk)}`;
+    const hitLabel = totalReduce > 0 ? `-${fmt(reducedAtk)} (減傷${Math.round(totalReduce * 100)}%!)` : `-${fmt(reducedAtk)}`;
     spawnFloatNumber(hitLabel, "is-enemy-hit", 50, 76);
 
     await sleep(320);
@@ -2443,9 +2643,11 @@
 
     if (b.shield) {
       el.shieldBanner.hidden = false;
-      el.shieldBanner.classList.remove("is-broken");
+      el.shieldBanner.classList.remove("is-broken", "is-failed");
       el.shieldIcon.textContent = b.shield.icon;
       el.shieldText.textContent = b.shield.ruleText;
+      el.bossShieldHalo.hidden = false;
+      el.bossShieldHalo.classList.remove("is-shattered");
     }
 
     state.puzzleCells = [];
@@ -2608,6 +2810,51 @@
       clearBoardHazards();
       const gravDmg = Math.max(1, Math.round(state.boss.hp * (evo === 7 ? 0.28 : 0.22)));
       dealGravityDamage(gravDmg, "dark", "墜天審判", bossPt);
+    } else if (hero.id === "crimsonBlade") {
+      const candidates = [];
+      for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
+        if (board[r][c] && board[r][c].elem !== "fire") candidates.push({ r, c });
+      }
+      for (let k = 0; k < 6 && candidates.length; k++) {
+        const pick = candidates.splice(Math.floor(Math.random() * candidates.length), 1)[0];
+        board[pick.r][pick.c].elem = "fire";
+        board[pick.r][pick.c].enhanced = true;
+        board[pick.r][pick.c].scale = 1.32;
+        const pt = cellToShellXY(pick.c, pick.r);
+        VFX.spawnOrbBurst(pt.x, pt.y, "fire", true);
+      }
+      dealDirectSkillDamage(evo === 7 ? 16000 : 12000, "fire", "紅蓮十字斬", bossPt);
+    } else if (hero.id === "frostQueen") {
+      const delay = evo === 7 ? 3 : 2;
+      state.boss.cd += delay;
+      convertBoardOrbs("wood", "water", true, true);
+      convertBoardOrbs("dark", "heart", true, true);
+      clearBoardHazards();
+      updateBossUI();
+      spawnFloatNumber(`永凍聖域 延遲+${delay}CD!`, "is-weak", 50, 36);
+    } else if (hero.id === "stormGod") {
+      const mult = evo === 7 ? 2.5 : 2.2;
+      state.buffs.atkMult = Math.max(state.buffs.atkMult, mult);
+      updateBuffsUI();
+      const gravDmg = Math.max(1, Math.round(state.boss.hp * (evo === 7 ? 0.24 : 0.20)));
+      dealGravityDamage(gravDmg, "wood", "神雷轟頂", bossPt);
+    } else if (hero.id === "sunPriest") {
+      const heal = Math.round(state.playerMaxHp * (evo === 7 ? 0.85 : 0.65));
+      state.playerHp = Math.min(state.playerMaxHp, state.playerHp + heal);
+      state.buffs.dmgReduce = Math.max(state.buffs.dmgReduce, 0.5);
+      clearBoardHazards();
+      SoundFX.playHeal();
+      updatePlayerHpUI();
+      updateBuffsUI();
+      spawnFloatNumber(`聖陽加護 +${fmt(heal)}HP 減傷50%!`, "is-heal", 50, 70);
+    } else if (hero.id === "chaosDragon") {
+      state.buffs.ignoreShield = true;
+      for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
+        if (board[r][c]) { board[r][c].enhanced = true; board[r][c].frozen = false; board[r][c].weathered = false; board[r][c].scale = 1.3; }
+      }
+      updateBuffsUI();
+      const gravDmg = Math.max(1, Math.round(state.boss.hp * (evo === 7 ? 0.30 : 0.25)));
+      dealGravityDamage(gravDmg, "dark", "零界滅世・無視護盾", bossPt);
     }
 
     await sleep(320);
@@ -2862,6 +3109,16 @@
     el.btnCloseHelp.addEventListener("click", () => { el.helpModal.hidden = true; });
 
     el.btnSkillCancel.addEventListener("click", () => { el.skillDrawer.hidden = true; });
+    el.btnSkillInspectHero.addEventListener("click", () => {
+      if (selectedSkillHeroIdx >= 0 && state.heroes[selectedSkillHeroIdx]) {
+        el.skillDrawer.hidden = true;
+        openHeroDetailModal(state.heroes[selectedSkillHeroIdx].id);
+      }
+    });
+    el.btnCloseHeroDetail.addEventListener("click", () => { el.heroDetailModal.hidden = true; });
+    el.heroDetailModal.addEventListener("click", (e) => {
+      if (e.target === el.heroDetailModal) el.heroDetailModal.hidden = true;
+    });
     el.skillDrawer.addEventListener("click", (e) => { if (e.target === el.skillDrawer) el.skillDrawer.hidden = true; });
     el.btnSkillCast.addEventListener("click", castSelectedSkill);
 
@@ -3391,6 +3648,11 @@
         const h = computeHeroRuntimeStats(def.id);
         const card = document.createElement("div");
         card.className = "comp-card" + (!h.owned ? " is-undiscovered" : "");
+        if (h.owned) {
+          card.style.cursor = "pointer";
+          card.title = "點擊放大檢視完整角色說明";
+          card.addEventListener("click", () => openHeroDetailModal(def.id));
+        }
         card.innerHTML = `
           <img class="comp-thumb" src="${h.activeImg}" alt="${h.displayName}">
           <div class="comp-body">
@@ -3663,6 +3925,82 @@
     bCtx.lineTo(drag.x, drag.y);
     bCtx.stroke();
     bCtx.restore();
+  }
+
+  // ================= SHIELD BREAK FX & ENLARGED HERO DETAIL MODAL =================
+  let shieldFxTimer = null;
+
+  function triggerShieldFx(broken, subText) {
+    const bossPt = elemCenterToShellXY(el.bossVisualWrap);
+    el.shieldFxBanner.classList.remove("is-break", "is-block");
+    el.shieldBanner.classList.remove("is-broken", "is-failed");
+
+    if (broken) {
+      SoundFX.playShieldBreak();
+      VFX.addTrauma(0.65);
+      VFX.triggerHitStop(65);
+      VFX.spawnImpactExplosion(bossPt.x, bossPt.y, "light", 30);
+      VFX.spawnImpactExplosion(bossPt.x, bossPt.y, "water", 18);
+      el.bossShieldHalo.classList.add("is-shattered");
+      el.shieldBanner.classList.add("is-broken");
+      el.shieldFxBanner.classList.add("is-break");
+      el.shieldFxTitle.textContent = "💥 SHIELD BREAK!!";
+      el.shieldFxSub.textContent = subText || "護盾擊破！全額傷害生效";
+    } else {
+      SoundFX.playShieldBlock();
+      VFX.addTrauma(0.25);
+      el.shieldBanner.classList.add("is-failed");
+      el.shieldFxBanner.classList.add("is-block");
+      el.shieldFxTitle.textContent = "🛡 SHIELD BLOCK!";
+      el.shieldFxSub.textContent = subText || "未達破防條件・傷害減免 85%";
+    }
+
+    el.shieldFxBanner.hidden = false;
+    void el.shieldFxBanner.offsetWidth;
+    clearTimeout(shieldFxTimer);
+    shieldFxTimer = setTimeout(() => { el.shieldFxBanner.hidden = true; }, 1180);
+  }
+
+  let detailShowingEvo = true;
+
+  function openHeroDetailModal(heroId) {
+    const h = computeHeroRuntimeStats(heroId);
+    const hasDistinctEvoArt = h.evoImg && h.evoImg !== h.img;
+    detailShowingEvo = h.evo >= 6 && hasDistinctEvoArt;
+
+    const refreshArt = () => {
+      el.heroDetailImg.src = detailShowingEvo ? h.evoImg : h.img;
+      el.btnToggleHeroArt.textContent = detailShowingEvo ? "🔄 切換基礎立繪" : "🔄 切換神化立繪";
+    };
+
+    el.heroDetailArtWrap.className = `hero-detail-art-wrap rarity-${h.rarity}`;
+    el.heroDetailRarity.className = `hero-detail-rarity rarity-${h.rarity}`;
+    el.heroDetailRarity.textContent = h.rarity;
+    el.btnToggleHeroArt.hidden = !hasDistinctEvoArt;
+    el.btnToggleHeroArt.onclick = () => {
+      detailShowingEvo = !detailShowingEvo;
+      refreshArt();
+      SoundFX.playPickup();
+    };
+    refreshArt();
+
+    el.heroDetailElem.dataset.elem = h.elem;
+    el.heroDetailElem.textContent = GameArt.ELEMENTS[h.elem].name;
+    el.heroDetailName.textContent = h.displayName;
+    el.heroDetailStar.textContent = `★${h.evo}`;
+    el.heroDetailLv.textContent = `Lv.${h.lv} / 50`;
+    el.heroDetailAtk.textContent = `ATK ${fmt(h.atk)}`;
+    el.heroDetailCd.textContent = `技能 CD ${h.maxCd}`;
+    el.heroDetailLb.textContent = `突破 +${h.lb}`;
+
+    el.heroDetailBio.textContent = h.bio || HERO_BIOS[h.id] || "星輝神域中備受敬仰的傳奇英雄。";
+    el.heroDetailLeaderTitle.textContent = `👑 隊長技：${h.leaderName}`;
+    el.heroDetailLeaderDesc.textContent = h.leaderDesc;
+    el.heroDetailSkillTitle.textContent = `⚡ 個人主動技：${h.skillName}（冷卻 ${h.maxCd} 回合）`;
+    el.heroDetailSkillDesc.textContent = h.skillDesc;
+
+    el.heroDetailModal.hidden = false;
+    SoundFX.playPickup();
   }
 
   // ================= 60FPS BOARD RENDER LOOP =================

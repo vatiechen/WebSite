@@ -74,9 +74,16 @@
 
         <div class="boss-visual-wrap" id="bossVisualWrap" title="點擊查看敵人情報">
           <div class="boss-aura" id="bossAura"></div>
+          <div class="boss-shield-halo" id="bossShieldHalo" hidden></div>
           <img id="bossImg" class="boss-img" alt="首領立繪" />
           <div class="boss-fallback" id="bossFallback" aria-hidden="true"></div>
           <div class="boss-hit-flash" id="bossHitFlash"></div>
+        </div>
+
+        <!-- Dramatic Shield Break / Blocked Overlay Banner -->
+        <div class="shield-fx-banner" id="shieldFxBanner" hidden aria-live="assertive">
+          <strong class="shield-fx-title" id="shieldFxTitle">💥 SHIELD BREAK!!</strong>
+          <span class="shield-fx-sub" id="shieldFxSub">護盾擊破！全額傷害生效</span>
         </div>
 
         <!-- Upgraded High-Readability Boss HP Bar -->
@@ -173,6 +180,7 @@
         <p id="skillDrawerDesc" class="skill-drawer-desc"></p>
         <div class="skill-drawer-actions">
           <button type="button" class="btn-secondary" id="btnSkillCancel">取消</button>
+          <button type="button" class="btn-secondary" id="btnSkillInspectHero">🔍 角色詳情</button>
           <button type="button" class="btn-primary" id="btnSkillCast">發動技能</button>
         </div>
       </div>
@@ -406,6 +414,49 @@
       <div class="summon-beam" id="summonBeam"></div>
       <div class="summon-rarity-flash" id="summonRarityFlash">SSR</div>
       <button type="button" class="summon-skip-btn" id="btnSkipSummon">點擊跳過 ▸</button>
+    </div>
+
+    <!-- ENLARGED HERO DETAIL SHOWCASE MODAL (角色放大說明) -->
+    <div class="modal-backdrop" id="heroDetailModal" hidden>
+      <div class="modal-card modal-tall hero-detail-card">
+        <div class="hero-detail-art-wrap" id="heroDetailArtWrap">
+          <img id="heroDetailImg" class="hero-detail-img" alt="英雄大立繪" />
+          <span class="hero-detail-rarity" id="heroDetailRarity">UR</span>
+          <button type="button" class="hero-art-toggle-btn" id="btnToggleHeroArt" hidden>🔄 切換神化立繪</button>
+        </div>
+
+        <div class="hero-detail-header">
+          <span class="elem-chip" id="heroDetailElem">火</span>
+          <h2 id="heroDetailName">熾焰龍騎士・伊格納</h2>
+          <span class="barracks-star" id="heroDetailStar">★5</span>
+        </div>
+
+        <div class="hero-detail-stats-row">
+          <span id="heroDetailLv">Lv.1 / 50</span>
+          <span id="heroDetailAtk">ATK 1,680</span>
+          <span id="heroDetailCd">技能 CD 5</span>
+          <span id="heroDetailLb">突破 +0</span>
+        </div>
+
+        <div class="hero-detail-scroll">
+          <div class="dossier-section">
+            <h4>📖 角色背景與設定</h4>
+            <p id="heroDetailBio"></p>
+          </div>
+          <div class="dossier-section dossier-shield-box">
+            <h4 id="heroDetailLeaderTitle">👑 隊長技</h4>
+            <p id="heroDetailLeaderDesc"></p>
+          </div>
+          <div class="dossier-section dossier-reward-box">
+            <h4 id="heroDetailSkillTitle">⚡ 個人主動技</h4>
+            <p id="heroDetailSkillDesc"></p>
+          </div>
+        </div>
+
+        <div class="modal-actions" style="margin-top: 10px;">
+          <button type="button" class="btn-primary" id="btnCloseHeroDetail">關閉</button>
+        </div>
+      </div>
     </div>
 
     <!-- COMPENDIUM & SAVE BACKUP MODAL (星輝典藏圖鑑) -->

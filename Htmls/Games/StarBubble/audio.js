@@ -261,6 +261,67 @@ window.SoundFX = (() => {
   }
 
   // Boss defeated / Victory fanfare
+  // Crisp glass/crystal shatter + golden power chord for Shield Break!
+  function playShieldBreak() {
+    const c = ensureContext();
+    if (!c) return;
+    const now = c.currentTime;
+
+    // Crystal shatter burst (high-pass noise)
+    const bufferSize = Math.floor(c.sampleRate * 0.22);
+    const buffer = c.createBuffer(1, bufferSize, c.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < bufferSize; i++) {
+      data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.25));
+    }
+    const noise = c.createBufferSource();
+    noise.buffer = buffer;
+    const hp = c.createBiquadFilter();
+    hp.type = "highpass";
+    hp.frequency.setValueAtTime(2400, now);
+    const ng = c.createGain();
+    ng.gain.setValueAtTime(0.28, now);
+    ng.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+    noise.connect(hp).connect(ng).connect(c.destination);
+    noise.start(now);
+
+    // Triumphant crystalline shatter chord
+    [880, 1108.73, 1318.51, 1760].forEach((f, i) => {
+      const osc = c.createOscillator();
+      const g = c.createGain();
+      osc.type = "triangle";
+      const t = now + i * 0.025;
+      osc.frequency.setValueAtTime(f, t);
+      g.gain.setValueAtTime(0.14, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 0.42);
+      osc.connect(g).connect(c.destination);
+      osc.start(t);
+      osc.stop(t + 0.44);
+    });
+  }
+
+  // Heavy metallic barrier clank when Shield blocks damage
+  function playShieldBlock() {
+    const c = ensureContext();
+    if (!c) return;
+    const now = c.currentTime;
+    [220, 311.13].forEach((f) => {
+      const osc = c.createOscillator();
+      const g = c.createGain();
+      osc.type = "square";
+      const filt = c.createBiquadFilter();
+      filt.type = "bandpass";
+      filt.frequency.value = 600;
+      osc.frequency.setValueAtTime(f, now);
+      osc.frequency.exponentialRampToValueAtTime(f * 0.72, now + 0.18);
+      g.gain.setValueAtTime(0.14, now);
+      g.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+      osc.connect(filt).connect(g).connect(c.destination);
+      osc.start(now);
+      osc.stop(now + 0.22);
+    });
+  }
+
   function playVictory() {
     const c = ensureContext();
     if (!c) return;
@@ -402,6 +463,8 @@ window.SoundFX = (() => {
     playHeal,
     playSkill,
     playEnemyAttack,
+    playShieldBreak,
+    playShieldBlock,
     playVictory,
     playDefeat
   };

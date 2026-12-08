@@ -318,6 +318,199 @@ body {
   filter: drop-shadow(0 0 18px rgba(255, 62, 128, 0.85)) contrast(1.12) saturate(1.22);
 }
 
+/* Live Hexagonal Shield Barrier Halo on Boss */
+.boss-shield-halo {
+  position: absolute;
+  z-index: 3;
+  width: 152px;
+  height: 152px;
+  border-radius: 50%;
+  border: 2.5px dashed rgba(130, 226, 255, 0.72);
+  box-shadow: inset 0 0 28px rgba(130, 210, 255, 0.25), 0 0 20px rgba(140, 110, 255, 0.45);
+  pointer-events: none;
+  animation: shieldHaloSpin 9s linear infinite;
+}
+
+.boss-shield-halo[hidden] { display: none; }
+
+.boss-shield-halo.is-shattered {
+  animation: shieldHaloBreak 0.48s ease-out forwards;
+}
+
+@keyframes shieldHaloSpin {
+  0% { transform: rotate(0deg) scale(0.98); }
+  50% { transform: rotate(180deg) scale(1.03); }
+  100% { transform: rotate(360deg) scale(0.98); }
+}
+
+@keyframes shieldHaloBreak {
+  0% { transform: scale(1); opacity: 1; border-color: #fff; box-shadow: 0 0 40px #7ef6ff; }
+  100% { transform: scale(1.75); opacity: 0; border-color: #ffe680; }
+}
+
+/* Dramatic Shield Break / Blocked Banner */
+.shield-fx-banner {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 44%;
+  transform: translateY(-50%);
+  z-index: 20;
+  padding: 10px 14px;
+  text-align: center;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  animation: shieldFxSlam 1.15s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.shield-fx-banner[hidden] { display: none; }
+
+.shield-fx-banner.is-break {
+  background: linear-gradient(90deg, transparent, rgba(16, 185, 129, 0.92), rgba(245, 158, 11, 0.92), transparent);
+  border-top: 2px solid #fff8c4;
+  border-bottom: 2px solid #fff8c4;
+  box-shadow: 0 0 34px rgba(110, 255, 180, 0.7);
+}
+
+.shield-fx-banner.is-block {
+  background: linear-gradient(90deg, transparent, rgba(88, 28, 135, 0.94), rgba(30, 58, 138, 0.94), transparent);
+  border-top: 2px solid #c084fc;
+  border-bottom: 2px solid #c084fc;
+  box-shadow: 0 0 26px rgba(168, 85, 247, 0.65);
+}
+
+@keyframes shieldFxSlam {
+  0%   { opacity: 0; transform: translateY(-50%) scale(1.55); }
+  16%  { opacity: 1; transform: translateY(-50%) scale(0.98); }
+  78%  { opacity: 1; transform: translateY(-50%) scale(1); }
+  100% { opacity: 0; transform: translateY(-50%) scale(1.08); }
+}
+
+.shield-fx-title {
+  font-family: "Cinzel", "Noto Sans TC", sans-serif;
+  font-size: 22px;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  color: #ffffff;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.9), 0 0 14px #fff;
+}
+
+.shield-fx-sub {
+  font-size: 12px;
+  font-weight: 900;
+  color: #fffbe0;
+  text-shadow: 0 1px 4px #000;
+}
+
+.shield-banner.is-failed {
+  background: linear-gradient(90deg, rgba(110, 18, 42, 0.94), rgba(44, 14, 52, 0.9));
+  border-color: #ff5e7e;
+  color: #ffd1dc;
+}
+
+/* Enlarged Hero Detail Showcase Modal */
+.hero-detail-card {
+  text-align: left;
+  padding: 16px;
+}
+
+.hero-detail-art-wrap {
+  position: relative;
+  width: 215px;
+  height: 215px;
+  margin: 0 auto 10px;
+  border-radius: 16px;
+  overflow: hidden;
+  border: 2.5px solid var(--gold-bright);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.85), 0 0 24px rgba(255, 215, 94, 0.35);
+  background: #060916;
+  flex-shrink: 0;
+}
+
+.hero-detail-art-wrap.rarity-UR {
+  border-color: #f5d0fe;
+  box-shadow: 0 0 28px rgba(217, 70, 239, 0.75), 0 0 14px rgba(56, 189, 248, 0.65);
+}
+
+.hero-detail-art-wrap.rarity-SSR {
+  border-color: #ffe078;
+  box-shadow: 0 0 24px rgba(250, 204, 21, 0.6);
+}
+
+.hero-detail-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.hero-detail-rarity {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  font-family: "Cinzel", serif;
+  font-size: 12px;
+  font-weight: 900;
+  padding: 2px 8px;
+  border-radius: 6px;
+}
+
+.hero-art-toggle-btn {
+  position: absolute;
+  bottom: 7px;
+  right: 7px;
+  padding: 4px 8px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 235, 160, 0.75);
+  background: rgba(10, 14, 30, 0.86);
+  color: #fff6d6;
+  font-family: inherit;
+  font-size: 10px;
+  font-weight: 900;
+  cursor: pointer;
+}
+
+.hero-detail-header {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  margin-bottom: 6px;
+  flex-wrap: wrap;
+}
+
+.hero-detail-header h2 {
+  font-size: 17px;
+  font-weight: 900;
+  color: var(--gold-bright);
+}
+
+.hero-detail-stats-row {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-bottom: 10px;
+}
+
+.hero-detail-stats-row span {
+  font-size: 10.5px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  color: #e6eeff;
+}
+
+.hero-detail-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+
 /* Practice Mode Toolbar */
 .practice-bar {
   display: flex;
